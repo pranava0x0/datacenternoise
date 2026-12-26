@@ -1,0 +1,88 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [],
+  "chiller": [
+   "chiller",
+   "fiz"
+  ],
+  "xfmr": [
+   "xfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "diesel_desc": "All eight diesel generators (about 2.5 MW each; not in the brochure, count and size are estimates) plus Trim Coolers and FIZ chillers at the chiller sound level. Power Module roof fans are not modelled as sources.",
+ "gas_recip": {
+  "units": 6,
+  "running": 5,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 3,
+  "running": 3,
+  "mw": 6
+ },
+ "default_mode": "grid",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "config": [
+  {
+   "element": "Hall building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Vertiv OneCore 12.5 hybrid prefabricated hall, 12,494 kW IT."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 8,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "assumed",
+   "note": "Not in the brochure: one 2.5 MW set per switchboard assumed."
+  },
+  {
+   "element": "Trim coolers and FIZ chillers",
+   "count": 8,
+   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "basis": "assumed",
+   "note": "Types from the brochure (5 CoolLoop Trim Coolers, 3 Liebert FIZ chillers); counts and sizes estimated."
+  },
+  {
+   "element": "MV skids with transformers",
+   "count": 8,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "assumed",
+   "note": "Vertiv MV skids, 24 kV / 480 V, 2.5 MVA each, estimated."
+  },
+  {
+   "element": "Equipment positions",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Laid out in the twin from the reference design's one-line and room layout; a reference design does not fix where yards sit on a real plot."
+  },
+  {
+   "element": "Sound levels",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Catalogue and filed-study values for this class of equipment (see Where do the numbers come from); no manufacturer sound data is published for this design."
+  },
+  {
+   "element": "Neighbours",
+   "count": 0,
+   "level": "",
+   "basis": "known",
+   "note": "A reference design has no site: distances are measured from the fence line."
+  }
+ ]
+}

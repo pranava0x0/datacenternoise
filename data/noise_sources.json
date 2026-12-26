@@ -1,0 +1,127 @@
+{
+ "diesel": {
+  "name": "Diesel standby generator, 2 to 3 MW, in a sound-attenuated enclosure",
+  "std": 111,
+  "quiet": 101,
+  "parts": [
+   [
+    3.0,
+    "gen_cc",
+    -3.0
+   ],
+   [
+    6.5,
+    "gen_cc",
+    -3.0
+   ]
+  ],
+  "basis": "std: 79 dB(A) at 7 m, Cat 3516C Level 1 enclosure (reported, search summary of Cat's page). quiet: 75 dB(A) at 7 m, Cat 3516C-HD walk-in enclosure with a critical-grade muffler (confirmed, Cat datasheet). Converted to sound power over the measurement surface 7 m from a 13.7 x 3.2 x 4.5 m enclosure (+32 dB). A weather-only enclosure is 84 to 98 dB(A) at 7 m (reported). The split between enclosure and exhaust outlet is an estimate. Quiet grade: Caterpillar 3516E, 3,000 ekW, walk-in acoustic enclosure with critical-grade exhaust silencer, Lw 101 dB(A) with octave spectrum, from the Coal City IL data center noise study filed with the city (confirmed); that spectrum shape is used for both grades.",
+  "confidence": "reported",
+  "source_urls": [
+   "https://powergenenterprises.com/wp-content/uploads/2019/10/File-1421344488.pdf",
+   "https://www.cat.com/en_US/products/new/attachments/electric-power-gensets.html",
+   "https://generatorsource.com/generator-service/sound_attenuated_generators/",
+   "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf"
+  ]
+ },
+ "gas_recip": {
+  "name": "Gas engine generator, about 3.3 MW, containerised",
+  "std": 108,
+  "quiet": 98,
+  "parts": [
+   [
+    3.0,
+    "engine",
+    -4.8
+   ],
+   [
+    4.5,
+    "fan",
+    -4.8
+   ],
+   [
+    8.0,
+    "exhaust",
+    -4.8
+   ]
+  ],
+  "basis": "std: 75 dB(A) at 10 m. quiet: 65 dB(A) at 10 m. Both are catalogue options for Jenbacher containers (confirmed; 65, 70, 75 and 80 are offered on the large container, and the page does not name the J620 or J624). Converted over the measurement surface 10 m from a 12 x 3 x 3 m container (+33 dB). The split between container, roof coolers and exhaust is an estimate.",
+  "confidence": "reported",
+  "source_urls": [
+   "https://www.jenbacher.com/en/energy-solutions/containerized-solutions/"
+  ]
+ },
+ "gas_turbine": {
+  "name": "Gas turbine package, about 6 MW (Solar Taurus 60 class)",
+  "std": 111,
+  "quiet": 101,
+  "parts": [
+   [
+    3.5,
+    "turbine",
+    -3.0
+   ],
+   [
+    12.0,
+    "exhaust",
+    -3.0
+   ]
+  ],
+  "basis": "std: 85 dB(A) at 1 m from the enclosure (reported, Solar package specification read on a manual mirror), converted over a surface of about 190 m2 (+23 dB) to 108, with the stack and air inlet assumed equal to the enclosure. quiet: 10 dB lower, an assumption; no low-noise package data was found.",
+  "confidence": "estimate",
+  "source_urls": [
+   "https://www.manualsdir.com/manuals/214702/taurus-group-60.html?page=54"
+  ]
+ },
+ "chiller": {
+  "name": "Air-cooled free-cooling chiller, 0.9 to 1.3 MW",
+  "std": 99,
+  "quiet": 93,
+  "parts": [
+   [
+    2.9,
+    "chiller_cc",
+    0.0
+   ]
+  ],
+  "basis": "Trane RTAF air-cooled chiller datasheet: average sound power Lw 99 dB(A) standard, 96 low noise, 93 extra low noise (confirmed). Spectrum shape from the Coal City IL data center noise study (Munters 2 MW chiller discharge, octave-band Lw 97-104 dB, filed with the city, confirmed). Larger 2 MW chillers there reach about 105 dB(A) from the discharge alone. Vertiv Liebert AFC: 79-83 dB(A) sound pressure at 1 m (confirmed).",
+  "confidence": "confirmed",
+  "source_urls": [
+   "https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf",
+   "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf",
+   "https://www.vertiv.com/49fe65/globalassets/shared/vertiv-liebert-afc_datasheet_en-na.pdf"
+  ]
+ },
+ "xfmr": {
+  "name": "MV/LV transformer, 2.5 to 3 MVA",
+  "std": 79,
+  "quiet": 75,
+  "parts": [
+   [
+    1.5,
+    "hum",
+    0.0
+   ]
+  ],
+  "basis": "Coal City IL data center noise study (filed with the city): pad-mounted power transformer specified at 75 dB, up to about 79 dB observed in the field, modelled as low-frequency hum (confirmed). Earlier trade-article value (68 dB at 0.3 m, 85 dB(A) Lw) replaced.",
+  "confidence": "confirmed",
+  "source_urls": [
+   "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf"
+  ]
+ },
+ "drycooler": {
+  "name": "Adiabatic dry cooler (fluid cooler), about 0.5 to 1.3 MW, multi-fan V-shape",
+  "std": 96,
+  "quiet": 90,
+  "parts": [
+   [
+    2.9,
+    "chiller_cc",
+    0.0
+   ]
+  ],
+  "basis": "std 96 dB(A) Lw per ~1 MW unit: Kelvion Select RT printout, 516 kW, 6 x 800 mm fans, LwA 94 dB(A) and Lp 61 dB(A) at 10 m (confirmed; read as the unit total since per-fan would give ~69 dB(A) at 10 m), scaled to ~1 MW (+3 dB, about 97); a DR-Z adiabatic dry cooler range of 250-1250 kW lists Lw up to 95 dB(A) (reported); a Sydney data centre noise memo (51 Huntingwood Dr, Nov 2025) caps each hybrid dry cooler at 91 dB(A) day and night (confirmed design limit). quiet 90: low-speed EC-fan selection, derived (about -6 dB), no measured night-speed value found. Spectrum shape borrowed from the air-cooled chiller.",
+  "confidence": "estimate",
+  "source_urls": []
+ }
+}

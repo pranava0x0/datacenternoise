@@ -1,0 +1,128 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [],
+  "chiller": [
+   "chiller"
+  ],
+  "xfmr": [
+   "xfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "turbine_key": "turbine",
+ "screen_key": "screen",
+ "homes_key": "home",
+ "height_offset": {
+  "chiller": 18.0
+ },
+ "pad": 600.0,
+ "cell": 14.0,
+ "diesel_desc": "Turbines off; all 51 permitted diesel sets running, as in the July 2026 power failure when the backup generators ran for almost 24 hours. Roof units running.",
+ "gas_recip": {
+  "units": 5,
+  "running": 0,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 8,
+  "running": 8,
+  "mw": 16.5
+ },
+ "mode_labels": {
+  "gas_turbine": {
+   "label": "Normal operation today: 8 gas turbines as the main power supply",
+   "desc": "All 8 turbines running day and night, plus about 78 roof units. Diesel sets off. This site has no grid connection yet."
+  },
+  "grid": {
+   "label": "Once on the grid: roof units only",
+   "desc": "Turbines off after a grid connection; roof units and transformers only."
+  },
+  "outage": {
+   "label": "Turbine trip: 51 diesel generators",
+   "desc": "Turbines off; all 51 permitted diesel sets running, as in the July 2026 event. Roof units running."
+  },
+  "test": {
+   "label": "Monthly test of one diesel generator"
+  },
+  "gas_recip": {
+   "label": "Not used at this site (no gas engines)"
+  }
+ },
+ "site_note": "A real site, modelled from satellite imagery, OpenStreetMap and the air permit, not from design documents. The turbine sound level used is for a 6 MW class package; these are reported at 16.5 MW, so the turbine cases are probably low by several dB. Roof unit sound levels are estimates.",
+ "default_mode": "gas_turbine",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg"
+ ],
+ "ordinance": {
+  "text": "Loudoun County: 55 dB(A) at a residential property line, day and night; a pre-construction noise study at site plan and a post-construction study 1 to 12 months after first occupancy. No tonal or low-frequency rule yet (confirmed on the county's page).",
+  "url": "https://www.loudoun.gov/6183/Noise-from-Data-Centers",
+  "citation": "Loudoun County noise rules (county page)"
+ },
+ "config": [
+  {
+   "element": "Data center building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Outline in OpenStreetMap; about 18 m tall from its shadow on satellite imagery.",
+   "url": "https://www.openstreetmap.org/",
+   "source": "OpenStreetMap"
+  },
+  {
+   "element": "Gas turbines (main power today)",
+   "count": 8,
+   "level": "111 dB(A) Lw each",
+   "basis": "known",
+   "note": "TG-01 to TG-08, 16.5 MW class, in Virginia DEQ air permit 74242 as summarised by the Piedmont Environmental Council; positions in the walled turbine yard from imagery. The sound level is for a 6 MW class package, so probably low.",
+   "url": "https://www.pecva.org/",
+   "source": "PEC summary of DEQ permit"
+  },
+  {
+   "element": "Diesel generators",
+   "count": 51,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "assumed",
+   "note": "51 sets is unresolved: the Virginia DEQ assessment of registration 74242 (2026-04-27, p.3) describes the September 2023 permit as 40 emergency diesel sets and 2 black-start sets. Kept at 51 until the current permit is read, so the outage case may overstate generator noise by about 0.8 dB. Bay positions from imagery.",
+   "url": "https://www.deq.virginia.gov/home/showpublisheddocument/35701/639132500689870000",
+   "source": "Virginia DEQ assessment of registration 74242"
+  },
+  {
+   "element": "Roof units",
+   "count": 78,
+   "level": "99 dB(A) Lw each, 18 m up",
+   "basis": "assumed",
+   "note": "Counted on satellite imagery; type and sound level not published, modelled at the chiller level."
+  },
+  {
+   "element": "Transformers",
+   "count": 3,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "assumed",
+   "note": "Positions from imagery."
+  },
+  {
+   "element": "Homes",
+   "count": 164,
+   "level": "",
+   "basis": "known",
+   "note": "Building outlines in OpenStreetMap.",
+   "url": "https://www.openstreetmap.org/",
+   "source": "OpenStreetMap"
+  }
+ ]
+}
