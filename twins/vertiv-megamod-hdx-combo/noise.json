@@ -1,0 +1,96 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [],
+  "chiller": [
+   "chiller",
+   "fiz"
+  ],
+  "xfmr": [
+   "xfmr"
+  ],
+  "wall": [
+   "wall",
+   "upper",
+   "svcmod"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "diesel_desc": "All four diesel generators (about 2 MW each; the brochure gives none, so count and size are estimates) plus Trim Coolers and FIZ chillers at the chiller sound level. Power Module roof fans are not modelled as sources. Courtyard and yard-wall layouts are left out: they assume generators in a west yard, and this design puts them north and south of the hall.",
+ "gas_recip": {
+  "units": 3,
+  "running": 2,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 2,
+  "running": 1,
+  "mw": 6
+ },
+ "default_mode": "grid",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "config": [
+  {
+   "element": "Hall building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Vertiv MegaMod HDX Combo prefabricated modules, 5,200 kW IT."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 4,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "assumed",
+   "note": "The brochure gives none: one about 2 MW set per switchboard assumed, in north and south yards."
+  },
+  {
+   "element": "Trim coolers and FIZ chillers",
+   "count": 5,
+   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "basis": "assumed",
+   "note": "Types from the brochure (3 CoolLoop Trim Coolers, 2 Liebert FIZ chillers); counts and sizes estimated. Trim coolers modelled at the chiller level."
+  },
+  {
+   "element": "Transformers",
+   "count": 4,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "assumed",
+   "note": "Outside the stated site area; 2.5 MVA estimated."
+  },
+  {
+   "element": "Equipment positions",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Laid out in the twin from the reference design's one-line and room layout; a reference design does not fix where yards sit on a real plot."
+  },
+  {
+   "element": "Sound levels",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Catalogue and filed-study values for this class of equipment (see Where do the numbers come from); no manufacturer sound data is published for this design."
+  },
+  {
+   "element": "Neighbours",
+   "count": 0,
+   "level": "",
+   "basis": "known",
+   "note": "A reference design has no site: distances are measured from the fence line."
+  }
+ ],
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg"
+ ]
+}

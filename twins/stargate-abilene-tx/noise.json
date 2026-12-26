@@ -1,0 +1,883 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [],
+  "chiller": [
+   "chiller",
+   "tower"
+  ],
+  "xfmr": [
+   "xfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "turbine_key": "turbine",
+ "screen_key": "screen",
+ "homes_key": "home",
+ "height_offset": {
+  "chiller": 14
+ },
+ "real_site": true,
+ "pad": 600.0,
+ "cell": 27.0,
+ "diesel_desc": "All 32 diesel sets running (a utility or turbine outage), plus cooling units.",
+ "gas_recip": {
+  "units": 0,
+  "running": 0,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 10,
+  "running": 10,
+  "mw": 36
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: cooling units (turbines off)",
+   "desc": "Cooling units and transformers running; generators off."
+  },
+  "outage": {
+   "label": "Outage: all diesel generators",
+   "desc": "All diesel sets running, plus cooling units."
+  },
+  "test": {
+   "label": "Test of one diesel generator"
+  },
+  "gas_recip": {
+   "label": "Not used at this site"
+  },
+  "gas_turbine": {
+   "label": "On-site gas turbines running",
+   "desc": "All turbines running, plus cooling units."
+  }
+ },
+ "site_note": "Real site modelled from outside. Building outlines from OpenStreetMap (40 outlines, 358284 m2). Chiller positions are spread over the roofs; Epoch reports them in yards beside the halls, so levels next to a yard are underestimated. No homes are tagged in OpenStreetMap within 1.7 km; a resident on a ranch about 450 m from the gas plant is reported. The 41 more turbines in TCEQ application 182126 are not modelled.",
+ "rotation_deg": 0.0,
+ "kind_overrides": {
+  "diesel": {
+   "std": 113.9,
+   "quiet": 103.9,
+   "basis": "Modelled as 32 clusters of 1.94 sets on average (+2.9 dB each), 62 sets in all."
+  },
+  "chiller": {
+   "std": 106.8,
+   "quiet": 100.8,
+   "basis": "Modelled as 107 clusters of 5.98 units on average (+7.8 dB each), 640 units in all."
+  }
+ },
+ "roof_group": 5.9813,
+ "gen_group": 1.9375,
+ "woods_rects": [],
+ "roads": [
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -680.7,
+     -779.7
+    ],
+    [
+     -681.9,
+     -742.9
+    ],
+    [
+     -671.4,
+     -733.2
+    ],
+    [
+     -405.2,
+     -736.0
+    ],
+    [
+     -340.0,
+     -735.7
+    ],
+    [
+     -330.9,
+     -728.3
+    ],
+    [
+     -325.0,
+     -719.6
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -325.0,
+     -719.6
+    ],
+    [
+     -325.2,
+     -603.4
+    ],
+    [
+     -326.1,
+     -61.6
+    ],
+    [
+     -323.1,
+     11.4
+    ],
+    [
+     -319.7,
+     73.9
+    ],
+    [
+     -319.6,
+     79.9
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     281.8,
+     1307.6
+    ],
+    [
+     279.0,
+     1332.4
+    ],
+    [
+     279.0,
+     1385.3
+    ],
+    [
+     279.7,
+     1396.2
+    ],
+    [
+     279.7,
+     1464.5
+    ],
+    [
+     279.0,
+     1475.5
+    ],
+    [
+     279.0,
+     1547.1
+    ],
+    [
+     279.7,
+     1558.9
+    ],
+    [
+     279.7,
+     1643.0
+    ],
+    [
+     279.0,
+     1657.2
+    ],
+    [
+     279.0,
+     1708.5
+    ],
+    [
+     279.7,
+     1721.0
+    ],
+    [
+     279.7,
+     1731.9
+    ],
+    [
+     279.0,
+     1742.4
+    ],
+    [
+     279.0,
+     1880.0
+    ],
+    [
+     279.7,
+     1891.3
+    ],
+    [
+     279.0,
+     1905.2
+    ],
+    [
+     279.0,
+     2030.1
+    ],
+    [
+     278.3,
+     2040.5
+    ],
+    [
+     278.3,
+     2157.6
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     1593.1,
+     -566.1
+    ],
+    [
+     1653.7,
+     -512.5
+    ],
+    [
+     1678.3,
+     -493.6
+    ],
+    [
+     1688.2,
+     -486.0
+    ],
+    [
+     1713.1,
+     -474.1
+    ],
+    [
+     1727.9,
+     -472.2
+    ],
+    [
+     1737.1,
+     -473.2
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -513.1,
+     -1600.3
+    ],
+    [
+     -545.7,
+     -1601.5
+    ],
+    [
+     -677.1,
+     -1599.3
+    ],
+    [
+     -703.1,
+     -1598.0
+    ],
+    [
+     -761.5,
+     -1599.4
+    ],
+    [
+     -1001.1,
+     -1598.3
+    ],
+    [
+     -1371.0,
+     -1594.9
+    ],
+    [
+     -1549.1,
+     -1593.3
+    ],
+    [
+     -1631.2,
+     -1592.6
+    ],
+    [
+     -2201.0,
+     -1586.0
+    ]
+   ]
+  },
+  {
+   "kind": "tertiary",
+   "pts": [
+    [
+     -96.4,
+     -2661.0
+    ],
+    [
+     -134.3,
+     -2571.8
+    ],
+    [
+     -157.4,
+     -2508.3
+    ],
+    [
+     -158.9,
+     -2462.9
+    ],
+    [
+     -156.2,
+     -2438.1
+    ],
+    [
+     -153.8,
+     -2414.6
+    ],
+    [
+     -139.4,
+     -2365.2
+    ],
+    [
+     -125.9,
+     -2322.7
+    ],
+    [
+     -124.1,
+     -2311.5
+    ],
+    [
+     -121.6,
+     -2295.8
+    ],
+    [
+     -118.9,
+     -2100.6
+    ],
+    [
+     -114.4,
+     -1784.2
+    ],
+    [
+     -116.5,
+     -1661.0
+    ],
+    [
+     -117.7,
+     -1619.7
+    ],
+    [
+     -119.6,
+     -1608.9
+    ],
+    [
+     -133.0,
+     -1607.1
+    ],
+    [
+     -346.1,
+     -1605.1
+    ],
+    [
+     -480.5,
+     -1604.3
+    ],
+    [
+     -513.1,
+     -1600.3
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -678.1,
+     -1429.8
+    ],
+    [
+     -667.9,
+     -1442.7
+    ],
+    [
+     -647.9,
+     -1469.9
+    ],
+    [
+     -628.6,
+     -1497.3
+    ],
+    [
+     -603.5,
+     -1527.2
+    ],
+    [
+     -577.7,
+     -1553.0
+    ],
+    [
+     -552.6,
+     -1573.8
+    ],
+    [
+     -513.1,
+     -1600.3
+    ]
+   ]
+  },
+  {
+   "kind": "secondary",
+   "pts": [
+    [
+     -3783.2,
+     5354.7
+    ],
+    [
+     -3370.3,
+     4801.4
+    ],
+    [
+     -3241.3,
+     4629.1
+    ],
+    [
+     -3158.4,
+     4521.6
+    ],
+    [
+     -3130.6,
+     4483.2
+    ],
+    [
+     -2906.6,
+     4205.6
+    ],
+    [
+     -2800.0,
+     4073.6
+    ],
+    [
+     -2609.2,
+     3837.3
+    ],
+    [
+     -2525.3,
+     3733.3
+    ],
+    [
+     -2151.0,
+     3269.5
+    ],
+    [
+     -2095.2,
+     3199.6
+    ],
+    [
+     -2073.4,
+     3174.0
+    ],
+    [
+     -2008.3,
+     3097.5
+    ],
+    [
+     -1482.6,
+     2495.9
+    ],
+    [
+     -1464.6,
+     2475.3
+    ],
+    [
+     -1430.0,
+     2435.7
+    ],
+    [
+     -1259.6,
+     2248.7
+    ],
+    [
+     -1212.5,
+     2197.2
+    ],
+    [
+     -1153.9,
+     2133.5
+    ],
+    [
+     -1045.9,
+     2015.9
+    ],
+    [
+     -1030.3,
+     1999.0
+    ],
+    [
+     -842.4,
+     1794.5
+    ],
+    [
+     -824.0,
+     1777.0
+    ],
+    [
+     -794.8,
+     1753.2
+    ],
+    [
+     -764.0,
+     1732.2
+    ],
+    [
+     -732.6,
+     1714.1
+    ],
+    [
+     -690.5,
+     1695.1
+    ],
+    [
+     -659.3,
+     1683.8
+    ],
+    [
+     -596.7,
+     1665.8
+    ],
+    [
+     -594.9,
+     1665.3
+    ],
+    [
+     -464.5,
+     1631.0
+    ],
+    [
+     -453.5,
+     1628.7
+    ],
+    [
+     -405.2,
+     1611.4
+    ],
+    [
+     281.8,
+     1307.6
+    ],
+    [
+     398.6,
+     1256.2
+    ],
+    [
+     590.1,
+     1171.9
+    ],
+    [
+     643.8,
+     1145.6
+    ],
+    [
+     736.8,
+     1094.4
+    ],
+    [
+     819.7,
+     1046.7
+    ],
+    [
+     1056.1,
+     910.5
+    ],
+    [
+     1255.0,
+     796.0
+    ],
+    [
+     1413.6,
+     704.6
+    ],
+    [
+     1554.0,
+     623.8
+    ],
+    [
+     1621.2,
+     585.1
+    ],
+    [
+     1754.7,
+     508.2
+    ],
+    [
+     1844.6,
+     456.4
+    ],
+    [
+     1902.0,
+     424.3
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -2473.6,
+     -411.2
+    ],
+    [
+     -2430.5,
+     -404.8
+    ],
+    [
+     -2066.3,
+     -323.5
+    ],
+    [
+     -1700.1,
+     -235.2
+    ],
+    [
+     -1691.5,
+     -235.8
+    ],
+    [
+     -1679.3,
+     -242.4
+    ],
+    [
+     -1673.6,
+     -256.7
+    ],
+    [
+     -1671.4,
+     -265.6
+    ],
+    [
+     -1670.0,
+     -275.2
+    ],
+    [
+     -1667.2,
+     -285.5
+    ],
+    [
+     -1663.1,
+     -302.9
+    ],
+    [
+     -1550.7,
+     -778.0
+    ],
+    [
+     -1544.0,
+     -782.4
+    ],
+    [
+     -1063.1,
+     -778.5
+    ],
+    [
+     -732.4,
+     -775.9
+    ],
+    [
+     -703.8,
+     -775.3
+    ],
+    [
+     -693.7,
+     -775.8
+    ],
+    [
+     -680.7,
+     -779.7
+    ],
+    [
+     -676.3,
+     -791.9
+    ],
+    [
+     -678.1,
+     -1429.8
+    ],
+    [
+     -677.8,
+     -1499.5
+    ],
+    [
+     -677.1,
+     -1599.3
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     227.9,
+     228.9
+    ],
+    [
+     222.9,
+     205.5
+    ],
+    [
+     196.5,
+     183.1
+    ],
+    [
+     196.5,
+     74.4
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     196.5,
+     74.4
+    ],
+    [
+     237.8,
+     72.7
+    ],
+    [
+     343.5,
+     70.7
+    ],
+    [
+     533.1,
+     67.0
+    ],
+    [
+     704.7,
+     67.3
+    ],
+    [
+     734.3,
+     67.6
+    ],
+    [
+     836.8,
+     68.7
+    ],
+    [
+     955.4,
+     67.6
+    ],
+    [
+     1019.0,
+     65.3
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -289.7,
+     60.9
+    ],
+    [
+     -291.7,
+     -89.8
+    ],
+    [
+     -291.3,
+     -226.6
+    ],
+    [
+     -293.3,
+     -386.7
+    ],
+    [
+     -291.6,
+     -526.7
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     196.5,
+     74.4
+    ],
+    [
+     141.5,
+     71.6
+    ],
+    [
+     -64.5,
+     73.2
+    ],
+    [
+     -202.6,
+     75.1
+    ],
+    [
+     -238.0,
+     60.9
+    ],
+    [
+     -289.7,
+     60.9
+    ]
+   ]
+  }
+ ],
+ "woods": [],
+ "config": [
+  {
+   "element": "Data center buildings",
+   "basis": "known",
+   "url": "https://www.openstreetmap.org/",
+   "source": "OpenStreetMap",
+   "count": 40,
+   "level": "",
+   "note": "40 outlines tagged data_center, 358,284 m2 footprint"
+  },
+  {
+   "element": "Air-cooled chillers",
+   "count": 640,
+   "level": "97 dB(A) Lw each",
+   "basis": "reported",
+   "note": "Epoch AI satellite count, Airedale OptiChill Free Cool (1,125 kW); sound level is the model default for a large air-cooled chiller, not the Airedale datasheet",
+   "url": "https://epoch.ai/data/data-centers/satellite-explorer/OpenAIStargateAbilene",
+   "source": "Epoch AI"
+  },
+  {
+   "element": "Gas turbines",
+   "count": 10,
+   "level": "111 dB(A) Lw each",
+   "basis": "reported",
+   "note": "10 turbines and 62 diesels permitted in 2024 (Texas Tribune / Floodlight); placed at the TCEQ notice point for application 182126",
+   "url": "https://www.texastribune.org/2026/07/09/texas-data-centers-ai-power-plants-pollution-state-permits/",
+   "source": "Texas Tribune"
+  },
+  {
+   "element": "Diesel generators",
+   "count": 62,
+   "level": "115.8 dB(A) Lw each",
+   "basis": "reported",
+   "note": "kW not found; positions assumed along the largest buildings",
+   "url": "https://www.texastribune.org/2026/07/09/texas-data-centers-ai-power-plants-pollution-state-permits/",
+   "source": "Texas Tribune"
+  },
+  {
+   "element": "Nearest homes",
+   "count": "about 450 m from the gas plant",
+   "level": "",
+   "basis": "reported",
+   "note": "a ranch resident quoted by the Texas Tribune; no homes tagged in OpenStreetMap nearby",
+   "url": "https://www.texastribune.org/2026/07/09/texas-data-centers-ai-power-plants-pollution-state-permits/",
+   "source": "Texas Tribune"
+  }
+ ],
+ "default_mode": "grid",
+ "modes": null,
+ "mitigations": null,
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "ordinance": {
+  "text": "Taylor County, TX: no numeric noise ordinance found; Texas counties generally cannot zone. Shown against 55 dB(A) at night for comparison only."
+ }
+}

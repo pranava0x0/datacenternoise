@@ -1,0 +1,91 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [
+   "mgen"
+  ],
+  "chiller": [
+   "htchiller",
+   "ltchiller"
+  ],
+  "xfmr": [
+   "xfmr",
+   "mxfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "diesel_desc": "All six diesel generators (4 x 3 MW, 2 x 2 MW) plus chillers.",
+ "gas_recip": {
+  "units": 5,
+  "running": 4,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 3,
+  "running": 2,
+  "mw": 6
+ },
+ "default_mode": "grid",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "config": [
+  {
+   "element": "Hall building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Schneider RD110 hall, 7,536 kW IT, height from the design (8 m) used as a screen."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 6,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "known",
+   "note": "4 x 3 MW IT and 2 x 2 MW mechanical in the reference design; ratings estimated."
+  },
+  {
+   "element": "Air-cooled chillers",
+   "count": 9,
+   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "basis": "known",
+   "note": "6 high-temperature and 3 low-temperature chillers with free cooling."
+  },
+  {
+   "element": "Transformers",
+   "count": 6,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "known",
+   "note": "4 IT and 2 mechanical."
+  },
+  {
+   "element": "Equipment positions",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Laid out in the twin from the reference design's one-line and room layout; a reference design does not fix where yards sit on a real plot."
+  },
+  {
+   "element": "Sound levels",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Catalogue and filed-study values for this class of equipment (see Where do the numbers come from); no manufacturer sound data is published for this design."
+  },
+  {
+   "element": "Neighbours",
+   "count": 0,
+   "level": "",
+   "basis": "known",
+   "note": "A reference design has no site: distances are measured from the fence line."
+  }
+ ]
+}

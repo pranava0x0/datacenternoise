@@ -1,0 +1,98 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [
+   "mgen"
+  ],
+  "chiller": [
+   "chiller",
+   "drycooler"
+  ],
+  "xfmr": [
+   "xfmr",
+   "mxfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "diesel_desc": "All six diesel generators (4 x 3.75 MW IT, 2 x 2.5 MW mechanical; ratings estimated, the datasheet gives only redundancy) plus chillers and fluid coolers. Fluid coolers use the chiller sound level, an estimate. Powertrain modules have roof fans that are not modelled as sources.",
+ "gas_recip": {
+  "units": 5,
+  "running": 4,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 3,
+  "running": 2,
+  "mw": 6
+ },
+ "default_mode": "grid",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "config": [
+  {
+   "element": "Hall building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Schneider RD115 RapidScale modular hall, Vera Rubin NVL72, 10,414 to 11,408 kW IT."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 6,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "assumed",
+   "note": "Redundancy from the datasheet (distributed redundant IT, 2N mechanical); 4 x 3.75 MW and 2 x 2.5 MW estimated."
+  },
+  {
+   "element": "Air-cooled chillers",
+   "count": 2,
+   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "basis": "assumed",
+   "note": "Uniflair XCAF, one needed plus one spare; count estimated."
+  },
+  {
+   "element": "Adiabatic dry coolers",
+   "count": 11,
+   "level": "96 dB(A) Lw each (90 quiet)",
+   "basis": "assumed",
+   "note": "Guntner GFD V-shape fluid coolers; count estimated. Sound level from a Kelvion 516 kW selection (94 dB(A)) scaled to about 1 MW; an estimate, see the source table."
+  },
+  {
+   "element": "Transformers",
+   "count": 6,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "assumed",
+   "note": "Not in the datasheet; sized to the powertrains."
+  },
+  {
+   "element": "Equipment positions",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Laid out in the twin from the reference design's one-line and room layout; a reference design does not fix where yards sit on a real plot."
+  },
+  {
+   "element": "Sound levels",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Catalogue and filed-study values for this class of equipment (see Where do the numbers come from); no manufacturer sound data is published for this design."
+  },
+  {
+   "element": "Neighbours",
+   "count": 0,
+   "level": "",
+   "basis": "known",
+   "note": "A reference design has no site: distances are measured from the fence line."
+  }
+ ]
+}

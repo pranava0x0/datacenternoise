@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>US data centers loud enough to bother neighbors</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:#f4f4f1; --surface:#fcfcfb; --line:#e3e2dc; --grid:#ecebe6;
+    --text:#0b0b0b; --text2:#52514e; --muted:#6b6a65;
+    --b0:#5f9360; --b1:#c9971f; --b2:#e07a3f; --b3:#b4472c; --unk:#b9b8b1;
+    --land:#ebeae4; --border:#d6d5ce; --hi:#0b0b0b; --accent:#2f7a55;
+    --dotline:rgba(0,0,0,.55); --lawsuit:#b85a22;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page:#111110; --surface:#1a1a19; --line:#33332f; --grid:#262624;
+    --text:#f0efec; --text2:#c3c2b7; --muted:#8f8e86;
+    --b0:#6f9a77; --b1:#c9a13e; --b2:#d9692e; --b3:#e0533a; --unk:#8a8983;
+    --land:#1f1f1d; --border:#3a3a36; --hi:#f0efec; --accent:#6fae7a; --dotline:rgba(255,255,255,.5); --lawsuit:#e0874f;
+  } }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:#111110; --surface:#1a1a19; --line:#33332f; --grid:#262624;
+    --text:#f0efec; --text2:#c3c2b7; --muted:#8f8e86;
+    --b0:#6f9a77; --b1:#c9a13e; --b2:#d9692e; --b3:#e0533a; --unk:#8a8983;
+    --land:#1f1f1d; --border:#3a3a36; --hi:#f0efec; --accent:#6fae7a; --dotline:rgba(255,255,255,.5); --lawsuit:#e0874f;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:18px; margin:0 0 4px; }
+  p.lede { color:var(--text2); margin:0 0 18px; max-width:78ch; font-size:15px; }
+  p.sub { color:var(--text2); margin:0 0 12px; font-size:13px; max-width:90ch; }
+  section { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:0 0 18px; }
+  .controls { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin:0 0 14px; font-size:13px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; background:transparent; color:var(--text2); padding:7px 12px; font:inherit; cursor:pointer; min-height:34px; }
+  .seg button[aria-pressed="true"] { background:var(--text); color:var(--page); }
+  .seg button:focus-visible, a:focus-visible, input:focus-visible, th button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:0 0 18px; }
+  .tile { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .tile .v { font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .tile .k { color:var(--text2); font-size:12.5px; }
+  .tile .r { color:var(--text2); font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tile.sw { border-left:6px solid var(--c); }
+  #map { width:100%; height:auto; display:block; }
+  #map .state { fill:var(--land); stroke:var(--border); stroke-width:.6; }
+  #map circle { stroke:var(--dotline); stroke-width:.7; cursor:pointer; }
+  #map circle.none { fill:var(--surface); stroke:var(--text2); stroke-width:1.2; }
+  #map circle.sel { stroke:var(--hi); stroke-width:3; r:9; }
+  #map { touch-action:manipulation; }
+  #map:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--text2); margin:8px 0 0; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:1px solid var(--dotline); }
+  .legend i.none { background:var(--surface); border:1.5px solid var(--text2); }
+  .legend i.sz { background:transparent; border:1px solid var(--text2); }
+  .settings { font-size:12.5px; color:var(--text2); margin:0 0 8px; }
+  .key { font-size:13px; color:var(--text2); margin:-8px 0 18px; max-width:90ch; }
+  .hint { display:block; font-size:12px; color:var(--muted); margin-top:3px; }
+  .ctl { display:flex; flex-direction:column; gap:4px; }
+  #tip { position:fixed; pointer-events:none; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12.5px; box-shadow:0 4px 14px rgba(0,0,0,.12); max-width:280px; display:none; z-index:5; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--text2); font-weight:600; white-space:nowrap; }
+  th button { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; }
+  td.n { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  tr.sel td { background:var(--grid); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:0; margin-right:6px; }
+  .tag { display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:10px; border:1px solid var(--line); color:var(--text2); white-space:nowrap; }
+  .tag.f { border-color:var(--b3); color:var(--b3); }
+  .tag.l { border-color:var(--lawsuit); color:var(--lawsuit); }
+  input[type=search] { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--page); color:var(--text); min-width:240px; min-height:34px; }
+  details { margin-top:6px; } summary { cursor:pointer; color:var(--text2); }
+  .more { margin-top:10px; }
+  .more button { font:inherit; padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:var(--page); color:var(--text); cursor:pointer; min-height:34px; }
+  a { color:var(--accent); }
+  .tablewrap { position:relative; }
+  #pick { margin:10px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:var(--page); }
+  #pick[hidden] { display:none; }
+  #pick button { font:inherit; font-size:12.5px; padding:4px 9px; margin:4px 6px 0 0; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--text); cursor:pointer; min-height:40px; }
+  nav.jump { display:flex; flex-wrap:wrap; gap:2px 14px; font-size:13px; margin:0 0 14px; }
+  nav.jump a { display:inline-block; padding:8px 0; }
+  #camp td a { display:inline-block; padding:6px 0; }
+  .scrollhint { display:none; font-size:12px; color:var(--muted); margin:0 0 6px; }
+  .ord-tester { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:0 0 16px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; font-size:13px; }
+  .ord-tester .og { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .ord-tester button.pill { font:inherit; font-size:12px; padding:4px 9px; border-radius:14px; border:1px solid var(--line); background:var(--page); color:var(--text); cursor:pointer; min-height:28px; }
+  .ord-tester button.pill[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .btn-exp { font:inherit; font-size:13px; padding:6px 11px; border:1px solid var(--line); border-radius:8px; background:var(--page); color:var(--text); cursor:pointer; min-height:34px; }
+  .fitness { border-left:4px solid var(--b1); background:var(--surface); border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:0 0 18px; font-size:13px; color:var(--text2); }
+  .fitness b { color:var(--text); }
+  @media (max-width:640px) {
+    main { display:flex; flex-direction:column; } main > * { order:3; } main > h1, #lede, main > .key { order:0; } #s-map { order:1; } main > .controls, #settings { order:2; }
+    .tiles { grid-template-columns:1fr 1fr; gap:8px; } .tile { padding:10px 12px; } .tile .v { font-size:22px; }
+    .tile:last-child:nth-child(odd) { grid-column:1 / -1; }
+    input[type=search] { min-width:0; width:100%; }
+    .scrollhint { display:block; }
+    #cases thead { display:none; }
+    #cases, #cases tbody, #cases tr, #cases td { display:block; width:100%; }
+    #cases tr { border-bottom:1px solid var(--line); padding:8px 0; }
+    #cases td { border:0; padding:2px 0; text-align:left; }
+    #cases td[data-l]::before { content:attr(data-l) ": "; color:var(--muted); font-size:12px; }
+    #cases td:first-child { font-weight:600; }
+  }
+  .screen-options { margin:12px 0; border-block:1px solid var(--line); }
+  .screen-options > summary { cursor:pointer; min-height:44px; padding:12px 0; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>US data centers loud enough to bother neighbors</h1>
+<p class="lede" id="lede" aria-live="polite"></p>
+<p class="key">dB(A) is sound level weighted the way the ear hears it. 40 dB(A) is about a quiet library and 60 a normal conversation; 10 dB more sounds about twice as loud. Levels here are modelled from each building's outline, not measured. Have a new site or proposal? <a href="screener.html"><b>Screen any proposal or location &amp; draft an ordinance &rarr;</b></a></p>
+
+<details class="screen-options"><summary>Adjust screen assumptions &amp; limit</summary>
+<div class="controls" role="group" aria-label="Screen settings">
+  <div class="ctl"><span>Equipment</span>
+  <span class="seg" id="sc">
+    <button data-v="low" aria-pressed="false">Quiet gear</button>
+    <button data-v="typical" aria-pressed="true">Fitted</button>
+    <button data-v="high" aria-pressed="false">No screening</button>
+  </span><span class="hint">Fitted to five full site models; quiet gear is 6 dB lower; no screening drops the credit for walls and roof screens</span></div>
+  <div class="ctl"><span>Count a home as</span>
+  <span class="seg" id="rx">
+    <button data-v="tagged" aria-pressed="false">Mapped as a home</button>
+    <button data-v="home" aria-pressed="true">Any house-sized building</button>
+    <button data-v="max" aria-pressed="false">Edge of a residential zone</button>
+  </span><span class="hint">Fewest homes to most: the middle rule is the central estimate</span></div>
+</div>
+
+<div class="ord-tester" role="region" aria-label="Test a proposed municipal ordinance">
+  <div class="og">
+    <b>Test an ordinance limit:</b>
+    <label for="ordlim" style="display:inline-flex;align-items:center;gap:6px"><input type="range" id="ordlim" min="40" max="65" step="1" value="55" style="width:130px"> <b id="ordlimv">55</b> dB(A)</label>
+    <button type="button" class="pill" data-lim="45" aria-pressed="false">45 (Phoenix night)</button>
+    <button type="button" class="pill" data-lim="50" aria-pressed="false">50 (WA/MN/NJ)</button>
+    <button type="button" class="pill" data-lim="55" aria-pressed="true">55 (Loudoun)</button>
+    <button type="button" class="pill" data-lim="60" aria-pressed="false">60 (Day)</button>
+    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="ordtonal"> +5 dB tonal penalty</label>
+  </div>
+</div>
+</details>
+<div id="ordstat" aria-live="polite" style="font-weight:600"></div>
+
+<p class="settings" id="settings"></p>
+<div class="tiles" id="tiles" aria-live="polite"></div>
+<nav class="jump" aria-label="On this page"><a href="#s-map">Map</a><a href="#s-checks">Screen against site models</a><a href="#s-cases">Documented cases</a><a href="#s-camps">All campuses</a><a href="#s-method">Method</a></nav>
+
+<section id="s-map">
+  <h2>Map of screened campuses</h2>
+  <p class="sub">Each dot is a campus mapped in OpenStreetMap, colored by the modelled level at its loudest nearby home with cooling at full load. A hollow dot means there is no home in the map data within 1.5 km. Tap or click a dot to see the campuses there; with a keyboard, focus the map and use the arrow keys to step through them, loudest first.</p>
+  <svg id="map" viewBox="0 0 975 610" tabindex="0" role="group" aria-label="Map of screened US data center campuses. Use the arrow keys to step through them, loudest first; the same data is in the campus table below."></svg>
+  <div id="pick" hidden aria-live="polite"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section id="s-checks">
+  <h2>The screen next to full site models</h2>
+  <p class="sub" id="checksub"></p>
+  <p class="scrollhint">Scroll the table sideways for more columns.</p>
+  <div class="tablewrap"><table id="checks"></table></div>
+</section>
+
+<section id="s-cases">
+  <h2>Documented noise actions</h2>
+  <p class="sub" id="casesub"></p>
+  <div class="controls" role="group" aria-label="Filter cases">
+    <span class="seg" id="cf">
+      <button data-v="all" aria-pressed="true">All</button>
+      <button data-v="formal" aria-pressed="false">Citations, fines, rulings</button>
+      <button data-v="lawsuit" aria-pressed="false">Lawsuits</button>
+      <button data-v="dc" aria-pressed="false">Data centers only</button>
+    </span>
+  </div>
+  <div class="tablewrap"><table id="cases"></table></div>
+</section>
+
+<section id="s-camps">
+  <h2>Campuses, loudest first</h2>
+  <p class="sub">Modelled levels at the nearest homes for the settings above, with the quiet-to-loud range. Search by the name or operator as tagged in OpenStreetMap. Some entries tagged as data centers are office or mixed-use buildings with a server room; the OSM link shows what is mapped.</p>
+  <div class="controls"><input type="search" id="q" placeholder="Search name or operator" aria-label="Search campuses"><button type="button" class="btn-exp" id="expcsv">Export filtered CSV</button></div>
+  <p class="scrollhint">Scroll the table sideways for more columns.</p>
+  <div class="tablewrap"><table id="camp"></table></div>
+  <div class="more"><button id="more">Show 50 more</button></div>
+</section>
+
+<aside class="fitness" aria-label="Fitness for purpose and uncertainty">
+  <b>Fitness for purpose &amp; uncertainty:</b> This national screen is a first-pass triage across OpenStreetMap footprints. Because K is fitted on 5 full site models, a single campus carries a &plusmn;18 dB 90% interval. Click <b>Screen &rarr;</b> on any campus to run an interactive ISO 9613-2 site layout with walls, berms, quiet gear, dB(C), and draft ordinance clauses.
+</aside>
+
+<section id="s-method">
+  <h2>Method and limits</h2>
+  <div id="method" class="sub"></div>
+</section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script src="../data/noise-national.js"></script>
+<script src="../data/noise-cases.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+const N = window.NATIONAL, CASES = window.CASES || [];
+const S = N.summary, C = N.campuses;
+let sc = 'typical', rx = 'home', cf = 'all', shown = innerWidth <= 640 ? 20 : 50, selected = null, query = '', ordLim = 55, ordTonal = 0;
+const BINS = [[55, 'var(--b3)', 'over 55'], [50, 'var(--b2)', '50 to 55'], [45, 'var(--b1)', '45 to 50'], [-1, 'var(--b0)', 'under 45']];
+const fmt = n => n.toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key = (r, s = sc) => ({tagged: 'tagged_dba_', home: 'home_dba_', max: 'max_dba_'}[rx] + s);
+const lvl = (r, s) => r[key(r, s)];
+const effLvl = (r, s) => { const v = lvl(r, s); return v == null ? null : v + ordTonal; };
+const color = v => v == null ? 'var(--unk)' : BINS.find(b => v > b[0])[1];
+const count = (L, s = sc) => C.filter(r => (effLvl(r, s) ?? -1) > L).length;
+const withHome = () => C.filter(r => lvl(r) != null).length;
+const screenUrl = r => {
+  const p = new URLSearchParams({
+    name: r.name || r.operator || 'OSM Data Center',
+    lat: r.lat.toFixed(5), lon: r.lon.toFixed(5),
+    area: Math.round(r.footprint_m2 || 15000),
+    home_m: Math.round(r.nearest_building_home_m ?? r.nearest_home_m ?? 200),
+    night: ordLim, tonal: ordTonal,
+  });
+  return 'screener.html?' + p.toString();
+};
+
+function seg(id, set) {
+  document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    set(b.dataset.v); render();
+  });
+}
+seg('sc', v => sc = v); seg('rx', v => rx = v); seg('cf', v => cf = v);
+
+const RXNAME = {tagged: 'only buildings mapped as homes', home: 'any house-sized building as a home', max: 'the edge of a residential zone as a home'};
+function lede() {
+  const n = (L, s) => C.filter(r => (r['home_dba_' + s] ?? -1) > L).length;      // central home rule, whatever the toggles show
+  const f = S.fit;
+  document.getElementById('lede').innerHTML =
+    `OpenStreetMap shows ${fmt(S.campuses - (S.parcel_only_campuses || 0))} US data center campuses with a building outline. ` +
+    `With cooling at full load and typical equipment, about <b>${fmt(n(55, 'typical'))}</b> of them are modelled at over 55 dB(A) at a nearby home, a common residential limit, ` +
+    `and about <b>${fmt(n(45, 'typical'))}</b> at over 45 dB(A), the night limit reported for data centers in Phoenix and a few counties. ` +
+    (f ? `These are rough: the screen is set from ${f.sites} full site models, and against them a single campus can be off by up to ${Math.round(f.one_campus_90pct_db)} dB, so the over-55 count could be anywhere from ${fmt(f.home_over_55[0])} to ${fmt(f.home_over_55[1])}. ` : '') +
+    `Records show ${CASES.filter(c => c.formal && !/^crypto/.test(c.kind) && !['Ireland','Australia'].includes(c.state)).length} US data centers ` +
+    `with a noise citation, fine or order on record (some contested), and ${CASES.filter(c => c.lawsuit && !['Ireland','Australia'].includes(c.state)).length} US noise lawsuits (crypto mines included).`;
+}
+
+function tiles() {
+  const rng = L => `quiet gear to no screening: ${fmt(count(L, 'low'))} to ${fmt(count(L, 'high'))}`;
+  const ovCustom = count(ordLim), wh = withHome();
+  document.getElementById('ordlimv').textContent = ordLim;
+  document.getElementById('ordstat').innerHTML = `${fmt(ovCustom)} of ${fmt(wh)} campuses with homes (${wh ? Math.round(100 * ovCustom / wh) : 0}%) exceed ${ordLim} dB(A)${ordTonal ? ' (+5 tonal)' : ''}`;
+  const T = [
+    [fmt(S.campuses - (S.parcel_only_campuses || 0)), 'campuses screened', `not screened: ${fmt(S.with_footprint_points_only)} mapped only as points, ${fmt(S.parcel_only_campuses || 0)} only as a property line`],
+    [fmt(withHome()), 'with a home within 1.5 km', 'by the home rule chosen above'],
+    [fmt(ovCustom), `over your ${ordLim} dB(A) rule`, rng(ordLim) + (ordTonal ? ' (incl. +5 tonal)' : ''), 'var(--b3)'],
+    [fmt(count(50)), 'modelled over 50 dB(A)', rng(50), 'var(--b2)'],
+    [fmt(count(45)), 'modelled over 45 dB(A)', rng(45), 'var(--b1)'],
+  ];
+  document.getElementById('settings').textContent = `Showing the ${{low: 'quiet gear', typical: 'fitted', high: 'no screening'}[sc]} setting, counting ${RXNAME[rx]}${ordTonal ? ', with +5 dB tonal penalty' : ''}.`;
+  document.getElementById('tiles').innerHTML = T.map(([v, k, r, c]) =>
+    `<div class="tile${c ? ' sw' : ''}" ${c ? `style="--c:${c}"` : ''}><div class="v">${v}</div><div class="k">${k}</div><div class="r">${r}</div></div>`).join('');
+}
+
+let proj = null, pathGen = null, statesDrawn = false;
+function map() {
+  const svg = document.getElementById('map');
+  if (!proj && window.d3) { proj = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]); pathGen = d3.geoPath(proj); }
+  if (!statesDrawn && proj) {
+    statesDrawn = true;
+    fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json').then(r => r.json()).then(us => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.innerHTML = topojson.feature(us, us.objects.states).features.map(pathGen).filter(Boolean).map(d => `<path class="state" d="${d}"/>`).join('');   // territories fall outside the projection
+      svg.insertBefore(g, svg.firstChild);
+    }).catch(() => {});
+  }
+  let dots = svg.querySelector('#dots');
+  if (!dots) { dots = document.createElementNS('http://www.w3.org/2000/svg', 'g'); dots.id = 'dots'; svg.appendChild(dots); }
+  const P = r => proj ? proj([r.lon, r.lat]) : [(r.lon + 125) * 16, (50 - r.lat) * 21];
+  const minR = Math.max(2.2, 2.5 * 975 / (svg.clientWidth || 975));     // at least 2.5 screen pixels on a phone
+  const order = C.map((r, i) => i).sort((a, b) => (lvl(C[a]) ?? -99) - (lvl(C[b]) ?? -99));
+  dots.innerHTML = order.map(i => {
+    const r = C[i], p = P(r); if (!p) return '';
+    const rad = Math.max(minR, Math.min(7, Math.sqrt(r.footprint_m2) / 70));
+    const cls = [lvl(r) == null ? 'none' : '', i === selected ? 'sel' : ''].filter(Boolean).join(' ');
+    return `<circle data-i="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rad.toFixed(1)}" fill="${color(lvl(r))}"${cls ? ` class="${cls}"` : ''}/>`;
+  }).join('');
+  document.getElementById('legend').innerHTML = BINS.map(b => `<span><i style="background:${b[1]}"></i>${b[2]} dB(A)</span>`).join('') +
+    `<span><i class="none"></i>no home in the map data</span>` +
+    `<span>Dot size, building footprint: <i class="sz" style="width:6px;height:6px"></i>under 25,000 m² <i class="sz" style="width:16px;height:16px;vertical-align:-4px"></i>240,000 m² or more</span>`;
+}
+const tip = document.getElementById('tip');
+// nearest dot within 14 screen pixels of the pointer: small dots are hard to hit, above all on a phone
+function dotsAt(e) {     // campuses within 14 screen pixels, nearest first
+  const svg = document.getElementById('map'), m = svg.getScreenCTM(); if (!m) return [];
+  const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), lim = 14 / m.a, hits = [];
+  svg.querySelectorAll('#dots circle').forEach(c => {
+    const d = Math.hypot(c.cx.baseVal.value - pt.x, c.cy.baseVal.value - pt.y) - c.r.baseVal.value;
+    if (d < lim) hits.push([d, +c.dataset.i]);
+  });
+  return hits.sort((a, b) => a[0] - b[0]).map(h => h[1]);
+}
+const dotAt = e => { const h = dotsAt(e); return h.length ? h[0] : null; };
+function showTip(e, i) {
+  if (i == null) { tip.style.display = 'none'; return; }
+  const r = C[+i], v = lvl(r);
+  tip.innerHTML = `<b>${esc(r.name || r.operator || 'Unnamed data center')}</b><br>${fmt(r.footprint_m2)} m² · ` +
+    (r.parcel_only ? 'mapped only as a property line: not screened' : v == null ? 'no home within 1.5 km in the map data' : `${v} dB(A) at the nearest home (${lvl(r, 'low')} to ${lvl(r, 'high')})<br>nearest home ${r.nearest_building_home_m ?? r.nearest_home_m} m`);
+  tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(e.clientX + 12, innerWidth - 290)) + 'px';
+  tip.style.top = (e.clientY + 12 + tip.offsetHeight > innerHeight ? e.clientY - 12 - tip.offsetHeight : e.clientY + 12) + 'px';
+}
+document.getElementById('map').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') showTip(e, dotAt(e)); });
+document.getElementById('map').addEventListener('mouseleave', () => tip.style.display = 'none');
+addEventListener('scroll', () => tip.style.display = 'none', {passive: true});
+const short = r => { const n = (r.name || r.operator || 'Unnamed').split('; '); return n.length > 1 ? `${n[0]} and ${n.length - 1} more` : n[0]; };
+function describe(r) {
+  const v = lvl(r);
+  return `<b>${esc(r.name ? short(r) : r.operator || 'Unnamed data center')}</b>, ${fmt(r.footprint_m2)} m²: ` +
+    (r.parcel_only ? 'mapped only as a property line, not screened' : v == null ? 'no home within 1.5 km in the map data' : `${v} dB(A) at the nearest home, ${r.nearest_building_home_m ?? r.nearest_home_m} m away (${lvl(r, 'low')} to ${lvl(r, 'high')} from quiet gear to no screening)`);
+}
+// a tap or click pins a card under the map: the nearest campus, and any others within reach of the tap
+let near = [];
+function pick(i, opt = {}) {
+  selected = i; tip.style.display = 'none';
+  const others = near.filter(j => j !== i);
+  const box = document.getElementById('pick'); box.hidden = false;
+  box.innerHTML = (opt.pos ? `<span class="hint">${opt.pos}</span>` : '') + describe(C[i]) + ` <button data-act="table">Show in table</button> <a href="${screenUrl(C[i])}" style="display:inline-block;margin-left:6px;font-weight:600">Screen site in detail &rarr;</a>` +
+    (others.length ? `<br><span class="hint">${others.length} more campus${others.length > 1 ? 'es' : ''} near this spot${others.length > 6 ? '; the 6 loudest' : ''} (search the table for the rest):</span>` +
+      others.slice().sort((a, b) => (lvl(C[b]) ?? -99) - (lvl(C[a]) ?? -99)).slice(0, 6).map(j => `<button data-j="${j}">${esc(short(C[j]))}${lvl(C[j]) != null ? ', ' + lvl(C[j]) + ' dB(A)' : ''}</button>`).join('') : '');
+  if (!opt.keys) box.scrollIntoView({block: 'nearest', behavior: 'smooth'});     // arrow keys keep the map in view
+  map();
+}
+document.getElementById('pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.j != null) { pick(+b.dataset.j); return; }
+  query = ''; document.getElementById('q').value = '';
+  const rank = sortedCamps().indexOf(C[selected]); shown = Math.max(shown, rank + 1); camps();
+  const row = document.querySelector('#camp tr.sel'); if (row) row.scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+document.getElementById('map').addEventListener('click', e => {
+  near = dotsAt(e);
+  if (!near.length) { document.getElementById('pick').hidden = true; return; }
+  pick(near[0]);
+});
+document.getElementById('map').addEventListener('keydown', e => {       // keyboard: step through campuses, loudest first
+  const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+  if (step == null && e.key !== 'Home' && e.key !== 'End') return;
+  e.preventDefault();
+  const L = C.map((r, i) => i).filter(i => lvl(C[i]) != null).sort((a, b) => lvl(C[b]) - lvl(C[a]));
+  const at = L.indexOf(selected);
+  const k = e.key === 'Home' ? 0 : e.key === 'End' ? L.length - 1 : at < 0 ? 0 : Math.max(0, Math.min(L.length - 1, at + step));   // stops at the ends
+  near = [L[k]]; pick(L[k], {keys: true, pos: `${fmt(k + 1)} of ${fmt(L.length)}, loudest first. Arrow keys step; Home and End jump to the ends.`});
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(map, 200); });
+
+function checks() {
+  const R = N.checks || [];
+  const d = (a, b) => a == null || b == null ? '' : (a - b > 0 ? '+' : '') + (a - b).toFixed(1);
+  const sg = v => (v > 0 ? '+' : '') + v.toFixed(0);
+  const gap = k => R.filter(r => r.screen_dba != null && r[k] != null).map(r => r.screen_dba - r[k]);
+  const say = (g, what) => g.length === 1 ? `against ${what} at the one comparable site it reads ${sg(g[0])} dB` :
+    g.length ? `against ${what} at ${g.length} sites it is off by ${(g.reduce((a, b) => a + Math.abs(b), 0) / g.length).toFixed(0)} dB on average, from ${sg(Math.min(...g))} to ${sg(Math.max(...g))} dB` : '';
+  document.getElementById('checksub').textContent = 'This project models these sites in full, from imagery and permits, with tools/noise.py; the screen uses only the building outline. ' +
+    [say(gap('full_model_dba'), 'the full models')].filter(Boolean).join('; ').replace(/^./, c => c.toUpperCase()) +
+    '. The equipment setting was tuned on these same sites, so this shows model-to-model fit, not an independent test. The legacy observations and studies below have not been established as comparable field measurements. Read one campus as a rough flag and the national counts as a range.';
+  document.getElementById('checks').innerHTML = '<thead><tr><th>Site</th><th class="n">Full model, dB(A)</th><th class="n">Screen at the model&rsquo;s homes, dB(A)</th><th class="n">Screen minus model</th><th>Reported observations / studies</th></tr></thead><tbody>' +
+    R.map(r => `<tr><td><a href="noise.html?twin=${encodeURIComponent(r.twin)}">${esc((r.title || r.twin).split(':')[0].replace(/\s*\(.*\)$/, ''))}</a></td>` +
+      `<td class="n">${r.full_model_dba ?? '<span class="tag">generator test only</span>'}</td><td class="n">${r.screen_dba ?? `<span class="tag">${r.screen_parcel_only ? 'property line only' : r.screen_campus_m != null && r.screen_campus_m >= 150 ? 'no campus matched' : 'no home found'}</span>`}${r.screen_range && r.screen_range[0] != null ? ` <span class="tag">${r.screen_range[0]} to ${r.screen_range[1]}</span>` : ''}</td>` +
+      `<td class="n">${d(r.screen_dba, r.full_model_dba)}</td><td>${esc(r.measured || '')}</td></tr>`).join('') + '</tbody>';
+}
+
+function cases() {
+  const us = c => !['Ireland', 'Australia'].includes(c.state);
+  const L = CASES.filter(c => cf === 'all' || (cf === 'formal' && c.formal) || (cf === 'lawsuit' && c.lawsuit) || (cf === 'dc' && !/^crypto/.test(c.kind)));
+  document.getElementById('casesub').textContent = `${CASES.length} cases from news, court and county records, ${CASES.filter(us).length} of them in the US. No agency counts noise violations nationally, so this list is the record. Crypto mines are included because their fan walls are the same kind of source.`;
+  document.getElementById('cases').innerHTML = '<thead><tr><th>Place</th><th>Operator</th><th>What happened</th><th>Measured</th><th>Limit</th></tr></thead><tbody>' +
+    L.map(c => `<tr><td>${esc(c.place)}, ${esc(c.state)} <span class="tag">${c.year}</span>${c.twin && (N.modelled || []).includes(c.twin) ? ` <a href="noise.html?twin=${encodeURIComponent(c.twin)}">site model</a>` : ''}</td><td data-l="Operator">${esc(c.operator)} <span class="tag">${esc(c.kind)}</span></td>` +
+      `<td>${c.formal ? '<span class="tag f">formal action</span> ' : ''}${c.lawsuit ? '<span class="tag l">lawsuit</span> ' : ''}${esc(c.action)}${c.url ? ` <a href="${esc(c.url)}" rel="noopener">source</a>` : ''} <span class="tag">${esc(c.confidence)}</span></td>` +
+      `<td data-l="Measured">${esc(c.measured)}</td><td data-l="Limit">${esc(c.limit)}</td></tr>`).join('') + '</tbody>';
+}
+
+let sortBy = 'lvl';
+function sortedCamps() {
+  const q = query.toLowerCase();
+  return C.filter(r => !q || ((r.name || '') + ' ' + (r.operator || '')).toLowerCase().includes(q))
+    .sort((a, b) => sortBy === 'lvl' ? (lvl(b) ?? -99) - (lvl(a) ?? -99) : sortBy === 'area' ? b.footprint_m2 - a.footprint_m2 : (a.nearest_building_home_m ?? 1e9) - (b.nearest_building_home_m ?? 1e9));
+}
+function camps() {
+  const L = sortedCamps();
+  const th = (k, t) => `<th class="n"${sortBy === k ? ` aria-sort="${k === 'near' ? 'ascending' : 'descending'}"` : ''}><button data-s="${k}">${t}${sortBy === k ? (k === 'near' ? ' ▴' : ' ▾') : ''}</button></th>`;
+  document.getElementById('camp').innerHTML = `<thead><tr><th>Campus</th><th>Operator</th>${th('area', 'Footprint m²')}${th('near', 'Nearest home m')}${th('lvl', 'dB(A) at home')}<th class="n">Range</th><th>Actions</th></tr></thead><tbody>` +
+    L.slice(0, shown).map(r => { const i = C.indexOf(r), v = effLvl(r);
+      return `<tr${i === selected ? ' class="sel"' : ''}><td><span class="dot" style="background:${color(v)}"></span>${esc(r.name || 'Unnamed')}</td><td>${esc(r.operator || '')}</td>` +
+      `<td class="n">${r.parcel_only ? '<span class="tag" title="mapped only as a property line, so the building footprint is unknown">parcel</span>' : fmt(r.footprint_m2)}</td><td class="n">${r.homes_within_40m ? `<span class="tag" title="a home closer than 40 m is too close for this screen; the next home is scored">${r.homes_within_40m} under 40 m</span> ` : ''}${r.nearest_building_home_m ?? ''}</td><td class="n">${v ?? ''}${v != null && v > ordLim ? ' <span class="tag f">over</span>' : ''}</td><td class="n">${v == null ? '' : (lvl(r, 'low') + ordTonal) + ' to ' + (lvl(r, 'high') + ordTonal)}</td>` +
+      `<td style="white-space:nowrap"><a href="${screenUrl(r)}">Screen &rarr;</a> · <a href="https://www.openstreetmap.org/${r.osm[0]}" rel="noopener">OSM</a></td></tr>`; }).join('') + '</tbody>';
+  document.querySelectorAll('#camp th button').forEach(b => b.onclick = () => { sortBy = b.dataset.s; render(); });
+  const mb = document.getElementById('more');
+  mb.style.display = L.length > shown ? '' : 'none';
+  mb.textContent = `Show ${Math.min(50, L.length - shown)} more (${fmt(Math.min(shown, L.length))} of ${fmt(L.length)} shown)`;
+}
+document.getElementById('more').onclick = () => { shown += 50; camps(); };
+document.getElementById('q').oninput = e => { query = e.target.value; shown = innerWidth <= 640 ? 20 : 50; camps(); };
+document.getElementById('ordlim').oninput = e => { ordLim = +e.target.value; document.querySelectorAll('.ord-tester button.pill').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lim === ordLim)); render(); };
+document.querySelectorAll('.ord-tester button.pill').forEach(b => b.onclick = () => { ordLim = +b.dataset.lim; document.getElementById('ordlim').value = ordLim; document.querySelectorAll('.ord-tester button.pill').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+document.getElementById('ordtonal').onchange = e => { ordTonal = e.target.checked ? 5 : 0; render(); };
+document.getElementById('expcsv').onclick = () => {
+  const L = sortedCamps();
+  const hdr = 'name,operator,lat,lon,footprint_m2,nearest_home_m,dba_effective,dba_low,dba_high,over_limit\n';
+  const rows = L.map(r => { const v = effLvl(r); return `"${(r.name || '').replace(/"/g, '""')}","${(r.operator || '').replace(/"/g, '""')}",${r.lat},${r.lon},${r.footprint_m2},${r.nearest_building_home_m ?? ''},${v ?? ''},${v != null ? lvl(r, 'low') + ordTonal : ''},${v != null ? lvl(r, 'high') + ordTonal : ''},${v != null ? v > ordLim : ''}`; }).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([hdr + rows + '\n'], {type: 'text/csv'})); a.download = 'us-datacenter-noise-screen.csv'; a.click();
+};
+
+document.getElementById('method').innerHTML =
+  '<p>The screen estimates how much sound each campus gives off from the size of its buildings, spreads it from the building walls, and works out the level at the nearest homes with the standard outdoor sound method (ISO 9613-2). It leaves out walls, berms, hills and trees, which lower real levels, and generator tests, which raise them.</p>' +
+  '<details><summary>For engineers: the full method</summary><p>' + esc(N.method).replace(/\n\s*(\d\.)/g, '</p><p>$1') + '</p>' +
+  `<p>Data: ${esc(N.generated_from)}. Thresholds compared: ${N.limits.join(', ')} dB(A). Typical, quiet and loud equipment set the sound power per square meter of building at K = ${N.K.typical}, ${N.K.low} and ${N.K.high} dB(A).</p></details>` +
+  '<p>OpenStreetMap maps only a part of US data centers with an outline (industry counts run from about 1,400 to 5,400 operating), and in some places it maps houses only as unlabeled buildings, so the counts above cover mapped sites only, not a census. Levels are at the home, while most limits apply at the property line, which is closer. Generator tests and outages are louder and are not in the screen; see each site model for those.</p>';
+
+function render() { lede(); tiles(); map(); checks(); cases(); camps(); }
+render();
+</script>
+</body>
+</html>

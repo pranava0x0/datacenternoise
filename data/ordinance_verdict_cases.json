@@ -1,0 +1,593 @@
+{
+  "scope": "Synthetic software inputs only. No case establishes a real legal requirement.",
+  "cases": [
+    {
+      "id": "inclusive-noise-and-setback-boundaries",
+      "ordinance": {
+        "day_dba": 50,
+        "night_dba": 50,
+        "max_dbc": 60,
+        "tonal_penalty": 0,
+        "setback_m": 100
+      },
+      "receivers": [
+        {
+          "dba": 50,
+          "dbc": 60,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 100
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "day-limit-tighter-than-night",
+      "ordinance": {
+        "day_dba": 45,
+        "night_dba": 55,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 49.8,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 1,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "night-only-violation",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 35,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 1,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "c-weighted-violation",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": 45,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 1,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "tonal-adjustment",
+      "ordinance": {
+        "day_dba": 43,
+        "night_dba": 43,
+        "max_dbc": null,
+        "tonal_penalty": 5,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 1,
+        "over_night": 1,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "physical-setback",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": 305,
+        "measurement_point": "property_line"
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 1,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "equipment-distance-overrides-fence-distance",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": 160,
+        "measurement_point": "home"
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "fence-mode-has-no-receptor-separation-check",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": 305,
+        "measurement_point": "fence"
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "no-receivers",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [],
+      "expected_pass": null,
+      "expected_counts": {
+        "total": 0,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "missing-a-weighted-data",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150
+        }
+      ],
+      "expected_pass": null,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 1
+      }
+    },
+    {
+      "id": "missing-c-weighted-data",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": 60,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "ca_gap": 8,
+          "dist_m": 150
+        }
+      ],
+      "expected_pass": null,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 1
+      }
+    },
+    {
+      "id": "missing-equipment-and-fence-distance",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": 100
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8
+        }
+      ],
+      "expected_pass": null,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 1
+      }
+    },
+    {
+      "id": "outage-exempts-generator-only",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "mode": "outage",
+        "gen_test_rule": "exempt"
+      },
+      "receivers": [
+        {
+          "dba": 80,
+          "dbc": 88,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170,
+          "non_exempt_dba": 40,
+          "non_exempt_dbc": 48
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "exempt-outage-still-checks-cooling",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "mode": "outage",
+        "gen_test_rule": "daytime_only"
+      },
+      "receivers": [
+        {
+          "dba": 80,
+          "dbc": 88,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170,
+          "non_exempt_dba": 65,
+          "non_exempt_dbc": 70
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 1,
+        "over_night": 1,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "exemption-needs-non-exempt-levels",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "mode": "outage",
+        "gen_test_rule": "exempt"
+      },
+      "receivers": [
+        {
+          "dba": 80,
+          "dbc": 88,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": null,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 1
+      }
+    },
+    {
+      "id": "daytime-test-suppresses-night-and-c-cap",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": 55,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "mode": "test",
+        "gen_test_rule": "capped"
+      },
+      "receivers": [
+        {
+          "dba": 58,
+          "dbc": 65,
+          "ca_gap": 7,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "full-limits-test-keeps-night-and-c-cap",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": 55,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "mode": "test",
+        "gen_test_rule": "full_limits"
+      },
+      "receivers": [
+        {
+          "dba": 58,
+          "dbc": 65,
+          "ca_gap": 7,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 1,
+        "over_dbc": 1,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "known-violation-precedes-missing-data",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": 45,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        },
+        {
+          "dba": 40,
+          "ca_gap": 8
+        }
+      ],
+      "expected_pass": false,
+      "expected_counts": {
+        "total": 2,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 1,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 1
+      }
+    },
+    {
+      "id": "zero-low-frequency-flag-threshold",
+      "ordinance": {
+        "day_dba": 60,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null,
+        "max_ca_gap": 0
+      },
+      "receivers": [
+        {
+          "dba": 40,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 1,
+        "incomplete": 0
+      }
+    },
+    {
+      "id": "rounding-at-limit",
+      "ordinance": {
+        "day_dba": 50,
+        "night_dba": 50,
+        "max_dbc": null,
+        "tonal_penalty": 0,
+        "setback_m": null
+      },
+      "receivers": [
+        {
+          "dba": 49.95,
+          "dbc": 48,
+          "ca_gap": 8,
+          "dist_m": 150,
+          "equip_dist_m": 170
+        }
+      ],
+      "expected_pass": true,
+      "expected_counts": {
+        "total": 1,
+        "over_day": 0,
+        "over_night": 0,
+        "over_dbc": 0,
+        "over_setback": 0,
+        "lf_flagged": 0,
+        "incomplete": 0
+      }
+    }
+  ]
+}
