@@ -12,6 +12,37 @@ import screen_proposal as sp
 
 
 class ProposalScreenerTests(unittest.TestCase):
+    def test_csv_download_preserves_failure_and_unknown_outcomes(self):
+        import csv
+        import io
+        script = r"""
+const fs=require('fs');
+const html=fs.readFileSync(process.argv[1], 'utf8');
+const start=html.indexOf("$('btncsv').addEventListener");
+const end=html.indexOf("\n  });",start)+6;
+let callback, blob;
+const $=()=>({addEventListener:(_,fn)=>callback=fn});
+const URL={createObjectURL:b=>{blob=b;return 'blob:test'}};
+const document={createElement:()=>({click(){}})};
+const LAST_STATE={evalRes:{receivers:JSON.parse(process.argv[2])}};
+eval(html.slice(start,end));callback();blob.text().then(t=>process.stdout.write(t));
+"""
+        base = dict(label='Receiver "A"', dist_m=100, dba=45, eff_dba=45,
+                    dbc=50, ca_gap=5, top='fan', fail_night=False,
+                    fail_dbc=False, lf_flag=False, fail_day=False,
+                    fail_setback=False, equip_dist_m=70, incomplete=False)
+        receivers = [dict(base, fail_day=True), dict(base, fail_setback=True),
+                     dict(base, incomplete=True, equip_dist_m=None)]
+        output = subprocess.check_output(['node', '-e', script,
+                  str(ROOT/'viz/screener.html'), json.dumps(receivers)], text=True)
+        rows = list(csv.DictReader(io.StringIO(output)))
+        self.assertEqual(rows[0]['fail_day'], 'true')
+        self.assertEqual(rows[1]['fail_setback'], 'true')
+        self.assertEqual(rows[1]['equip_dist_m'], '70')
+        self.assertEqual(rows[2]['incomplete'], 'true')
+        self.assertEqual(rows[2]['equip_dist_m'], '')
+        self.assertEqual(rows[0]['receiver'], base['label'])
+
     def test_shared_receiver_verdict_fixtures(self):
         fixture = ROOT / 'data/ordinance_verdict_cases.json'
         cases = json.loads(fixture.read_text())['cases']
