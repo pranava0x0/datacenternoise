@@ -1275,9 +1275,9 @@
   });
   $('btncsv').addEventListener('click', () => {
     if (!LAST_STATE) return;
-    const hdr = 'receiver,distance_m,dba,eff_dba,dbc,ca_gap,top_source,fail_night,fail_dbc,lf_flag\n';
+    const hdr = 'receiver,distance_m,dba,eff_dba,dbc,ca_gap,top_source,fail_night,fail_dbc,lf_flag,fail_day,fail_setback,equip_dist_m,incomplete\n';
     const body = LAST_STATE.evalRes.receivers.map(r =>
-      `"${r.label.replace(/"/g, '""')}",${r.dist_m},${r.dba},${r.eff_dba},${r.dbc},${r.ca_gap},${r.top || ''},${r.fail_night},${r.fail_dbc},${r.lf_flag}`
+      `"${r.label.replace(/"/g, '""')}",${r.dist_m},${r.dba},${r.eff_dba},${r.dbc},${r.ca_gap},${r.top || ''},${r.fail_night},${r.fail_dbc},${r.lf_flag},${r.fail_day},${r.fail_setback},${r.equip_dist_m ?? ''},${r.incomplete}`
     ).join('\n');
     const blob = new Blob([hdr + body + '\n'], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datacenter-receivers.csv'; a.click();
