@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Self-serve data center noise &amp; ordinance screener</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg:#eef1f4; --panel:#fff; --ink:#17212b; --mute:#54616e; --line:#d5dbe1; --accent:#2f7a55;
+    --field:#fff; --rule:#edf0f3; --selbg:#eef6f1; --chip:#eef6f1; --chipline:#bfd9c9;
+    --bad:#b3261e; --badbg:#fdecea; --good:#1f6b3a; --goodbg:#e7f5ec; --warn:#9a5b00; --warnbg:#fff4e0;
+    accent-color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#121416; --panel:#1b1e22; --ink:#e8ebee; --mute:#a3adb8; --line:#343a41; --accent:#6fae7a;
+      --field:#22262b; --rule:#2a2f35; --selbg:#1b2b22; --chip:#1b2b22; --chipline:#2f523d;
+      --bad:#ff8a80; --badbg:#3b1c1a; --good:#7fd18f; --goodbg:#173322; --warn:#f4c06a; --warnbg:#382a12;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  main { max-width:1320px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; letter-spacing:-.01em; }
+  h2 { font-size:15px; margin:0 0 8px; color:var(--ink); }
+  h3 { font-size:13px; margin:12px 0 6px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; }
+  p { margin:0 0 10px; max-width:80ch; }
+  .sub { color:var(--mute); font-size:13.5px; }
+  a { color:var(--accent); }
+  :where(a, button, input, select, summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .navlinks { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg button { font:inherit; font-size:12.5px; border:0; background:var(--field); padding:6px 11px; cursor:pointer; color:var(--ink); min-block-size:34px; }
+  .seg button[aria-pressed="true"], .seg button.on { background:var(--accent); color:#fff; font-weight:600; }
+
+  .layout { display:grid; grid-template-columns:minmax(310px, 380px) minmax(0, 1fr); gap:16px; align-items:start; margin-top:12px; }
+  .layout > *, .row2 > * { min-width:0; }
+  @media (max-width:960px) { .layout { grid-template-columns:minmax(0,1fr); } }
+
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .stack { display:flex; flex-direction:column; gap:14px; }
+  details.settings { margin-top:10px; border-top:1px solid var(--line); }
+  details.settings > summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:600; font-size:13px; }
+  .field:has(> select) { overflow:hidden; }
+  select { overflow:hidden; text-overflow:ellipsis; }
+  select:focus-visible { outline-offset:-2px; }
+  fieldset { min-width:0; border:1px solid var(--line); border-radius:7px; padding:10px 12px 12px; margin:0 0 12px; }
+  legend { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); padding:0 5px; }
+
+  .field { display:flex; flex-direction:column; gap:3px; margin-bottom:9px; }
+  .field:last-child { margin-bottom:0; }
+  .field label { font-size:12.5px; font-weight:600; color:var(--ink); }
+  .hint { font-size:12px; color:var(--mute); }
+  .row2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  input[type=text], input[type=number], input[type=search], select {
+    font:inherit; font-size:max(14px, 0.95rem); padding:6px 8px; border:1px solid var(--line);
+    border-radius:5px; background:var(--field); color:var(--ink); min-block-size:36px; width:100%; min-width:0;
+  }
+  input[type=range] { width:100%; }
+  @media(max-width:640px) { input[type=text],input[type=number],input[type=search],select { font-size:16px;min-height:44px; } }
+  .chklist { display:grid; grid-template-columns:1fr; gap:6px; }
+  .chk { display:flex; align-items:center; gap:7px; font-size:13px; cursor:pointer; min-block-size:26px; }
+  .chk input { width:16px; height:16px; margin:0; flex:none; }
+
+  .btnrow { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  button.btn { font:inherit; font-size:13px; font-weight:600; padding:7px 12px; border-radius:6px; border:1px solid var(--line); background:var(--field); color:var(--ink); cursor:pointer; min-block-size:36px; }
+  button.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.btn:hover { filter:brightness(.96); }
+
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:11px 13px; }
+  .tile .k { font-size:12px; color:var(--mute); }
+  .tile .v { font-size:22px; font-weight:700; line-height:1.2; margin:2px 0; font-variant-numeric:tabular-nums; }
+  .tile .s { font-size:12px; color:var(--mute); }
+  .tile.good { border-left:5px solid var(--good); } .tile.good .v { color:var(--good); }
+  .tile.bad { border-left:5px solid var(--bad); } .tile.bad .v { color:var(--bad); }
+  .tile.warn { border-left:5px solid var(--warn); } .tile.warn .v { color:var(--warn); }
+
+  .badge { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 7px; border-radius:10px; border:1px solid var(--line); }
+  .badge.good { background:var(--goodbg); color:var(--good); border-color:var(--good); }
+  .badge.bad { background:var(--badbg); color:var(--bad); border-color:var(--bad); }
+  .badge.warn { background:var(--warnbg); color:var(--warn); border-color:var(--warn); }
+
+  .mapwrap { position:relative; }
+  canvas { width:100%; height:auto; display:block; border-radius:5px; background:#fff; border:1px solid var(--line); }
+  #map { cursor:crosshair; }
+  .tip { position:absolute; pointer-events:none; background:rgba(23,33,43,.94); color:#fff; font-size:12px; line-height:1.4; padding:7px 9px; border-radius:6px; max-width:270px; z-index:5; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .legend i { width:13px; height:10px; display:inline-block; border:1px solid rgba(0,0,0,.2); }
+
+  .table-wrap { overflow-x:auto; max-inline-size:100%; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 7px; border-bottom:1px solid var(--rule); text-align:right; vertical-align:top; }
+  th { font-size:12px; color:var(--mute); font-weight:600; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  tr.sel td { background:var(--selbg); font-weight:600; }
+  tr[data-mit] { cursor:pointer; }
+  .over { color:var(--bad); font-weight:700; }
+  .ok { color:var(--good); font-weight:600; }
+
+  .spec-bars { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; align-items:end; height:140px; padding:10px 4px 0; border-bottom:1px solid var(--line); }
+  .spec-col { display:flex; flex-direction:column; align-items:center; gap:3px; height:100%; justify-content:flex-end; }
+  .spec-col .bar { width:100%; max-width:34px; border-radius:3px 3px 0 0; background:var(--accent); transition:height .15s; }
+  .spec-col .val { font-size:11px; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .spec-col .hz { font-size:11px; color:var(--mute); }
+
+  .brief { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:12px 14px; font-size:13px; line-height:1.55; }
+  .brief ul { margin:6px 0 0; padding-left:18px; }
+  .brief li { margin-bottom:4px; }
+  .fitness { border-left:4px solid var(--warn); background:var(--panel); border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line); border-radius:6px; padding:11px 14px; font-size:13px; }
+  details.card > summary { cursor:pointer; font-weight:600; font-size:14px; }
+  details.card[open] > summary { margin-bottom:8px; }
+  .status { font-size:12.5px; color:var(--mute); margin-top:6px; min-height:18px; }
+
+  @media print {
+    .no-print, .layout > .no-print, .topbar .seg, .btnrow, .navlinks { display:none !important; }
+    body { background:#fff; color:#000; font-size:12px; }
+    .layout { display:block; }
+    .card { border:1px solid #bbb; break-inside:avoid; margin-bottom:12px; }
+  }
+
+  .result-overview { grid-column:2; grid-row:1; }
+  .result-detail { grid-column:2; grid-row:2; }
+  .scenario-editor { grid-column:1; grid-row:1 / span 2; min-width:0; }
+  .scenario-editor > summary { display:none; }
+  .scenario-state { display:block; color:var(--mute); font-size:12px; font-weight:400; margin-top:3px; }
+  .return-results { display:none; }
+  [data-primary-result]:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+  @media(max-width:960px) {
+    .result-overview,.result-detail,.scenario-editor { grid-column:1; grid-row:auto; }
+    .scenario-editor { border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:0 12px 12px; }
+    .scenario-editor:not([open]) { padding-bottom:0; }
+    .scenario-editor > summary { display:list-item; cursor:pointer; padding:12px 0; min-height:44px; font-weight:600; }
+    .scenario-editor .input-stack { margin-top:6px; }
+    button.return-results { min-block-size:44px; display:block; min-height:44px; margin:12px 0 0; }
+    .topbar .navlinks { display:none; }
+    .topbar h1 { font-size:22px; }
+    .topbar .sub { margin-bottom:0; }
+    .tiles { gap:8px; }
+    .tile { padding:9px 10px; }
+    .tile .v { font-size:18px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div>
+      <nav class="navlinks no-print" aria-label="Related noise pages">
+        <a href="../">&larr; All models</a>
+        <a href="noise.html">Site noise studies</a>
+        <a href="national.html">National screen</a>
+      </nav>
+      <h1>Screen a data center proposal</h1>
+      <p class="sub">Estimate noise at nearby homes and compare a proposal with selected limits.</p>
+    </div>
+    <div class="no-print" style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+      <span class="hint">Distance units</span>
+      <div class="seg" id="unitseg" role="group" aria-label="Distance units">
+        <button type="button" data-u="ft" aria-pressed="true">Feet (US zoning)</button>
+        <button type="button" data-u="m" aria-pressed="false">Metres (ISO)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- RIGHT COLUMN: Results, Interactive Map, Spectrum, Ordinance Brief -->
+    <div class="stack result-overview">
+      <div class="tiles" id="tiles" aria-live="polite" data-primary-result tabindex="-1"></div>
+      <p id="screener-status" class="hint" role="status" aria-live="polite">Updating results…</p>
+
+      <section class="card" aria-labelledby="h-map">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <h2 id="h-map" style="margin:0">Site noise contour map</h2>
+          <div class="seg no-print" id="mapview" role="group" aria-label="Map display mode">
+            <button type="button" data-v="safe" aria-pressed="true">Ordinance zones</button>
+            <button type="button" data-v="dba" aria-pressed="false">dB(A) bands</button>
+            <button type="button" data-v="dbc" aria-pressed="false">dB(C) low-freq</button>
+          </div>
+        </div>
+        <div class="mapwrap">
+          <canvas id="map" width="1000" height="760"></canvas>
+          <div id="tip" class="tip" hidden></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <p class="hint" style="margin-top:6px">Hover anywhere to read dB(A), dB(C), and C&minus;A gap. <b>Click on the map</b> to place a custom receiver (home or property-line point); click a custom point again to remove it. Black contour = chosen night limit.</p>
+      </section>
+
+    </div>
+    <details class="scenario-editor no-print" id="scenario-editor" data-scenario-editor="proposal" open>
+      <summary>Edit proposal &amp; limits <span class="scenario-state" data-scenario-state></span></summary>
+<div class="stack no-print input-stack">
+      <section class="card" aria-labelledby="h-loc">
+        <h2 id="h-loc">Location (optional)</h2>
+        <p class="hint" style="margin-bottom:8px">Look up an address, town, or <code>lat, lon</code> to pull nearby homes, roads, and woodland from OpenStreetMap onto the map.</p>
+        <form id="locform">
+          <div class="field">
+            <label for="locq">Address, city, or coordinates</label>
+            <input type="search" id="locq" name="locq" placeholder="e.g. Manassas, VA or 38.75, -77.52" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="btnrow">
+            <button type="submit" class="btn primary" id="locbtn">Fetch nearby homes (OSM)</button>
+            <button type="button" class="btn" id="clearloc">Clear map homes</button>
+          </div>
+          <div id="locstatus" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="h-prop">
+        <h2 id="h-prop">Data center proposal</h2>
+        <div class="field"><label for="presets">Facility template</label><select id="presets"></select></div>
+
+        <fieldset>
+          <legend>Facility size &amp; equipment</legend>
+            <div class="field">
+              <label for="itmw">IT load (MW)</label>
+              <input type="number" id="itmw" min="1" max="2000" step="1" value="50">
+            </div>
+          <div class="field">
+            <label for="mode">Operating case</label>
+            <select id="mode">
+              <option value="grid">Normal running on grid (24/7 cooling + xfmrs)</option>
+              <option value="test">Monthly test of 1 diesel generator</option>
+              <option value="outage">Utility outage (all standby diesel running)</option>
+              <option value="gas_recip">On-site gas engines (24/7 prime power)</option>
+              <option value="gas_turbine">On-site gas turbines (24/7 prime power)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="homedist" id="homedistlbl">Nearest home distance from fence: <b id="homedistval"></b></label>
+            <input type="range" id="homedist" min="30" max="1200" step="10" value="200">
+            <span class="hint">Used when no OSM or custom homes are placed on the map.</span>
+          </div>
+          <details class="settings" id="proposal-settings"><summary>Building geometry &amp; equipment <span id="proposal-state" class="hint"></span></summary>
+          <div class="field">
+            <label for="sitename">Proposal / site label</label>
+            <input type="text" id="sitename" value="Proposed 50 MW Data Center">
+          </div>
+          <div class="field">
+            <label for="foot" id="footlbl">Building area (sq ft)</label>
+            <input type="number" id="foot" min="5000" max="20000000" step="5000" value="180000">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="bldgs">Buildings</label>
+              <input type="number" id="bldgs" min="1" max="12" step="1" value="2">
+            </div>
+            <div class="field">
+              <label for="bheight">Hall height (m)</label>
+              <input type="number" id="bheight" min="6" max="30" step="1" value="13">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cooling">Heat rejection / cooling</label>
+            <select id="cooling">
+              <option value="chiller">Air-cooled chillers (Lw 99 / 93 dB(A))</option>
+              <option value="drycooler">Adiabatic dry coolers (Lw 96 / 90 dB(A))</option>
+              <option value="hybrid">Hybrid (50% chillers + 50% dry coolers)</option>
+              <option value="tower">Water-cooled towers (Lw 94 / 88 dB(A), est.)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="layout">Site layout (where plant sits)</label>
+            <select id="layout">
+              <option value="standard">Standard yards (cooling east, generation west)</option>
+              <option value="far">Plant on far side (cooling + gen on west, shielded from east)</option>
+              <option value="inner">Halls outside, plant inside (central yard, +3 dB refl.)</option>
+            </select>
+          </div>
+          </details>
+        </fieldset>
+
+        <details class="settings" id="mitigation-settings"><summary>Compare noise mitigations <span id="mitigation-state" class="hint"></span></summary>
+        <fieldset>
+          <legend>Noise mitigations (stackable)</legend>
+          <div class="chklist">
+            <label class="chk"><input type="checkbox" id="m_quiet"> Quieter catalogue equipment (-6 to -10 dB)</label>
+            <label class="chk"><input type="checkbox" id="m_night"> Night fan-speed setback (-4 dB on cooling)</label>
+            <label class="chk"><input type="checkbox" id="m_wall"> Acoustic walls around equipment yards</label>
+            <label class="chk"><input type="checkbox" id="m_berm"> Perimeter earth berm on fence line</label>
+            <label class="chk"><input type="checkbox" id="m_veg"> 30 m (100 ft) evergreen tree belt</label>
+            <label class="chk"><input type="checkbox" id="m_court"> Hall-height generator courtyard (+3 dB refl.)</label>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="field">
+              <label for="wallh">Yard wall height (m)</label>
+              <input type="number" id="wallh" min="3" max="14" step="1" value="6">
+            </div>
+            <div class="field">
+              <label for="bermh">Berm height (m)</label>
+              <input type="number" id="bermh" min="2" max="10" step="1" value="5">
+            </div>
+          </div>
+        </fieldset>
+        </details>
+
+        <details style="margin-top:4px">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600">Expert overrides (unit counts, Lw, ISO method)</summary>
+          <div style="margin-top:8px">
+            <div class="field">
+              <label for="method">Propagation method</label>
+              <select id="method">
+                <option value="iso">ISO 9613-2 simplified ground (default)</option>
+                <option value="lbnl">LBNL loudest hour (G = 0.5, +2 dB)</option>
+                <option value="hard">Hard-ground worst case (G = 0)</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="ex_cool">Cooling units (blank=auto)</label>
+                <input type="number" id="ex_cool" min="0" max="500" placeholder="auto">
+              </div>
+              <div class="field">
+                <label for="ex_gen">Diesel gens (blank=auto)</label>
+                <input type="number" id="ex_gen" min="0" max="200" placeholder="auto">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="ex_lw">Cooling Lw dB(A) override</label>
+                <input type="number" id="ex_lw" min="70" max="125" step="1" placeholder="catalogue">
+              </div>
+              <div class="field">
+                <label for="fmargin">Fence margin (m)</label>
+                <input type="number" id="fmargin" min="10" max="150" step="5" value="35">
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h-ord">
+        <h2 id="h-ord">Municipal ordinance designer</h2>
+        <div class="field">
+          <label for="ordtpl">Start from an illustrative ordinance profile</label>
+          <select id="ordtpl"></select>
+          <span class="hint">Preset values are unverified examples. Verify an adopted primary instrument before using real legal limits.</span>
+          <span id="ordtplnote" class="hint"></span>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ord_day">Day limit dB(A)</label>
+            <input type="number" id="ord_day" min="35" max="80" step="1" value="60">
+          </div>
+          <div class="field">
+            <label for="ord_night">Night limit dB(A)</label>
+            <input type="number" id="ord_night" min="35" max="75" step="1" value="50">
+          </div>
+        </div>
+        <details class="settings" id="ordinance-settings"><summary>Customize ordinance details</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="ord_dbc">Max dB(C) cap (blank=none)</label>
+            <input type="number" id="ord_dbc" min="45" max="90" step="1" value="65" placeholder="none">
+          </div>
+          <div class="field">
+            <label for="ord_ca">C&minus;A hum flag (dB)</label>
+            <input type="number" id="ord_ca" min="8" max="25" step="1" value="15">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ord_tonal">Tonal penalty</label>
+            <select id="ord_tonal">
+              <option value="0">None (0 dB)</option>
+              <option value="5">+5 dB pure-tone penalty</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ord_sb" id="ordsblbl">Zoning setback (ft)</label>
+            <input type="number" id="ord_sb" min="0" max="5000" step="50" value="500">
+          </div>
+        </div>
+        <div class="field">
+          <label for="ord_meas">Compliance measurement point</label>
+          <select id="ord_meas">
+            <option value="property_line">Receiving residential property line</option>
+            <option value="home">Nearest residential structure facade</option>
+            <option value="fence">Data center parcel boundary</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ord_gen">Generator testing rule</label>
+          <select id="ord_gen">
+            <option value="daytime_only">Daytime weekdays only (9 a.m.&ndash;5 p.m.), 24 hr notice</option>
+            <option value="exempt">Exempt during routine tests &amp; outages</option>
+            <option value="capped">Subject to daytime numeric cap</option>
+            <option value="full_limits">Subject to all numeric limits</option>
+          </select>
+        </div>
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="ord_base" checked> Require pre-construction ambient baseline &amp; post-CO audit</label>
+        </details>
+      </section>
+    </div>
+      <button type="button" class="btn primary return-results" data-return-results>View updated results</button>
+    </details>
+    <div class="stack result-detail">
+      <div class="row2" style="grid-template-columns:repeat(auto-fit, minmax(min(100%,320px), 1fr)); gap:14px">
+        <section class="card" aria-labelledby="h-mit">
+          <h2 id="h-mit">Which mitigations meet the modeled limits?</h2>
+          <p class="hint" style="margin-bottom:8px">Nighttime setback needed for <b id="mitlim"></b>. Click any row to apply it.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-mit">
+            <table id="mittbl"></table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-spec">
+          <h2 id="h-spec">Octave-band spectrum at loudest receiver</h2>
+          <p class="hint" id="specsub" style="margin-bottom:4px"></p>
+          <div class="spec-bars" id="specbars" role="img" aria-label="Octave-band sound pressure levels from 63 Hz to 8000 Hz"></div>
+          <div class="btnrow no-print" style="margin-top:8px;align-items:center">
+            <button type="button" class="btn primary" id="btnplay">Listen (5 s illustration)</button>
+            <button type="button" class="btn" id="btnplay45">Compare 45 dB(A) ref</button>
+            <button type="button" class="btn" id="btnstop">Stop</button>
+            <span id="audiostatus" class="hint" role="status" aria-live="polite"></span>
+          </div>
+          <p class="hint no-print" style="margin-top:4px">Uncalibrated octave-band synthesis (not a field recording); use to compare relative loudness and low-frequency hum character.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Octave-band values" style="margin-top:8px">
+            <table id="spectbl"></table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="h-rx">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+          <h2 id="h-rx" style="margin:0">Evaluated receivers (homes &amp; boundary points)</h2>
+          <button type="button" class="btn no-print" id="clearcustom">Clear custom points</button>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-rx">
+          <table id="rxtbl"></table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-brief">
+        <h2 id="h-brief">Draft municipal ordinance clauses &amp; screening brief</h2>
+        <div class="brief" id="brief"></div>
+        <div class="btnrow no-print">
+          <button type="button" class="btn primary" id="btnprint">Print / Save PDF brief</button>
+          <button type="button" class="btn" id="btncopy">Copy staff memo</button>
+          <button type="button" class="btn" id="btnshare">Copy shareable link</button>
+          <button type="button" class="btn" id="btnjson">Download proposal JSON</button>
+          <button type="button" class="btn" id="btncsv">Download receivers CSV</button>
+        </div>
+        <div id="actionstatus" class="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="fitness" aria-label="Fitness for purpose and model limits">
+        <b>Fitness for purpose &amp; screening limits:</b> This tool implements ISO 9613-2 octave-band outdoor propagation (63 Hz&ndash;8 kHz) for early zoning, setback, and ordinance screening. It does <b>not</b> replace a stamped pre-construction acoustical study. Not modelled: local terrain/hills, wind and temperature inversions beyond ISO downwind assumptions, single-facade reflections, or measured pure-tone spectra. Source sound powers come from published manufacturer catalogues and filed data center studies (`data/noise_sources.json`); real multi-building campuses can vary by &plusmn;5 to 10 dB depending on final equipment selection and layout.
+      </aside>
+    </div>
+  </div>
+</main>
+<script src="results-layout.js" defer></script>
+<script src="iso9613.js"></script>
+<script src="auralize.js"></script>
+<script>
+'use strict';
+(function () {
+  const ISO = window.ISO9613;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const STEPS = [35, 40, 45, 50, 55, 60, 65, 70];
+  const COLS = ['#f4f7fa', '#dbe8f3', '#bfdcd0', '#dbe8a2', '#f6dd7e', '#f4b265', '#e98152', '#d04a41', '#8d1d3b'];
+  const KCOL = { diesel: '#b8860b', gas_recip: '#7b3fa0', gas_turbine: '#c2185b', chiller: '#0b6bcb', drycooler: '#2a9db0', tower: '#2e7d32', xfmr: '#5b6875' };
+  const KNAME = { diesel: 'Diesel generators', gas_recip: 'Gas engines', gas_turbine: 'Gas turbines', chiller: 'Chillers', drycooler: 'Dry coolers', tower: 'Cooling towers', xfmr: 'Transformers' };
+
+  let UNIT = 'ft';
+  let MAP_VIEW = 'safe';
+  let LOCATION = null; // { name, lat, lon, homes: [{x,z,label}], roads: [{pts,kind}], woods: [pts] }
+  let CUSTOM_RX = [];  // [{x, z, label}]
+  let LAST_STATE = null;
+
+  // Populate facility presets & ordinance templates
+  $('presets').innerHTML = '<option value="">Custom proposal</option>' + ISO.FACILITY_PRESETS.map(p =>
+    `<option value="${p.id}">${esc(p.label)}</option>`
+  ).join('');
+  $('presets').addEventListener('change', e => {
+    const p = ISO.FACILITY_PRESETS.find(x => x.id === e.target.value); if (!p) return;
+    $('sitename').value = p.label;
+    $('itmw').value = p.it_mw;
+    syncFootFromMw();
+    $('bldgs').value = p.buildings;
+    $('bheight').value = p.height_m;
+    $('cooling').value = p.cooling;
+    $('mode').value = p.mode;
+    $('fmargin').value = p.fence_margin_m;
+    run();
+  });
+
+  $('ordtpl').innerHTML = ISO.ORDINANCE_TEMPLATES.map(o =>
+    `<option value="${o.id}">${esc(o.name)}</option>`
+  ).join('') + '<option value="custom">Custom ordinance</option>';
+
+  function applyOrdinanceTemplate(id) {
+    const o = ISO.ORDINANCE_TEMPLATES.find(x => x.id === id);
+    if (!o) { $('ordtplnote').textContent = 'Custom ruleset.'; return; }
+    $('ord_day').value = o.day_dba;
+    $('ord_night').value = o.night_dba;
+    $('ord_dbc').value = o.max_dbc ?? '';
+    $('ord_ca').value = o.max_ca_gap ?? 15;
+    $('ord_tonal').value = o.tonal_penalty ?? 0;
+    $('ord_sb').value = UNIT === 'ft' ? Math.round((o.setback_m || 0) * ISO.FT_PER_M) : (o.setback_m || 0);
+    $('ord_meas').value = o.measurement_point || 'property_line';
+    $('ord_gen').value = o.gen_test_rule || 'daytime_only';
+    $('ord_base').checked = !!o.baseline_required;
+    $('ordtplnote').textContent = o.note || '';
+  }
+  $('ordtpl').value = 'pwc-va';
+  applyOrdinanceTemplate('pwc-va');
+  $('ordtpl').addEventListener('change', () => { applyOrdinanceTemplate($('ordtpl').value); run(); });
+
+  function syncFootFromMw() {
+    const mw = Math.max(1, Number($('itmw').value) || 50);
+    const m2 = Math.round(mw * 333);
+    $('foot').value = UNIT === 'ft' ? Math.round(m2 * 10.7639 / 1000) * 1000 : m2;
+  }
+  $('itmw').addEventListener('change', () => { $('presets').value = ''; syncFootFromMw(); run(); });
+
+  function setUnit(u) {
+    if (u === UNIT) return;
+    const oldFoot = Number($('foot').value) || 180000;
+    const oldSb = Number($('ord_sb').value) || 0;
+    UNIT = u;
+    document.querySelectorAll('#unitseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === u));
+    if (u === 'ft') {
+      $('footlbl').textContent = 'Building area (sq ft)';
+      $('foot').value = Math.round(oldFoot * 10.7639 / 1000) * 1000;
+      $('ordsblbl').textContent = 'Zoning setback (ft)';
+      $('ord_sb').value = Math.round(oldSb * ISO.FT_PER_M / 10) * 10;
+    } else {
+      $('footlbl').textContent = 'Building area (m²)';
+      $('foot').value = Math.round(oldFoot / 10.7639 / 100) * 100;
+      $('ordsblbl').textContent = 'Zoning setback (m)';
+      $('ord_sb').value = Math.round(oldSb / ISO.FT_PER_M);
+    }
+    run();
+  }
+  $('unitseg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-u]'); if (b) setUnit(b.dataset.u);
+  });
+  $('mapview').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    MAP_VIEW = b.dataset.v;
+    document.querySelectorAll('#mapview button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (LAST_STATE) drawMap(LAST_STATE);
+  });
+
+  function readConfig() {
+    const footRaw = Math.max(500, Number($('foot').value) || 180000);
+    const footprint_m2 = UNIT === 'ft' ? footRaw / 10.7639 : footRaw;
+    const cooling = $('cooling').value;
+    const exCool = $('ex_cool').value;
+    const lwVal = $('ex_lw').value;
+    const lw_override = {};
+    if (lwVal !== '') { lw_override[cooling === 'hybrid' ? 'chiller' : cooling] = Number(lwVal); }
+    return {
+      name: $('sitename').value.trim() || 'Proposed data center',
+      it_mw: Math.max(1, Number($('itmw').value) || 50),
+      footprint_m2,
+      buildings: Math.max(1, Number($('bldgs').value) || 2),
+      height_m: Math.max(6, Number($('bheight').value) || 13),
+      fence_margin_m: Math.max(10, Number($('fmargin').value) || 35),
+      cooling,
+      mode: $('mode').value,
+      layout: $('layout').value,
+      method: $('method').value,
+      home_dist_m: Number($('homedist').value) || 200,
+      chiller_count: (cooling === 'chiller' || cooling === 'hybrid') && exCool !== '' ? Number(exCool) : null,
+      drycooler_count: cooling === 'drycooler' && exCool !== '' ? Number(exCool) : null,
+      tower_count: cooling === 'tower' && exCool !== '' ? Number(exCool) : null,
+      gen_count: $('ex_gen').value !== '' ? Number($('ex_gen').value) : null,
+      lw_override,
+      mitigations: {
+        quiet: $('m_quiet').checked,
+        night: $('m_night').checked,
+        wall: $('m_wall').checked,
+        berm: $('m_berm').checked,
+        veg: $('m_veg').checked,
+        courtyard: $('m_court').checked,
+        wall_height_m: Number($('wallh').value) || 6,
+        berm_height_m: Number($('bermh').value) || 5,
+      },
+    };
+  }
+
+  function readOrdinance() {
+    const sbRaw = Number($('ord_sb').value);
+    const sbM = Number.isFinite(sbRaw) && sbRaw > 0 ? (UNIT === 'ft' ? sbRaw / ISO.FT_PER_M : sbRaw) : null;
+    const dbcRaw = $('ord_dbc').value;
+    const dbcNum = dbcRaw !== '' ? Number(dbcRaw) : null;
+    return {
+      template: $('ordtpl').value,
+      name: $('ordtpl').selectedOptions[0] ? $('ordtpl').selectedOptions[0].textContent : 'Custom ordinance',
+      day_dba: Number($('ord_day').value) || 60,
+      night_dba: Number($('ord_night').value) || 50,
+      max_dbc: dbcNum !== null && Number.isFinite(dbcNum) ? dbcNum : null,
+      max_ca_gap: Number($('ord_ca').value) || 15,
+      tonal_penalty: Number($('ord_tonal').value) || 0,
+      setback_m: sbM,
+      measurement_point: $('ord_meas').value,
+      gen_test_rule: $('ord_gen').value,
+      baseline_required: $('ord_base').checked,
+    };
+  }
+
+  function bandIdx(v) { let i = 0; while (i < STEPS.length && v >= STEPS[i]) i++; return i; }
+
+  function buildReceivers(site, cfg, ord, unit, homes, customRx) {
+    const f = site.fence, cx = (f[0] + f[2]) / 2, cz = (f[1] + f[3]) / 2;
+    const list = [];
+    const custom = customRx || [];
+    if (ord && ord.measurement_point === 'fence') {
+      // Evaluate directly on all four sides of the data center parcel boundary
+      [
+        { x: f[0], z: cz, label: 'West parcel boundary (0 m)', kind: 'cardinal' },
+        { x: f[2], z: cz, label: 'East parcel boundary (0 m)', kind: 'cardinal' },
+        { x: cx, z: f[3], label: 'North parcel boundary (0 m)', kind: 'cardinal' },
+        { x: cx, z: f[1], label: 'South parcel boundary (0 m)', kind: 'cardinal' },
+      ].forEach(c => list.push(c));
+      custom.forEach((c, idx) => list.push({ x: c.x, z: c.z, label: c.label || ('Custom point #' + (idx + 1)), kind: 'custom', cidx: idx }));
+      return list;
+    }
+    // Residential property line or nearest home facade
+    const d = cfg.home_dist_m;
+    const u = unit || 'ft';
+    const cardinals = [
+      { x: f[0] - d, z: cz, label: 'West (' + ISO.formatDist(d, u) + ')', kind: 'cardinal' },
+      { x: f[2] + d, z: cz, label: 'East (' + ISO.formatDist(d, u) + ')', kind: 'cardinal' },
+      { x: cx, z: f[3] + d, label: 'North (' + ISO.formatDist(d, u) + ')', kind: 'cardinal' },
+      { x: cx, z: f[1] - d, label: 'South (' + ISO.formatDist(d, u) + ')', kind: 'cardinal' },
+    ];
+    if (homes && homes.length) {
+      homes.forEach(h => list.push({ x: h.x, z: h.z, label: h.label, kind: 'osm' }));
+    }
+    custom.forEach((c, idx) => list.push({ x: c.x, z: c.z, label: c.label || ('Custom point #' + (idx + 1)), kind: 'custom', cidx: idx }));
+    if (!list.length) cardinals.forEach(c => list.push(c));
+    return list;
+  }
+
+  function distFromFence(x, z, f) {
+    const dx = x < f[0] ? f[0] - x : x > f[2] ? x - f[2] : 0;
+    const dz = z < f[1] ? f[1] - z : z > f[3] ? z - f[3] : 0;
+    return Math.round(Math.hypot(dx, dz));
+  }
+
+  function distFromEquip(x, z, installedEquipPoints, f) {
+    const regulated = (installedEquipPoints || []).filter(p => p[0] !== 'xfmr');
+    if (!regulated.length) return distFromFence(x, z, f);
+    return Math.round(Math.min(...regulated.map(p => Math.hypot(x - p[1], z - p[2]))));
+  }
+
+  const MIT_STEPS = [
+    { id: 'base', label: 'As proposed (no mitigations)', mit: { quiet: false, night: false, wall: false, berm: false, veg: false, courtyard: false } },
+    { id: 'quiet', label: '+ Quieter equipment', mit: { quiet: true } },
+    { id: 'night', label: '+ Night fan setback (-4 dB)', mit: { night: true } },
+    { id: 'wall', label: '+ Acoustic yard walls', mit: { wall: true } },
+    { id: 'berm', label: '+ Perimeter earth berm', mit: { berm: true } },
+    { id: 'veg', label: '+ 30 m evergreen tree belt', mit: { veg: true } },
+    { id: 'all', label: 'All mitigations combined', mit: { quiet: true, night: true, wall: true, berm: true, veg: true, courtyard: false } },
+  ];
+
+  // Synchronous main-thread fallback matching iso9613-worker.js when Worker is unavailable (e.g. file:// SecurityError)
+  function computeScreenSync(payload) {
+    const cfg = payload.cfg;
+    const ord = Object.assign({}, payload.ord, { mode: cfg.mode });
+    const site = ISO.buildProposalSite(cfg);
+    const profiles = ISO.computeProfiles(site, cfg.method, 1500, 25);
+    const rxDefs = buildReceivers(site, cfg, ord, payload.unit, payload.homes, payload.customRx);
+    const nonExemptSrcs = (cfg.mode === 'outage' || cfg.mode === 'test') ? site.srcs.filter(s => s[0] !== 'diesel') : null;
+    const rxLevels = rxDefs.map(r => {
+      const lv = ISO.levelAt(r.x, r.z, site.srcs, site.barriers, site.veg, cfg.method);
+      const ne = nonExemptSrcs ? ISO.levelAt(r.x, r.z, nonExemptSrcs, site.barriers, site.veg, cfg.method) : null;
+      return Object.assign({}, r, lv, {
+        non_exempt_dba: ne ? ne.dba : null,
+        non_exempt_dbc: ne ? ne.dbc : null,
+        dist_m: distFromFence(r.x, r.z, site.fence),
+        equip_dist_m: distFromEquip(r.x, r.z, site.installedEquipPoints, site.fence),
+      });
+    });
+    const evalRes = ISO.evaluateOrdinance(profiles, rxLevels, ord);
+
+    const f = site.fence;
+    const span = Math.max(700, Math.max(f[2] - f[0], f[3] - f[1]) + 2 * Math.max(450, cfg.home_dist_m + 150));
+    const halfX = span / 2, halfZ = span * 0.38;
+    const nx = 68, nz = 52;
+    const cx = (f[0] + f[2]) / 2, cz = (f[1] + f[3]) / 2;
+    const x0 = cx - halfX, z0 = cz - halfZ;
+    const cellX = (2 * halfX) / nx, cellZ = (2 * halfZ) / nz;
+    const gridA = new Float32Array(nx * nz);
+    const gridC = new Float32Array(nx * nz);
+    for (let j = 0; j < nz; j++) {
+      const rz = z0 + (j + 0.5) * cellZ;
+      for (let i = 0; i < nx; i++) {
+        const rx = x0 + (i + 0.5) * cellX;
+        const lv = ISO.levelAt(rx, rz, site.srcs, site.barriers, site.veg, cfg.method);
+        gridA[j * nx + i] = lv.dba;
+        gridC[j * nx + i] = lv.dbc;
+      }
+    }
+
+    const mitRows = MIT_STEPS.map(st => {
+      const c2 = Object.assign({}, cfg, { mitigations: Object.assign({ wall_height_m: cfg.mitigations.wall_height_m, berm_height_m: cfg.mitigations.berm_height_m }, st.mit) });
+      const s2 = ISO.buildProposalSite(c2);
+      const p2 = ISO.computeProfiles(s2, cfg.method, 1500, 50);
+      const e2 = ISO.evaluateOrdinance(p2, [], ord);
+      return { id: st.id, label: st.label, sbNight: e2.setback_night_m, sbDbc: e2.setback_dbc_m, mit: st.mit };
+    });
+
+    return { cfg, ord, site, profiles, evalRes, grid: { nx, nz, x0, z0, cellX, cellZ, gridA, gridC }, mitRows };
+  }
+
+  const SLIDER_DEBOUNCE_MS = 60;
+  let runSeq = 0;
+  let appliedSeq = 0;
+  let debounceTimer = null;
+  let pendingReq = null;
+  let worker = null;
+
+  function setPending(pending) {
+    window.__screenerPending = pending;
+    window.__screenerReady = window.__ready = !pending;
+    $('tiles').setAttribute('aria-busy', String(pending));
+    for (const id of ['btnjson','btncsv','btnprint','btncopy','btnplay','btnplay45']) $(id).disabled = pending;
+    const status = $('screener-status');
+    if (status) { status.textContent = pending ? 'Updating results…' : ''; status.hidden = !pending; }
+    if (pending && !LAST_STATE) $('tiles').textContent = 'Calculating screening results…';
+  }
+
+  function applyResult(seq, result) {
+    if (seq !== runSeq) return;
+    appliedSeq = seq;
+    pendingReq = null;
+    LAST_STATE = result;
+    renderAll(LAST_STATE);
+    setPending(false);
+  }
+
+  function fallbackToMainThread(req) {
+    if (worker) {
+      try { worker.terminate(); } catch (_) {}
+      worker = null;
+    }
+    if (req && req.id === runSeq) {
+      applyResult(req.id, computeScreenSync(req.payload));
+    }
+  }
+
+  if (typeof Worker === 'function') {
+    try {
+      worker = new Worker('iso9613-worker.js');
+      worker.onmessage = function (e) {
+        const msg = e && e.data;
+        if (!msg || msg.id !== runSeq) return;
+        if (msg.error) {
+          fallbackToMainThread(pendingReq && pendingReq.id === msg.id ? pendingReq : null);
+          return;
+        }
+        applyResult(msg.id, msg.result);
+      };
+      worker.onerror = function (e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        fallbackToMainThread(pendingReq);
+      };
+    } catch (_) {
+      worker = null;
+    }
+  }
+
+  function buildPayload() {
+    const cfg = readConfig();
+    if ($('proposal-state')) $('proposal-state').textContent = '· ' + cfg.buildings + (cfg.buildings === 1 ? ' building · ' : ' buildings · ') + $('cooling').selectedOptions[0].textContent.split(' (')[0];
+    const mitigationCount = document.querySelectorAll('#mitigation-settings input[type=checkbox]:checked').length;
+    if ($('mitigation-state')) $('mitigation-state').textContent = mitigationCount ? '· ' + mitigationCount + ' enabled' : '';
+    const ord = Object.assign(readOrdinance(), { mode: cfg.mode });
+    $('homedistval').textContent = ISO.formatDist(cfg.home_dist_m, UNIT);
+    return {
+      cfg,
+      ord,
+      unit: UNIT,
+      homes: LOCATION && LOCATION.homes && LOCATION.homes.length
+        ? LOCATION.homes.map(h => ({ x: h.x, z: h.z, label: h.label }))
+        : [],
+      customRx: CUSTOM_RX.map(c => ({ x: c.x, z: c.z, label: c.label })),
+    };
+  }
+
+  function run() {
+    if (debounceTimer !== null) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    const seq = ++runSeq;
+    setPending(true);
+    const payload = buildPayload();
+    if (worker) {
+      pendingReq = { id: seq, payload };
+      try {
+        worker.postMessage({ id: seq, payload });
+        return;
+      } catch (_) {
+        fallbackToMainThread(null);
+      }
+    }
+    applyResult(seq, computeScreenSync(payload));
+  }
+
+  function scheduleRun(delayMs) {
+    ++runSeq;
+    setPending(true);
+    $('homedistval').textContent = ISO.formatDist(Number($('homedist').value) || 200, UNIT);
+    if (debounceTimer !== null) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = null;
+      run();
+    }, delayMs == null ? SLIDER_DEBOUNCE_MS : delayMs);
+  }
+
+  function renderAll(st) {
+    const { cfg, ord, site, evalRes, mitRows } = st;
+    const pen = ord.tonal_penalty || 0;
+    const loudestRx = evalRes.receivers.slice().sort((a, b) => b.eff_dba - a.eff_dba)[0];
+    const bestMit = mitRows.filter(r => r.id !== 'base' && r.id !== 'all').reduce((a, b) => b.sbNight < a.sbNight ? b : a, mitRows[1]);
+    const allMit = mitRows.find(r => r.id === 'all');
+
+    // 1. Tiles
+    const verdictClass = evalRes.pass === null ? 'warn' : evalRes.pass ? (evalRes.gen_exempt || evalRes.counts.lf_flagged ? 'warn' : 'good') : 'bad';
+    const verdictText = evalRes.pass === null ? 'INSUFFICIENT DATA' : evalRes.pass ? (evalRes.counts.lf_flagged ? 'MEETS LIMITS (LF flag)' : 'MEETS MODELED LIMITS') : 'EXCEEDS LIMIT';
+    const verdictSub = evalRes.pass === null
+      ? 'Receiver levels or required setback distances are missing; no passing verdict is available.'
+      : evalRes.gen_exempt && evalRes.pass
+      ? 'Selected generator rule excludes diesel from numeric checks; other equipment remains subject to the selected limits.'
+      : evalRes.pass
+      ? `All ${evalRes.counts.total} evaluated points within ${evalRes.daytime_only_run ? ord.day_dba + ' dB(A) day' : ord.night_dba + ' dB(A) night'}` + (!evalRes.daytime_only_run && ord.max_dbc != null ? ` & ${ord.max_dbc} dB(C)` : '') + (ord.setback_m && ord.measurement_point !== 'fence' ? ` & ≥ ${ISO.formatDist(ord.setback_m, UNIT)} setback` : '')
+      : [
+          evalRes.counts.over_day ? `${evalRes.counts.over_day} over day dB(A)` : '',
+          evalRes.counts.over_night ? `${evalRes.counts.over_night} over night dB(A)` : '',
+          evalRes.counts.over_dbc ? `${evalRes.counts.over_dbc} over dB(C)` : '',
+          evalRes.counts.over_setback ? `${evalRes.counts.over_setback} inside ${ISO.formatDist(ord.setback_m, UNIT)} equipment setback` : '',
+        ].filter(Boolean).join(', ');
+
+    $('tiles').innerHTML =
+      `<div class="tile ${verdictClass}"><div class="k">Modeled numeric verdict</div><div class="v">${verdictText}</div><div class="s">${esc(verdictSub)}</div></div>` +
+      `<div class="tile ${ord.setback_m && evalRes.setback_night_m > ord.setback_m ? 'bad' : 'good'}"><div class="k">Night setback needed</div><div class="v">${esc(ISO.formatDist(evalRes.setback_night_m, UNIT))}</div><div class="s">for ${ord.night_dba} dB(A)${pen ? ' (incl. +' + pen + ' dB tonal)' : ''}${ord.setback_m ? '; rule: ' + ISO.formatDist(ord.setback_m, UNIT) : ''}</div></div>` +
+      `<div class="tile ${loudestRx && loudestRx.lf_flag ? 'warn' : ''}"><div class="k">Loudest receiver</div><div class="v">${loudestRx ? loudestRx.eff_dba.toFixed(1) + ' dB(A)' : 'n/a'}</div><div class="s">${loudestRx ? loudestRx.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + loudestRx.ca_gap.toFixed(1) + ' dB' + (loudestRx.lf_flag ? ' (low-freq hum risk)' : '') : ''}</div></div>` +
+      `<div class="tile good"><div class="k">Best single mitigation</div><div class="v">${esc(ISO.formatDist(bestMit.sbNight, UNIT))}</div><div class="s">${esc(bestMit.label.replace(/^\+\s*/, ''))}; all combined: ${esc(ISO.formatDist(allMit.sbNight, UNIT))}</div></div>`;
+
+    // 2. Map
+    drawMap(st);
+
+    // 3. Mitigation comparison table
+    $('mitlim').textContent = ord.night_dba + ' dB(A)' + (pen ? ' with +' + pen + ' dB tonal penalty' : '');
+    const baseSb = mitRows[0].sbNight;
+    $('mittbl').innerHTML = '<thead><tr><th scope="col">Mitigation</th><th scope="col">Night setback</th><th scope="col">Change</th>' + (ord.max_dbc ? '<th scope="col">dB(C) setback</th>' : '') + '</tr></thead><tbody>' +
+      mitRows.map(r => {
+        const diff = (isFinite(r.sbNight) && isFinite(baseSb)) ? r.sbNight - baseSb : null;
+        const diffTxt = r.id === 'base' ? '&mdash;' : diff == null ? '' : diff < 0 ? `<span class="ok">${ISO.formatDist(Math.abs(diff), UNIT)} less</span>` : diff > 0 ? `<span class="over">+${ISO.formatDist(diff, UNIT)}</span>` : 'no change';
+        return `<tr data-mit="${r.id}"><td>${esc(r.label)}</td><td><b>${esc(ISO.formatDist(r.sbNight, UNIT))}</b></td><td>${diffTxt}</td>` +
+          (ord.max_dbc ? `<td>${esc(ISO.formatDist(r.sbDbc, UNIT))}</td>` : '') + '</tr>';
+      }).join('') + '</tbody>';
+    $('mittbl').querySelectorAll('tr[data-mit]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        const r = mitRows.find(x => x.id === tr.dataset.mit); if (!r) return;
+        $('m_quiet').checked = !!r.mit.quiet;
+        $('m_night').checked = !!r.mit.night;
+        $('m_wall').checked = !!r.mit.wall;
+        $('m_berm').checked = !!r.mit.berm;
+        $('m_veg').checked = !!r.mit.veg;
+        $('m_court').checked = !!r.mit.courtyard;
+        run();
+      });
+    });
+
+    // 4. Octave-band spectrum at loudest receiver
+    if (loudestRx) {
+      $('specsub').innerHTML = `${esc(loudestRx.label)} (${esc(ISO.formatDist(loudestRx.dist_m, UNIT))} from fence) · <b>${loudestRx.dba.toFixed(1)} dB(A)</b>, <b>${loudestRx.dbc.toFixed(1)} dB(C)</b> · C&minus;A = <b>${loudestRx.ca_gap.toFixed(1)} dB</b> ` +
+        (loudestRx.lf_flag ? '<span class="badge warn">Low-frequency hum risk</span>' : '<span class="badge good">Balanced spectrum</span>');
+      const maxB = Math.max(70, ...loudestRx.bands);
+      $('specbars').innerHTML = ISO.BANDS.map((hz, i) => {
+        const v = loudestRx.bands[i];
+        const h = Math.max(6, Math.round((v / maxB) * 100));
+        const col = hz <= 125 ? '#b4472c' : 'var(--accent)';
+        return `<div class="spec-col"><span class="val">${v.toFixed(0)}</span><div class="bar" style="height:${h}%;background:${col}"></div><span class="hz">${hz >= 1000 ? (hz / 1000) + 'k' : hz}</span></div>`;
+      }).join('');
+      $('spectbl').innerHTML = '<thead><tr><th scope="col">Metric</th>' + ISO.BANDS.map(h => `<th scope="col">${h >= 1000 ? (h / 1000) + 'k' : h} Hz</th>`).join('') + '</tr></thead><tbody>' +
+        '<tr><td>Unweighted (dB)</td>' + loudestRx.bands.map(v => `<td>${v.toFixed(1)}</td>`).join('') + '</tr>' +
+        '<tr><td>A-weighted</td>' + loudestRx.bands.map((v, i) => `<td>${(v + ISO.AW[i]).toFixed(1)}</td>`).join('') + '</tr>' +
+        '<tr><td>C-weighted</td>' + loudestRx.bands.map((v, i) => `<td>${(v + ISO.CW[i]).toFixed(1)}</td>`).join('') + '</tr></tbody>';
+    }
+
+    // 5. Receivers table
+    $('rxtbl').innerHTML = '<thead><tr><th scope="col">Receiver</th><th scope="col">Distance</th><th scope="col">dB(A)</th>' +
+      (pen ? '<th scope="col">With tonal</th>' : '') +
+      '<th scope="col">dB(C)</th><th scope="col">C&minus;A</th><th scope="col">Dominant source</th><th scope="col">Night status</th></tr></thead><tbody>' +
+      evalRes.receivers.slice().sort((a, b) => b.eff_dba - a.eff_dba).slice(0, 40).map(r => {
+        const stBadge = (r.fail_day || r.fail_night || r.fail_dbc || r.fail_setback)
+          ? `<span class="badge bad">${(r.fail_night || r.fail_day || r.fail_dbc) ? ('Over (' + (r.fail_night ? '+' + (r.eff_dba - ord.night_dba).toFixed(1) + ' dB(A)' : r.fail_day ? '+' + (r.eff_dba - ord.day_dba).toFixed(1) + ' dB(A) day' : 'dB(C)') + ')') : 'Inside setback'}</span>`
+          : r.incomplete ? '<span class="badge warn">Incomplete</span>' : r.lf_flag ? '<span class="badge warn">OK dB(A), LF hum</span>' : '<span class="badge good">Pass</span>';
+        return `<tr><td>${esc(r.label)}</td><td>${esc(ISO.formatDist(r.dist_m, UNIT))}</td><td>${r.dba.toFixed(1)}</td>` +
+          (pen ? `<td><b>${r.eff_dba.toFixed(1)}</b></td>` : '') +
+          `<td>${r.dbc.toFixed(1)}</td><td>${r.ca_gap.toFixed(1)}</td><td>${esc(KNAME[r.top] || r.top || '')}</td><td>${stBadge}</td></tr>`;
+      }).join('') + '</tbody>';
+
+    // 6. Draft Municipal Ordinance Clauses & Screening Brief
+    renderBrief(st, loudestRx);
+  }
+
+  function renderBrief(st, loudestRx) {
+    const { cfg, ord, site, evalRes } = st;
+    const measTxt = { property_line: 'the receiving residential property line', home: 'the exterior facade of the nearest residence', fence: 'the data center parcel boundary' }[ord.measurement_point];
+    const genTxt = {
+      daytime_only: 'Routine testing of standby generators shall be restricted to weekdays between 9:00 a.m. and 5:00 p.m., excluding holidays, with at least 24 hours advance public notice.',
+      exempt: 'Emergency power generation during utility outages and scheduled maintenance testing are exempt from numeric limits.',
+      capped: 'Routine generator testing shall comply with the daytime numeric limit at the compliance boundary.',
+      full_limits: 'Generator operation, including routine testing, shall comply with all applicable numeric sound limits.',
+    }[ord.gen_test_rule];
+    const activeGen = cfg.mode === 'gas_recip' ? ['gas_recip'] : cfg.mode === 'gas_turbine' ? ['gas_turbine'] : ['diesel'];
+    const shownKinds = new Set(['chiller', 'drycooler', 'tower', 'xfmr'].concat(activeGen));
+    const eqSummary = Object.entries(site.summary.counts)
+      .filter(([k, n]) => n > 0 && shownKinds.has(k))
+      .map(([k, n]) => {
+        const suffix = k === 'diesel' && cfg.mode === 'grid' ? ' (standby, off)' : k === 'diesel' && cfg.mode === 'test' ? ' (1 running for test)' : '';
+        return `${n} ${KNAME[k] || k}${suffix}`;
+      }).join(', ');
+    const mitOn = Object.entries(cfg.mitigations).filter(([k, v]) => v === true).map(([k]) => k).join(', ') || 'none';
+
+    $('brief').innerHTML =
+      `<p><b>Screening summary — ${esc(cfg.name)}</b> (${cfg.it_mw} MW IT, ~${Math.round(site.summary.footprint_m2).toLocaleString('en-US')} m² across ${cfg.buildings} building${cfg.buildings > 1 ? 's' : ''}; ${esc(eqSummary)}; mitigations: ${esc(mitOn)}).</p>` +
+      `<p>Under ISO 9613-2 (${esc(cfg.method)}), the loudest evaluated point reaches <b>${loudestRx ? loudestRx.dba.toFixed(1) : 'n/a'} dB(A)</b>` +
+      (ord.tonal_penalty ? ` (<b>${loudestRx ? loudestRx.eff_dba.toFixed(1) : 'n/a'} dB(A)</b> after +${ord.tonal_penalty} dB tonal penalty)` : '') +
+      ` and <b>${loudestRx ? loudestRx.dbc.toFixed(1) : 'n/a'} dB(C)</b> (C&minus;A = ${loudestRx ? loudestRx.ca_gap.toFixed(1) : 'n/a'} dB). ` +
+      `Meeting <b>${ord.night_dba} dB(A) at night</b> requires a minimum setback of <b>${esc(ISO.formatDist(evalRes.setback_night_m, UNIT))}</b> (${esc(ISO.formatDist(evalRes.setback_night_m, UNIT === 'ft' ? 'm' : 'ft'))}) from the site fence.</p>` +
+      `<h3>Suggested draft ordinance clauses (${esc(ord.name)})</h3>` +
+      '<p>Illustrative drafting language. The numeric screen does not verify adopted law, testing schedules, notices, baseline studies, or post-construction audits.</p>' +
+      `<ul>` +
+      `<li><b>Numeric sound limits:</b> Continuous operational noise from data center cooling, electrical, and power equipment shall not exceed <b>${ord.day_dba} dB(A)</b> daytime (7:00 a.m.&ndash;10:00 p.m.) or <b>${ord.night_dba} dB(A)</b> nighttime (10:00 p.m.&ndash;7:00 a.m.) measured at ${measTxt}.</li>` +
+      (ord.max_dbc ? `<li><b>Low-frequency (C-weighted) limit:</b> Sound levels shall not exceed <b>${ord.max_dbc} dB(C)</b> at night, and any steady source exhibiting a C&minus;A difference of <b>${ord.max_ca_gap} dB or more</b> shall require low-frequency attenuation review.</li>` : '') +
+      (ord.tonal_penalty ? `<li><b>Prominent discrete tones:</b> Where tonal noise (e.g., transformer hum or fan blade-pass frequencies) is verified per ANSI/ASA S12.9 Part 4, a <b>+${ord.tonal_penalty} dB(A)</b> penalty shall be added to the measured level.</li>` : '') +
+      (ord.setback_m ? `<li><b>Minimum setback buffer:</b> Mechanical cooling yards and standby generation shall be set back at least <b>${esc(ISO.formatDist(ord.setback_m, 'ft'))} (${esc(ISO.formatDist(ord.setback_m, 'm'))})</b> from any residential zoning district or dwelling.</li>` : '') +
+      `<li><b>Standby generators:</b> ${genTxt}</li>` +
+      (ord.baseline_required ? `<li><b>Verification &amp; enforcement:</b> Applicant shall submit a pre-construction ambient baseline study, a stamped ISO 9613-2 full-load acoustic model prior to building permit, and a post-Certificate-of-Occupancy compliance test at full cooling load within 90 days of commissioning.</li>` : '') +
+      `</ul>`;
+  }
+
+  function drawIsoContour(ctx, grid, nx, ny, level, toX, toY) {
+    const ip = (a, b) => Math.abs(b - a) < 1e-9 ? 0.5 : Math.max(0, Math.min(1, (level - a) / (b - a)));
+    const tbl = [[], [[3,0]], [[0,1]], [[3,1]], [[1,2]], null, [[0,2]], [[3,2]], [[2,3]], [[2,0]], null, [[2,1]], [[1,3]], [[1,0]], [[0,3]], []];
+    const segs = [];
+    ctx.beginPath();
+    for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const v0 = grid[j * nx + i], v1 = grid[j * nx + i + 1], v2 = grid[(j + 1) * nx + i + 1], v3 = grid[(j + 1) * nx + i];
+      const m = (v0 >= level ? 1 : 0) | (v1 >= level ? 2 : 0) | (v2 >= level ? 4 : 0) | (v3 >= level ? 8 : 0);
+      if (!m || m === 15) continue;
+      let pairs = tbl[m];
+      if (!pairs) { const cv = (v0 + v1 + v2 + v3) * 0.25; pairs = m === 5 ? (cv >= level ? [[3,2],[0,1]] : [[3,0],[1,2]]) : (cv >= level ? [[0,3],[2,1]] : [[0,1],[2,3]]); }
+      const pt = e => e === 0 ? [i + ip(v0, v1), j] : e === 1 ? [i + 1, j + ip(v1, v2)] : e === 2 ? [i + ip(v3, v2), j + 1] : [i, j + ip(v0, v3)];
+      for (const [e1, e2] of pairs) {
+        const a = pt(e1), b = pt(e2), x1 = toX(a[0]), y1 = toY(a[1]), x2 = toX(b[0]), y2 = toY(b[1]);
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        segs.push({ x: (x1 + x2) * 0.5, y: (y1 + y2) * 0.5 });
+      }
+    }
+    ctx.stroke();
+    return segs.length ? segs[Math.floor(segs.length / 2)] : null;
+  }
+
+  function drawMap(st) {
+    const { cfg, ord, site, evalRes, grid } = st;
+    const cv = $('map'), c = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const { nx, nz, x0, z0, cellX, cellZ, gridA, gridC } = grid;
+    const X = x => ((x - x0) / (nx * cellX)) * W;
+    const Z = z => H - ((z - z0) / (nz * cellZ)) * H;
+    const effLim = ord.night_dba - (ord.tonal_penalty || 0);
+    const f = site.fence;
+    const inFence = (x, z) => x > f[0] && x < f[2] && z > f[1] && z < f[3];
+
+    // Grid cells
+    const cw = W / nx, ch = H / nz;
+    const exceedDb = (i, j) => {
+      const idx = j * nx + i;
+      const oA = gridA[idx] - effLim;
+      const oC = ord.max_dbc != null ? gridC[idx] - ord.max_dbc : -Infinity;
+      return Math.max(oA, oC);
+    };
+    for (let j = 0; j < nz; j++) {
+      const rz = z0 + (j + 0.5) * cellZ;
+      for (let i = 0; i < nx; i++) {
+        const rx = x0 + (i + 0.5) * cellX;
+        if (MAP_VIEW === 'safe') {
+          const ov = exceedDb(i, j);
+          c.fillStyle = inFence(rx, rz) ? '#dfe3e8' : ov <= 0 ? '#bfe5c8' : ov <= 5 ? '#f6d2a8' : '#f2a9a2';
+        } else {
+          const lv = MAP_VIEW === 'dbc' ? gridC[j * nx + i] : gridA[j * nx + i];
+          c.fillStyle = COLS[bandIdx(lv)];
+        }
+        c.fillRect(Math.floor(i * cw), Math.floor(H - (j + 1) * ch), Math.ceil(cw) + 1, Math.ceil(ch) + 1);
+      }
+    }
+
+    // Smooth interpolated Marching Squares contours at key 5 dB steps + compliance boundary
+    {
+      const tx = gx => (gx + 0.5) * cw, ty = gy => H - (gy + 0.5) * ch;
+      const placed = [];
+      const drawLbl = (pt, text, bold) => {
+        if (!pt || pt.x < 36 || pt.x > W - 36 || pt.y < 18 || pt.y > H - 48) return;
+        if (placed.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < 52)) return;
+        placed.push(pt);
+        c.save();
+        c.font = (bold ? '600 11px' : '10px') + ' -apple-system,Helvetica,Arial,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3; c.strokeText(text, pt.x, pt.y);
+        c.fillStyle = bold ? '#111' : 'rgba(23,33,43,0.82)'; c.fillText(text, pt.x, pt.y);
+        c.restore();
+      };
+      c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+      if (MAP_VIEW === 'safe') {
+        const exGrid = new Float32Array(nx * nz);
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) exGrid[j * nx + i] = exceedDb(i, j);
+        c.strokeStyle = '#111'; c.lineWidth = 2.2;
+        const mp = drawIsoContour(c, exGrid, nx, nz, 0, tx, ty);
+        drawLbl(mp, ord.night_dba + ' dB', true);
+      } else {
+        const cLim = MAP_VIEW === 'dbc' ? (ord.max_dbc || 65) : effLim;
+        const srcGrid = MAP_VIEW === 'dbc' ? gridC : gridA;
+        for (const stp of STEPS) {
+          if (Math.abs(stp - cLim) < 1.5) continue;
+          c.strokeStyle = 'rgba(23,33,43,0.32)'; c.lineWidth = 1;
+          const mp = drawIsoContour(c, srcGrid, nx, nz, stp, tx, ty);
+          if (stp % 10 === 5) drawLbl(mp, stp + ' dB', false);
+        }
+        c.strokeStyle = '#111'; c.lineWidth = 2.2;
+        const limPt = drawIsoContour(c, srcGrid, nx, nz, cLim, tx, ty);
+        drawLbl(limPt, (MAP_VIEW === 'dbc' ? cLim : ord.night_dba) + ' dB', true);
+      }
+      c.restore();
+    }
+
+    const poly = (pts, fill, stroke, lw) => {
+      if (!pts.length) return;
+      c.beginPath();
+      pts.forEach((p, idx) => idx ? c.lineTo(X(p[0]), Z(p[1])) : c.moveTo(X(p[0]), Z(p[1])));
+      if (pts.length > 2) c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+    };
+
+    // OSM woods & roads if loaded
+    if (LOCATION) {
+      (LOCATION.woods || []).forEach(wp => poly(wp, 'rgba(46,125,50,.25)', 'rgba(46,125,50,.6)', 1));
+      (LOCATION.roads || []).forEach(rd => {
+        c.beginPath();
+        rd.pts.forEach((p, idx) => idx ? c.lineTo(X(p[0]), Z(p[1])) : c.moveTo(X(p[0]), Z(p[1])));
+        c.strokeStyle = 'rgba(70,74,80,.65)'; c.lineWidth = 2; c.stroke();
+      });
+    }
+
+    // Site veg, fence, buildings, barriers, equipment
+    site.veg.forEach(r => poly(r, 'rgba(46,125,50,.32)', 'rgba(46,125,50,.75)', 1));
+    c.setLineDash([6, 5]);
+    poly(ISO.rect(f[0], f[1], f[2], f[3]), null, '#33414e', 1.5);
+    c.setLineDash([]);
+    site.barriers.forEach(b => {
+      if (b.kind === 'building') poly(b.pts, 'rgba(255,255,255,.82)', '#17212b', 2);
+      else poly(b.pts, null, b.kind === 'berm' ? '#6d4c2f' : '#3b4753', b.kind === 'berm' ? 5 : 3);
+    });
+    site.equipPoints.forEach(ep => {
+      c.beginPath(); c.arc(X(ep[1]), Z(ep[2]), 4.5, 0, Math.PI * 2);
+      c.fillStyle = KCOL[ep[0]] || '#000'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke();
+    });
+
+    // Receivers (OSM homes, custom points, or cardinal points)
+    c.font = '600 12px -apple-system,Helvetica,Arial,sans-serif'; c.textAlign = 'center';
+    evalRes.receivers.forEach(r => {
+      const px = X(r.x), pz = Z(r.z);
+      const fail = r.fail_night || r.fail_dbc;
+      const fill = fail ? '#c62828' : r.lf_flag ? '#ef8f00' : '#2e7d32';
+      if (r.kind === 'osm') {
+        c.fillStyle = fill; c.strokeStyle = '#fff'; c.lineWidth = 1.2;
+        c.fillRect(px - 5, pz - 5, 10, 10); c.strokeRect(px - 5, pz - 5, 10, 10);
+      } else {
+        c.beginPath(); c.arc(px, pz, 7, 0, Math.PI * 2);
+        c.fillStyle = fill; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+        const tag = r.eff_dba.toFixed(0);
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(px - 15, pz - 24, 30, 15);
+        c.fillStyle = '#17212b'; c.fillText(tag, px, pz - 12);
+      }
+    });
+
+    // Scale bar & North label
+    const scaleM = UNIT === 'ft' ? 152.4 : 200; // 500 ft or 200 m
+    const scalePx = (scaleM / (nx * cellX)) * W;
+    c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(12, H - 38, Math.max(200, scalePx + 120), 28);
+    c.fillStyle = '#17212b'; c.fillRect(20, H - 18, scalePx, 4);
+    c.textAlign = 'left'; c.fillText(UNIT === 'ft' ? '500 ft' : '200 m', 20, H - 23);
+    c.fillText('North ↑' + (LOCATION ? ' · ' + LOCATION.name : ''), 28 + scalePx, H - 15);
+
+    // Legend
+    $('legend').innerHTML = MAP_VIEW === 'safe'
+      ? `<span><i style="background:#bfe5c8"></i>Pass (&le; ${ord.night_dba} dB(A)${ord.tonal_penalty ? ' eff.' : ''}${ord.max_dbc != null ? ' &amp; &le; ' + ord.max_dbc + ' dB(C)' : ''})</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>Over by &gt; 5 dB</span><span><i style="background:#dfe3e8"></i>Inside fence</span>`
+      : COLS.map((col, i) => `<span><i style="background:${col}"></i>${i === 0 ? '<' + STEPS[0] : i === STEPS.length ? STEPS[i - 1] + '+' : STEPS[i - 1] + '–' + STEPS[i]}</span>`).join('');
+  }
+
+  // Map hover & click-to-place custom receiver
+  $('map').addEventListener('mousemove', e => {
+    if (!LAST_STATE) return;
+    const cv = $('map'), b = cv.getBoundingClientRect();
+    const { grid, site, cfg, ord } = LAST_STATE;
+    const x = grid.x0 + ((e.clientX - b.left) / b.width) * (grid.nx * grid.cellX);
+    const z = grid.z0 + (1 - (e.clientY - b.top) / b.height) * (grid.nz * grid.cellZ);
+    const lv = ISO.levelAt(x, z, site.srcs, site.barriers, site.veg, cfg.method);
+    const d = distFromFence(x, z, site.fence);
+    const eff = lv.dba + (ord.tonal_penalty || 0);
+    const ok = eff <= ord.night_dba && (!ord.max_dbc || lv.dbc <= ord.max_dbc);
+    const t = $('tip');
+    t.innerHTML = `<b>${d === 0 ? 'Inside site fence' : ISO.formatDist(d, UNIT) + ' from fence'}</b>` +
+      `<div>${lv.dba.toFixed(1)} dB(A)${ord.tonal_penalty ? ' (' + eff.toFixed(1) + ' w/ tonal)' : ''} · ${lv.dbc.toFixed(1)} dB(C)</div>` +
+      `<div>C&minus;A: ${lv.ca_gap.toFixed(1)} dB · Top: ${esc(KNAME[lv.top] || lv.top || '')}</div>` +
+      `<div style="color:${ok ? '#8fe3a4' : '#ffaaa3'}">${ok ? 'Within night ordinance' : 'Exceeds night ordinance'}</div>`;
+    t.hidden = false;
+    t.style.left = Math.min(e.clientX - b.left + 14, b.width - 260) + 'px';
+    t.style.top = Math.max(8, e.clientY - b.top - 10) + 'px';
+  });
+  $('map').addEventListener('mouseleave', () => { $('tip').hidden = true; });
+  $('map').addEventListener('click', e => {
+    if (!LAST_STATE) return;
+    const cv = $('map'), b = cv.getBoundingClientRect();
+    const { grid } = LAST_STATE;
+    const x = grid.x0 + ((e.clientX - b.left) / b.width) * (grid.nx * grid.cellX);
+    const z = grid.z0 + (1 - (e.clientY - b.top) / b.height) * (grid.nz * grid.cellZ);
+    const nearIdx = CUSTOM_RX.findIndex(p => Math.hypot(p.x - x, p.z - z) < 35);
+    if (nearIdx >= 0) CUSTOM_RX.splice(nearIdx, 1);
+    else CUSTOM_RX.push({ x, z, label: 'Custom receiver #' + (CUSTOM_RX.length + 1) });
+    run();
+  });
+  $('clearcustom').addEventListener('click', () => { CUSTOM_RX = []; run(); });
+
+  // OpenStreetMap Nominatim + Overpass location lookup
+  let locationRequestId = 0, locationController = null;
+  function beginLocationRequest() {
+    const id = ++locationRequestId;
+    if (locationController) locationController.abort();
+    locationController = new AbortController();
+    return { id, signal: locationController.signal };
+  }
+  const currentLocationRequest = request => request.id === locationRequestId && !request.signal.aborted;
+  async function fetchLocation(lat, lon, label, request = beginLocationRequest()) {
+    if (!currentLocationRequest(request)) return;
+    $('locstatus').textContent = 'Querying OpenStreetMap for nearby homes, roads, and woods…';
+    const cosLat = Math.cos(lat * Math.PI / 180);
+    const toLocal = (la, lo) => [(lo - lon) * 111320 * cosLat, (la - lat) * 110540];
+    const r = 900;
+    const q = `[out:json][timeout:18];(way["building"](around:${r},${lat},${lon});way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"](around:${r},${lat},${lon});way["natural"="wood"](around:${r},${lat},${lon});way["landuse"="forest"](around:${r},${lat},${lon}););out center geom;`;
+    try {
+      const resp = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(q),
+        signal: request.signal,
+      });
+      if (!resp.ok) throw new Error('Overpass HTTP ' + resp.status);
+      const data = await resp.json();
+      if (!currentLocationRequest(request)) return;
+      const homes = [], roads = [], woods = [];
+      const homeTags = new Set(['house', 'residential', 'detached', 'semidetached_house', 'terrace', 'apartments', 'bungalow']);
+      for (const el of (data.elements || [])) {
+        const tags = el.tags || {};
+        if (tags.building && el.center) {
+          const [x, z] = toLocal(el.center.lat, el.center.lon);
+          const dist = Math.hypot(x, z);
+          if (dist < 60) continue; // skip site center itself
+          if (homeTags.has(tags.building) || (tags.building === 'yes' && el.geometry && el.geometry.length <= 10)) {
+            homes.push({ x, z, dist, label: (tags.building === 'yes' ? 'Nearby building' : 'Mapped home') + ' (' + Math.round(dist) + ' m)' });
+          }
+        } else if (tags.highway && el.geometry) {
+          roads.push({ kind: tags.highway, pts: el.geometry.map(g => toLocal(g.lat, g.lon)) });
+        } else if ((tags.natural === 'wood' || tags.landuse === 'forest') && el.geometry) {
+          woods.push(el.geometry.map(g => toLocal(g.lat, g.lon)));
+        }
+      }
+      homes.sort((a, b) => a.dist - b.dist);
+      const totalHomes = homes.length;
+      const keptHomes = homes.slice(0, 250);
+      LOCATION = { name: label, lat, lon, homes: keptHomes, roads, woods };
+      $('locstatus').textContent = `Loaded ${label}: ${totalHomes > 250 ? `nearest 250 of ${totalHomes}` : totalHomes} nearby homes/buildings, ${roads.length} roads, ${woods.length} wooded areas.`;
+      run();
+    } catch (err) {
+      if (!currentLocationRequest(request)) return;
+      LOCATION = { name: label, lat, lon, homes: [], roads: [], woods: [] };
+      $('locstatus').textContent = `Location set (${label}), but OSM Overpass did not respond (${err.message}). Click on the map to place homes manually.`;
+      run();
+    }
+  }
+
+  $('locform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const raw = $('locq').value.trim();
+    if (!raw) return;
+    const request = beginLocationRequest();
+    const coord = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if (coord) {
+      await fetchLocation(parseFloat(coord[1]), parseFloat(coord[2]), `${parseFloat(coord[1]).toFixed(4)}, ${parseFloat(coord[2]).toFixed(4)}`, request);
+      return;
+    }
+    $('locstatus').textContent = 'Geocoding address via OpenStreetMap Nominatim…';
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(raw), { signal: request.signal });
+      const arr = await r.json();
+      if (!currentLocationRequest(request)) return;
+      if (!arr.length) { $('locstatus').textContent = 'Location not found. Try a city/state or lat, lon coordinates.'; return; }
+      const hit = arr[0];
+      $('sitename').value = hit.display_name.split(',').slice(0, 2).join(', ');
+      await fetchLocation(parseFloat(hit.lat), parseFloat(hit.lon), hit.display_name.split(',').slice(0, 2).join(', '), request);
+    } catch (err) {
+      if (!currentLocationRequest(request)) return;
+      $('locstatus').textContent = 'Geocoding failed (' + err.message + '). Enter lat, lon or click on the map to place receivers.';
+    }
+  });
+  $('clearloc').addEventListener('click', () => { beginLocationRequest(); LOCATION = null; $('locstatus').textContent = 'Cleared OSM homes; using distance slider.'; run(); });
+
+  // Export & share actions
+  $('btnprint').addEventListener('click', () => window.print());
+  $('btncopy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('brief').innerText);
+      $('actionstatus').textContent = 'Copied municipal screening brief to clipboard.';
+    } catch { $('actionstatus').textContent = 'Clipboard blocked; select and copy the brief box above.'; }
+  });
+  $('btnshare').addEventListener('click', async () => {
+    const cfg = readConfig(), ord = readOrdinance();
+    const mitFlags = ['quiet', 'night', 'wall', 'berm', 'veg', 'courtyard'].filter(k => cfg.mitigations[k]);
+    const p = new URLSearchParams({
+      name: cfg.name,
+      mw: cfg.it_mw,
+      area: Math.round(cfg.footprint_m2),
+      bldgs: cfg.buildings,
+      bh: cfg.height_m,
+      fm: cfg.fence_margin_m,
+      cool: cfg.cooling,
+      mode: cfg.mode,
+      lay: cfg.layout,
+      method: cfg.method,
+      home_m: cfg.home_dist_m,
+      mit: mitFlags.join(','),
+      wh: cfg.mitigations.wall_height_m,
+      bh2: cfg.mitigations.berm_height_m,
+      day: ord.day_dba,
+      night: ord.night_dba,
+      dbc: ord.max_dbc == null ? '' : String(ord.max_dbc),
+      ca: ord.max_ca_gap,
+      tonal: ord.tonal_penalty,
+      sb: ord.setback_m == null ? '' : String(Math.round(ord.setback_m)),
+      meas: ord.measurement_point,
+      gen: ord.gen_test_rule,
+      base: ord.baseline_required ? '1' : '0',
+      u: UNIT,
+    });
+    if ($('ex_cool').value !== '') p.set('ec', $('ex_cool').value);
+    if ($('ex_gen').value !== '') p.set('eg', $('ex_gen').value);
+    if ($('ex_lw').value !== '') p.set('elw', $('ex_lw').value);
+    if (CUSTOM_RX.length) p.set('rx', CUSTOM_RX.map(r => Math.round(r.x) + ',' + Math.round(r.z)).join(';'));
+    if (LOCATION) { p.set('lat', LOCATION.lat.toFixed(5)); p.set('lon', LOCATION.lon.toFixed(5)); }
+    const url = location.origin + location.pathname + '?' + p.toString();
+    history.replaceState(null, '', '?' + p.toString());
+    try { await navigator.clipboard.writeText(url); $('actionstatus').textContent = 'Copied shareable link to clipboard.'; }
+    catch { $('actionstatus').textContent = 'URL updated in address bar — copy it to share.'; }
+  });
+  $('btnjson').addEventListener('click', () => {
+    if (!LAST_STATE) return;
+    const blob = new Blob([JSON.stringify({ proposal: LAST_STATE.cfg, ordinance: LAST_STATE.ord, evaluation: LAST_STATE.evalRes }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datacenter-noise-screen.json'; a.click();
+  });
+  $('btncsv').addEventListener('click', () => {
+    if (!LAST_STATE) return;
+    const hdr = 'receiver,distance_m,dba,eff_dba,dbc,ca_gap,top_source,fail_night,fail_dbc,lf_flag\n';
+    const body = LAST_STATE.evalRes.receivers.map(r =>
+      `"${r.label.replace(/"/g, '""')}",${r.dist_m},${r.dba},${r.eff_dba},${r.dbc},${r.ca_gap},${r.top || ''},${r.fail_night},${r.fail_dbc},${r.lf_flag}`
+    ).join('\n');
+    const blob = new Blob([hdr + body + '\n'], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'datacenter-receivers.csv'; a.click();
+  });
+
+  // Audio illustration controls (Web Audio 8-band octave synthesis)
+  $('btnplay').addEventListener('click', () => {
+    if (!LAST_STATE || !window.AURALIZE) return;
+    const rx = LAST_STATE.evalRes.receivers.slice().sort((a, b) => b.eff_dba - a.eff_dba)[0];
+    if (!rx || !rx.bands) return;
+    const r = window.AURALIZE.play(rx.bands, {
+      durationSec: 5,
+      hum120: rx.ca_gap >= 10 || LAST_STATE.cfg.mode === 'grid',
+      onEnd: () => { $('audiostatus').textContent = ''; },
+    });
+    $('audiostatus').textContent = r.ok ? `Playing ${rx.dba.toFixed(1)} dB(A) / ${rx.dbc.toFixed(1)} dB(C) spectrum…` : r.reason;
+  });
+  $('btnplay45').addEventListener('click', () => {
+    if (!window.AURALIZE) return;
+    const refBands = window.AURALIZE.estimateBands(45, 51, 'chiller');
+    const r = window.AURALIZE.play(refBands, { durationSec: 4, hum120: false, onEnd: () => { $('audiostatus').textContent = ''; } });
+    $('audiostatus').textContent = r.ok ? 'Playing 45 dB(A) reference…' : r.reason;
+  });
+  $('btnstop').addEventListener('click', () => {
+    if (window.AURALIZE) window.AURALIZE.stop();
+    $('audiostatus').textContent = 'Stopped.';
+  });
+
+  // Wire live re-runs (60 ms debounce on continuous slider / numeric input events; immediate on discrete changes)
+  ['sitename', 'foot', 'bldgs', 'bheight', 'cooling', 'mode', 'layout', 'homedist', 'wallh', 'bermh', 'method',
+   'ex_cool', 'ex_gen', 'ex_lw', 'fmargin', 'm_quiet', 'm_night', 'm_wall', 'm_berm', 'm_veg', 'm_court',
+   'ord_day', 'ord_night', 'ord_dbc', 'ord_ca', 'ord_tonal', 'ord_sb', 'ord_meas', 'ord_gen', 'ord_base'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    const markCustomOrd = () => { if (id.startsWith('ord_')) $('ordtpl').value = 'custom'; if (['sitename','foot','bldgs','bheight','cooling','mode','fmargin'].includes(id)) $('presets').value = ''; };
+    if (el.type === 'range') {
+      el.addEventListener('input', () => { markCustomOrd(); scheduleRun(SLIDER_DEBOUNCE_MS); });
+      el.addEventListener('change', () => { markCustomOrd(); if (debounceTimer !== null) run(); });
+    } else if (el.type === 'number') {
+      el.addEventListener('input', () => { markCustomOrd(); scheduleRun(SLIDER_DEBOUNCE_MS); });
+      el.addEventListener('change', () => { markCustomOrd(); run(); });
+    } else {
+      el.addEventListener('change', () => { markCustomOrd(); run(); });
+    }
+  });
+
+  // Hydrate from URL params (including share links and handoffs from national.html!)
+  const Q = new URLSearchParams(location.search);
+  if (Q.get('u') === 'm') setUnit('m');
+  if (Q.get('name')) $('sitename').value = Q.get('name');
+  if (Q.get('mw')) { $('itmw').value = Q.get('mw'); syncFootFromMw(); }
+  if (Q.get('area')) {
+    const areaM2 = Math.max(500, parseFloat(Q.get('area')));
+    if (!Q.get('mw')) {
+      const estMw = Math.max(2, Math.round(areaM2 / 333));
+      $('itmw').value = estMw;
+      if (!Q.get('bldgs')) $('bldgs').value = estMw <= 25 ? 1 : estMw <= 80 ? 2 : estMw <= 200 ? 3 : 5;
+    }
+    $('foot').value = UNIT === 'ft' ? Math.round(areaM2 * 10.7639) : Math.round(areaM2);
+  }
+  if (Q.get('bldgs')) $('bldgs').value = Q.get('bldgs');
+  if (Q.get('bh')) $('bheight').value = Q.get('bh');
+  if (Q.get('fm')) $('fmargin').value = Q.get('fm');
+  if (Q.get('cool')) $('cooling').value = Q.get('cool');
+  if (Q.get('mode')) $('mode').value = Q.get('mode');
+  if (Q.get('lay')) $('layout').value = Q.get('lay');
+  if (Q.get('method')) $('method').value = Q.get('method');
+  if (Q.get('home_m')) $('homedist').value = Math.max(30, Math.min(1200, Math.round(parseFloat(Q.get('home_m')))));
+  if (Q.has('mit')) {
+    const ms = new Set((Q.get('mit') || '').split(',').filter(Boolean));
+    $('m_quiet').checked = ms.has('quiet');
+    $('m_night').checked = ms.has('night');
+    $('m_wall').checked = ms.has('wall');
+    $('m_berm').checked = ms.has('berm');
+    $('m_veg').checked = ms.has('veg');
+    $('m_court').checked = ms.has('courtyard');
+  }
+  if (Q.get('wh')) $('wallh').value = Q.get('wh');
+  if (Q.get('bh2')) $('bermh').value = Q.get('bh2');
+  if (Q.has('ec')) $('ex_cool').value = Q.get('ec');
+  if (Q.has('eg')) $('ex_gen').value = Q.get('eg');
+  if (Q.has('elw')) $('ex_lw').value = Q.get('elw');
+  if (Q.get('rx')) {
+    Q.get('rx').split(';').forEach(pair => {
+      const [xs, zs] = pair.split(',').map(Number);
+      if (Number.isFinite(xs) && Number.isFinite(zs)) CUSTOM_RX.push({ x: xs, z: zs, label: 'Custom receiver #' + (CUSTOM_RX.length + 1) });
+    });
+  }
+  let customOrd = false;
+  if (Q.get('day')) { $('ord_day').value = Q.get('day'); customOrd = true; }
+  if (Q.get('night')) { $('ord_night').value = Q.get('night'); customOrd = true; }
+  if (Q.has('dbc')) { $('ord_dbc').value = Q.get('dbc'); customOrd = true; }
+  if (Q.get('ca')) { $('ord_ca').value = Q.get('ca'); customOrd = true; }
+  if (Q.get('tonal')) { $('ord_tonal').value = Q.get('tonal'); customOrd = true; }
+  if (Q.has('sb')) {
+    const sbRaw = Q.get('sb');
+    $('ord_sb').value = sbRaw === '' ? '' : (UNIT === 'ft' ? Math.round(parseFloat(sbRaw) * ISO.FT_PER_M) : Math.round(parseFloat(sbRaw)));
+    customOrd = true;
+  }
+  if (Q.get('meas')) { $('ord_meas').value = Q.get('meas'); customOrd = true; }
+  if (Q.get('gen')) { $('ord_gen').value = Q.get('gen'); customOrd = true; }
+  if (Q.has('base')) { $('ord_base').checked = Q.get('base') === '1'; customOrd = true; }
+  if (customOrd) $('ordtpl').value = 'custom';
+
+  window.__screener = {
+    run,
+    scheduleRun,
+    computeSync: computeScreenSync,
+    getState: () => LAST_STATE,
+    getRunSeq: () => runSeq,
+    getAppliedSeq: () => appliedSeq,
+    usingWorker: () => !!worker,
+  };
+
+  run();
+  if (Q.get('lat') && Q.get('lon')) {
+    const la = parseFloat(Q.get('lat')), lo = parseFloat(Q.get('lon'));
+    if (Number.isFinite(la) && Number.isFinite(lo)) {
+      $('locq').value = `${la.toFixed(5)}, ${lo.toFixed(5)}`;
+      fetchLocation(la, lo, Q.get('name') || `${la.toFixed(4)}, ${lo.toFixed(4)}`);
+    }
+  }
+})();
+</script>
+</body>
+</html>
