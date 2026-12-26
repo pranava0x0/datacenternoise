@@ -1,0 +1,919 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [],
+  "chiller": [
+   "chiller",
+   "tower"
+  ],
+  "xfmr": [
+   "xfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "screen_key": "screen",
+ "homes_key": "home",
+ "height_offset": {
+  "chiller": 14
+ },
+ "real_site": true,
+ "pad": 600.0,
+ "cell": 14.0,
+ "diesel_desc": "All 36 diesel sets running (a utility or turbine outage), plus cooling units.",
+ "gas_recip": {
+  "units": 0,
+  "running": 0,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 0,
+  "running": 0,
+  "mw": 6
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: cooling units",
+   "desc": "Cooling units and transformers running; generators off."
+  },
+  "outage": {
+   "label": "Outage: all diesel generators",
+   "desc": "All diesel sets running, plus cooling units."
+  },
+  "test": {
+   "label": "Test of one diesel generator"
+  },
+  "gas_recip": {
+   "label": "Not used at this site"
+  },
+  "gas_turbine": {
+   "label": "Not used at this site",
+   "desc": "All turbines running, plus cooling units."
+  }
+ },
+ "site_note": "Real site modelled from outside. Cooling type for the Amazon buildings is not published; roof fans at the AWS Great Oak density are assumed. The Nautilus bitcoin mine next door (about 100 MW) is not modelled and is likely the louder neighbour; it prompted the township noise work. Salem Township has no numeric noise ordinance (INCE 2025 abstract, reported).",
+ "rotation_deg": 0.0,
+ "kind_overrides": {
+  "chiller": {
+   "name": "Roof exhaust fan (AWS building, after the 2023 retrofit)",
+   "std": 98.0,
+   "quiet": 92.0,
+   "confidence": "estimate",
+   "basis": "91 dB(A) Lw per fan: upgraded roof exhaust fan filed for Chantilly Premier, Fairfax County (Ramboll 2023, confirmed), used as the closest sourced analogue. With 424 fans this gives about 47 dB(A) at the nearest Great Oak homes, against about 50 reported after AWS replaced all 424 fans in 2023 (Prince William Times, reported). The earlier 85 dB(A) had no source and gave about 41. Modelled as 104 clusters of 4.97 units on average (+7.0 dB each), 517 units in all."
+  },
+  "diesel": {
+   "std": 115.8,
+   "quiet": 105.8,
+   "basis": "Modelled as 36 clusters of 3.03 sets on average (+4.8 dB each), 109 sets in all."
+  }
+ },
+ "roof_group": 4.9712,
+ "gen_group": 3.0278,
+ "woods_rects": [],
+ "roads": [
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     614.2,
+     -407.9
+    ],
+    [
+     677.3,
+     -425.2
+    ],
+    [
+     688.7,
+     -428.3
+    ],
+    [
+     699.5,
+     -431.5
+    ],
+    [
+     721.3,
+     -438.0
+    ],
+    [
+     734.2,
+     -443.0
+    ],
+    [
+     747.8,
+     -449.8
+    ],
+    [
+     761.2,
+     -457.2
+    ],
+    [
+     775.8,
+     -466.1
+    ],
+    [
+     790.1,
+     -476.4
+    ],
+    [
+     804.4,
+     -487.5
+    ],
+    [
+     824.6,
+     -506.3
+    ],
+    [
+     853.0,
+     -537.1
+    ],
+    [
+     865.6,
+     -572.4
+    ],
+    [
+     878.2,
+     -585.9
+    ],
+    [
+     892.1,
+     -596.1
+    ],
+    [
+     918.7,
+     -606.0
+    ],
+    [
+     937.2,
+     -610.0
+    ],
+    [
+     961.0,
+     -617.1
+    ],
+    [
+     1000.2,
+     -635.0
+    ],
+    [
+     1041.6,
+     -669.0
+    ],
+    [
+     1112.7,
+     -721.7
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     466.9,
+     448.9
+    ],
+    [
+     545.7,
+     452.0
+    ],
+    [
+     635.4,
+     450.4
+    ],
+    [
+     648.3,
+     448.9
+    ],
+    [
+     655.0,
+     442.7
+    ],
+    [
+     660.0,
+     425.6
+    ],
+    [
+     664.9,
+     409.7
+    ],
+    [
+     670.8,
+     398.8
+    ],
+    [
+     714.0,
+     376.9
+    ],
+    [
+     745.9,
+     360.4
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     -751.2,
+     -1249.0
+    ],
+    [
+     -751.6,
+     -1233.9
+    ],
+    [
+     -754.9,
+     -1091.6
+    ],
+    [
+     -755.3,
+     -1075.0
+    ],
+    [
+     -757.4,
+     -1036.2
+    ],
+    [
+     -761.9,
+     -951.7
+    ],
+    [
+     -763.8,
+     -918.7
+    ],
+    [
+     -770.2,
+     -812.1
+    ],
+    [
+     -772.0,
+     -764.8
+    ],
+    [
+     -779.1,
+     -578.1
+    ],
+    [
+     -780.7,
+     -537.2
+    ],
+    [
+     -783.6,
+     -460.7
+    ],
+    [
+     -796.4,
+     -126.8
+    ],
+    [
+     -798.6,
+     -100.3
+    ],
+    [
+     -802.2,
+     -74.3
+    ],
+    [
+     -807.3,
+     -49.6
+    ],
+    [
+     -823.8,
+     14.8
+    ],
+    [
+     -826.1,
+     27.8
+    ],
+    [
+     -826.3,
+     36.7
+    ],
+    [
+     -823.8,
+     44.8
+    ],
+    [
+     -818.9,
+     51.7
+    ],
+    [
+     -811.2,
+     57.5
+    ],
+    [
+     -798.2,
+     63.3
+    ],
+    [
+     -697.3,
+     96.1
+    ],
+    [
+     -685.7,
+     100.2
+    ],
+    [
+     -649.9,
+     112.8
+    ],
+    [
+     -624.5,
+     123.1
+    ],
+    [
+     -583.7,
+     141.2
+    ],
+    [
+     -554.3,
+     153.1
+    ],
+    [
+     -482.9,
+     178.4
+    ],
+    [
+     -474.1,
+     184.3
+    ],
+    [
+     -468.4,
+     190.4
+    ],
+    [
+     -465.1,
+     201.1
+    ],
+    [
+     -464.4,
+     212.3
+    ],
+    [
+     -472.8,
+     493.0
+    ],
+    [
+     -472.9,
+     497.8
+    ],
+    [
+     -474.0,
+     547.9
+    ],
+    [
+     -476.8,
+     654.4
+    ],
+    [
+     -481.0,
+     738.5
+    ],
+    [
+     -487.5,
+     916.5
+    ],
+    [
+     -493.7,
+     1038.4
+    ],
+    [
+     -511.5,
+     1259.3
+    ]
+   ]
+  },
+  {
+   "kind": "primary",
+   "pts": [
+    [
+     -1605.9,
+     -1578.2
+    ],
+    [
+     -1547.1,
+     -1562.6
+    ],
+    [
+     -1488.2,
+     -1545.9
+    ],
+    [
+     -1438.7,
+     -1530.8
+    ],
+    [
+     -1389.3,
+     -1515.1
+    ],
+    [
+     -1337.3,
+     -1497.8
+    ],
+    [
+     -1334.4,
+     -1496.7
+    ],
+    [
+     -1291.4,
+     -1481.7
+    ],
+    [
+     -1246.0,
+     -1465.0
+    ],
+    [
+     -1206.2,
+     -1449.5
+    ],
+    [
+     -1166.7,
+     -1433.9
+    ],
+    [
+     -1124.7,
+     -1416.3
+    ],
+    [
+     -1080.7,
+     -1397.6
+    ],
+    [
+     -1047.5,
+     -1382.9
+    ],
+    [
+     -1036.8,
+     -1378.2
+    ],
+    [
+     -822.1,
+     -1281.0
+    ],
+    [
+     -751.2,
+     -1249.0
+    ],
+    [
+     -694.0,
+     -1223.1
+    ],
+    [
+     -666.4,
+     -1211.3
+    ],
+    [
+     -638.4,
+     -1200.3
+    ],
+    [
+     -629.4,
+     -1197.0
+    ],
+    [
+     -609.0,
+     -1189.7
+    ],
+    [
+     -580.3,
+     -1180.6
+    ],
+    [
+     -553.6,
+     -1173.3
+    ],
+    [
+     -530.0,
+     -1167.5
+    ],
+    [
+     -523.1,
+     -1165.8
+    ],
+    [
+     -488.9,
+     -1157.6
+    ],
+    [
+     -361.8,
+     -1127.0
+    ],
+    [
+     -289.5,
+     -1109.6
+    ],
+    [
+     -99.9,
+     -1063.9
+    ],
+    [
+     -24.2,
+     -1045.7
+    ],
+    [
+     66.2,
+     -1023.9
+    ],
+    [
+     101.4,
+     -1014.4
+    ],
+    [
+     129.8,
+     -1005.6
+    ],
+    [
+     158.0,
+     -995.5
+    ],
+    [
+     181.7,
+     -986.3
+    ],
+    [
+     203.5,
+     -977.0
+    ],
+    [
+     223.1,
+     -968.2
+    ],
+    [
+     242.9,
+     -958.6
+    ],
+    [
+     262.4,
+     -948.9
+    ],
+    [
+     282.7,
+     -938.1
+    ],
+    [
+     302.8,
+     -926.1
+    ],
+    [
+     321.5,
+     -914.6
+    ],
+    [
+     340.1,
+     -902.4
+    ],
+    [
+     358.6,
+     -889.7
+    ],
+    [
+     367.4,
+     -883.3
+    ],
+    [
+     376.5,
+     -876.6
+    ],
+    [
+     394.7,
+     -862.7
+    ],
+    [
+     410.8,
+     -849.8
+    ],
+    [
+     428.4,
+     -834.7
+    ],
+    [
+     446.3,
+     -818.4
+    ],
+    [
+     464.6,
+     -801.3
+    ],
+    [
+     482.3,
+     -783.4
+    ],
+    [
+     499.3,
+     -764.9
+    ],
+    [
+     515.8,
+     -746.3
+    ],
+    [
+     532.1,
+     -727.1
+    ],
+    [
+     547.4,
+     -707.6
+    ],
+    [
+     562.1,
+     -687.2
+    ],
+    [
+     576.1,
+     -666.8
+    ],
+    [
+     589.3,
+     -646.4
+    ],
+    [
+     602.7,
+     -624.8
+    ],
+    [
+     614.6,
+     -603.7
+    ],
+    [
+     626.3,
+     -581.8
+    ],
+    [
+     637.5,
+     -559.5
+    ],
+    [
+     648.2,
+     -536.6
+    ],
+    [
+     657.9,
+     -513.9
+    ],
+    [
+     666.5,
+     -492.7
+    ],
+    [
+     674.4,
+     -471.4
+    ],
+    [
+     681.8,
+     -449.9
+    ],
+    [
+     688.7,
+     -428.3
+    ],
+    [
+     695.3,
+     -405.0
+    ],
+    [
+     700.6,
+     -382.8
+    ],
+    [
+     706.1,
+     -358.3
+    ],
+    [
+     711.5,
+     -332.5
+    ],
+    [
+     802.4,
+     131.1
+    ],
+    [
+     809.6,
+     168.1
+    ],
+    [
+     840.8,
+     326.8
+    ],
+    [
+     870.6,
+     478.3
+    ],
+    [
+     879.4,
+     523.8
+    ],
+    [
+     888.7,
+     571.5
+    ],
+    [
+     909.4,
+     677.0
+    ],
+    [
+     915.2,
+     710.0
+    ],
+    [
+     920.0,
+     743.0
+    ],
+    [
+     924.3,
+     776.3
+    ],
+    [
+     927.9,
+     809.5
+    ]
+   ]
+  },
+  {
+   "kind": "residential",
+   "pts": [
+    [
+     376.5,
+     -876.6
+    ],
+    [
+     375.5,
+     -866.8
+    ],
+    [
+     375.7,
+     -862.0
+    ],
+    [
+     376.6,
+     -857.7
+    ],
+    [
+     378.8,
+     -853.4
+    ],
+    [
+     382.1,
+     -848.7
+    ],
+    [
+     436.2,
+     -787.7
+    ],
+    [
+     465.9,
+     -748.1
+    ],
+    [
+     520.8,
+     -661.4
+    ],
+    [
+     573.0,
+     -564.8
+    ],
+    [
+     593.7,
+     -510.3
+    ],
+    [
+     614.2,
+     -407.9
+    ],
+    [
+     677.5,
+     -5.2
+    ],
+    [
+     689.7,
+     93.5
+    ],
+    [
+     694.6,
+     123.8
+    ],
+    [
+     700.5,
+     160.1
+    ],
+    [
+     709.9,
+     202.6
+    ],
+    [
+     728.2,
+     281.7
+    ],
+    [
+     736.5,
+     317.5
+    ],
+    [
+     745.9,
+     360.4
+    ],
+    [
+     768.4,
+     401.0
+    ],
+    [
+     783.3,
+     418.9
+    ],
+    [
+     806.7,
+     452.9
+    ],
+    [
+     847.4,
+     513.0
+    ],
+    [
+     852.9,
+     522.1
+    ],
+    [
+     857.6,
+     531.5
+    ],
+    [
+     869.7,
+     558.0
+    ],
+    [
+     871.7,
+     561.6
+    ],
+    [
+     874.4,
+     564.7
+    ],
+    [
+     877.8,
+     567.3
+    ],
+    [
+     881.6,
+     569.2
+    ],
+    [
+     888.7,
+     571.5
+    ]
+   ]
+  }
+ ],
+ "woods": [],
+ "config": [
+  {
+   "element": "Data center buildings",
+   "basis": "known",
+   "url": "https://www.openstreetmap.org/",
+   "source": "OpenStreetMap",
+   "count": 1,
+   "level": "",
+   "note": "Amazon AWS PHL, 25,138 m2 footprint"
+  },
+  {
+   "element": "Roof exhaust fans",
+   "count": 517,
+   "level": "91 dB(A) Lw each (Great Oak analogue)",
+   "basis": "assumed",
+   "note": "cooling type not published",
+   "url": "",
+   "source": ""
+  },
+  {
+   "element": "Diesel generators",
+   "count": 109,
+   "level": "2,750 kW class",
+   "basis": "known",
+   "note": "PA DEP plan approval 40-00158B; 86 more under 40-00158C",
+   "url": "https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-17/590a.html",
+   "source": "PA Bulletin"
+  },
+  {
+   "element": "Neighbouring bitcoin mine",
+   "count": 1,
+   "level": "",
+   "basis": "reported",
+   "note": "Nautilus Cryptomine, not modelled",
+   "url": "https://www.berkspa.gov/getmedia/f7f17aa6-2875-47bf-bbe6-2852391a3725/ppt-slides.pdf",
+   "source": "Berks County slides"
+  }
+ ],
+ "default_mode": "grid",
+ "modes": null,
+ "mitigations": null,
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "ordinance": {
+  "text": "Salem Township, PA: no numeric noise ordinance found. Shown against 55 dB(A) at night for comparison only."
+ }
+}

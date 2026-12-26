@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-22",
+  "note": "Publicly reported, agency, and independent-model sound readings paired with real-site digital twins. Modelled outputs and uncalibrated resident readings are explicitly tagged; readings are not directly comparable unless metric, weighting, distance, and operating state match.",
+  "sites": {
+    "great-oak-aws-manassas": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "County staff cited 3 years of Great Oak acoustic monitoring in 2025 ordinance revisions; post-retrofit fan changes and nearby campus additions may affect current ambient levels.",
+      "readings": [
+        {
+          "date": "2022–2023",
+          "kind": "resident_measured",
+          "is_model": false,
+          "value": "58–65 dB(A) pre-retrofit; ~50 dB(A) post-2023 fan retrofit",
+          "distance_m": 180,
+          "metric": "dB(A) at nearby homes",
+          "confidence": "reported",
+          "source": "Prince William County DCOAG / local reporting",
+          "url": "https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf"
+        }
+      ]
+    },
+    "cyrusone-aurora-il": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "Aurora overhauled data center noise rules in March 2026; CyrusOne published a 3-phase sound mitigation update (Sept 2026) under a city agreement after 4 citations. Modelled source levels may precede later retrofit phases.",
+      "readings": [
+        {
+          "date": "2025–2026",
+          "kind": "resident_phone",
+          "is_model": false,
+          "value": "63–85 dB (unofficial phone readings; 4 city citations)",
+          "distance_m": null,
+          "metric": "Unweighted / phone app (not ANSI Type 1)",
+          "confidence": "reported",
+          "source": "NPR Illinois / CyrusOne Aurora mitigation page",
+          "url": "https://www.nprillinois.org/2026-03-26/aurora-passes-some-of-the-strongest-data-center-regulations-in-illinois"
+        }
+      ]
+    },
+    "dowagiac-mi": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "City adopted its first industrial noise ordinance in March 2026 (65 day / 55 night dB(A)); federal class action filed May 2026; expansion to ~340 MW and additional acreage reported.",
+      "readings": [
+        {
+          "date": "2026-05",
+          "kind": "complaint_reported",
+          "is_model": false,
+          "value": "48–60 dB(A) outside nearby homes (class action complaint)",
+          "distance_m": null,
+          "metric": "dB(A) outdoors (method contested in city fines)",
+          "confidence": "reported",
+          "source": "Michigan Advance",
+          "url": "https://michiganadvance.com/2026/05/27/federal-class-action-lawsuit-filed-over-dowagiac-data-center-noise/"
+        }
+      ]
+    },
+    "vantage-va2": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "Model carries 51 diesel generators (assumed); Virginia DEQ registration 74242 assessment (Apr 2026) cites 40 emergency + 2 black-start sets plus louver/blanket upgrades.",
+      "readings": [
+        {
+          "date": "2026-07",
+          "kind": "resident_measured",
+          "is_model": false,
+          "value": "~60 dB at property line during generator run",
+          "distance_m": null,
+          "metric": "Resident reading during standby generator operation",
+          "confidence": "reported",
+          "source": "Northern Virginia Magazine",
+          "url": "https://northernvirginiamag.com/news/2026/07/21/sterling-resident-says-data-centers-generators-produced-excessive-noise-pollution/"
+        }
+      ]
+    },
+    "aws-new-carlisle-in": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "South campus expansion (14 buildings, ~775 MW) filed IDEM air permit in May 2026; north campus build-out ongoing.",
+      "readings": [
+        {
+          "date": "2025",
+          "kind": "independent_model",
+          "is_model": true,
+          "value": "46.4 dB(A) at 540 m (independent acoustic model, not field measurement)",
+          "distance_m": 540,
+          "metric": "Modelled dB(A) for residents",
+          "confidence": "reported",
+          "source": "Independent acoustic study cited in site records",
+          "url": "https://measuredai.substack.com/p/aws-new-carlisle-data-center-campus"
+        }
+      ]
+    },
+    "xai-southaven-colonial-hills": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "Turbine fleet is in transition: MDEQ agreement schedules removal of 69 temporary mobile turbines (Aug 2026–Jul 2027) while permanent 41-turbine plant and 2 additional data centers (Nov 2026) advance.",
+      "readings": []
+    },
+    "dataone-vineland": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "NJDEP fined site $1.07M (Sept 2026) for 62 unpermitted gas generators; planning board approved transition to Bloom solid-oxide fuel cells (Aug 2026).",
+      "readings": []
+    },
+    "aws-wilmington-oh": {
+      "inputs_checked": "2026-12-07",
+      "staleness_note": "City council passed noise and rezoning ordinances in Aug 2026; AWS filed noise assessment (Jan 2026, 60 dB(A) daytime limit) for proposed campus.",
+      "readings": []
+    }
+  }
+}

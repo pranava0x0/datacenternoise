@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Site noise study</title>
+<style>
+  :root { color-scheme:light; --bg:#eef1f4; --panel:#fff; --ink:#17212b; --mute:#5b6875; --line:#d5dbe1; --accent:#0b6bcb;
+    --field:#fff; --rule:#edf0f3; --selbg:#f1f6fc; --chip:#f1f6fc; --chipline:#cfe0f3; --bad:#b3261e; --good:#1f6b3a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#121416; --panel:#1b1e22; --ink:#e8ebee; --mute:#a3adb8; --line:#343a41; --accent:#5aa2ef; --field:#22262b; --rule:#2a2f35; --selbg:#1d2a3a; --chip:#1d2a3a; --chipline:#2f4a6a; --bad:#ff8a80; --good:#7fd18f; } }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#121416; --panel:#1b1e22; --ink:#e8ebee; --mute:#a3adb8; --line:#343a41; --accent:#5aa2ef; --field:#22262b; --rule:#2a2f35; --selbg:#1d2a3a; --chip:#1d2a3a; --chipline:#2f4a6a; --bad:#ff8a80; --good:#7fd18f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 8px; }
+  p { margin:0 0 10px; max-width:820px; }
+  .sub { color:var(--mute); }
+  .grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; margin-top:14px; }
+  .grid > * { min-width:0; }
+  @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .card { min-width:0; max-width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .controls label { min-width:0; display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--mute); flex:1 1 260px; }
+  select { max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; font:inherit; padding:5px 6px; border:1px solid var(--line); border-radius:5px; background:var(--field); color:var(--ink); }
+  label:has(> select) { overflow:hidden; }
+  .controls select { width:100%; }
+  select:focus-visible { outline-offset:-2px; }
+  @media(max-width:640px) { select { font-size:16px; min-height:44px; } }
+  canvas { width:100%; height:auto; display:block; border-radius:4px; background:#fff; }   /* charts and the map are drawn for a light ground in either theme */
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:4px 6px; border-bottom:1px solid var(--rule); text-align:right; vertical-align:top; }
+  th { font-size:11px; color:var(--mute); font-weight:600; }
+  th:first-child, td:first-child { text-align:left; }
+  tr.sel td { background:var(--selbg); font-weight:600; }
+  .over { color:var(--bad); font-weight:600; }
+  .legend { display:flex; flex-wrap:wrap; gap:2px 0; margin-top:8px; font-size:11px; color:var(--mute); }
+  .legend span { display:inline-flex; align-items:center; margin-right:10px; }
+  .legend i { width:14px; height:10px; display:inline-block; margin-right:4px; border:1px solid rgba(0,0,0,.15); }
+  .tag { display:inline-block; font-size:10px; padding:0 5px; border-radius:8px; border:1px solid var(--line); color:var(--mute); }
+  .note { font-size:12px; color:var(--mute); margin-top:8px; }
+  ul { margin:0; padding-left:18px; } li { margin-bottom:4px; }
+  .wide { margin-top:14px; }
+  .scroll { overflow-x:auto; }
+  input[type=range] { width:100%; margin-inline:0; }
+  .chain { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; font-size:12px; }
+  .chain span { background:var(--chip); border:1px solid var(--chipline); border-radius:14px; padding:3px 10px; }
+  .chain b { color:var(--mute); font-weight:400; }
+  td.lt { text-align:left; } tr.tot td { font-weight:700; border-top:2px solid var(--line); }
+  a { color:var(--accent); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-bottom:8px; }
+  .seg button { font:inherit; font-size:12px; border:0; background:var(--field); padding:4px 10px; cursor:pointer; color:var(--ink); }
+  .seg button.on { background:var(--accent); color:#fff; }
+  .tip { position:absolute; pointer-events:none; background:rgba(23,33,43,.94); color:#fff; font-size:12px; line-height:1.4; padding:7px 9px; border-radius:6px; max-width:280px; z-index:5; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .tip b { display:block; margin-bottom:2px; } .tip .ok { color:#8fe3a4; } .tip .bad { color:#ffaaa3; }
+  #map { cursor:crosshair; }
+  .small { font-size:11px; color:var(--mute); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:12px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .tile b { display:block; font-size:22px; line-height:1.2; } .tile span { font-size:12px; color:var(--mute); }
+  .tile.bad b { color:var(--bad); } .tile.good b { color:var(--good); }
+  details.card > summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--ink); }
+  details.card[open] > summary { margin-bottom:6px; }
+  details.settings { margin:10px 0; border-top:1px solid var(--line); }
+  details.settings > summary { cursor:pointer; padding:10px 0; min-height:44px; font-weight:600; }
+  details.settings .controls { margin-top:0; }
+  #custom-limit { display:none; }
+  #custom-limit.active { display:block; }
+  h2 { font-size:13px; text-transform:none; letter-spacing:0; color:var(--ink); }
+  .mitig { display:flex; flex-direction:column; gap:4px; font-size:12px; min-width:260px; flex:1 1 100%; }
+  .mitig .mh { color:var(--mut, #5b6875); }
+  #mitig { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  #mitig label { flex-direction:row; align-items:center; gap:5px; font-size:13px; color:var(--ink, #17212b); cursor:pointer; }
+  #cmp tr[data-v] { cursor:pointer; }
+details.more{display:inline}details.more summary{display:inline;cursor:pointer;text-decoration:underline;font-weight:600}details.more[open]{display:block;margin-top:6px}
+  .ordbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 6px; padding:9px 12px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font-size:13px; }
+  .ordbar .grp { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .ordbar button.act { font:inherit; font-size:12.5px; font-weight:600; padding:5px 10px; border:1px solid var(--line); border-radius:5px; background:var(--field); color:var(--ink); cursor:pointer; min-block-size:32px; }
+  .lf-tag { display:inline-block; font-size:11px; font-weight:600; padding:1px 6px; border-radius:8px; background:#fff4e0; color:#8a5000; border:1px solid #d99b26; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lf-tag { background:#382a12; color:#f4c06a; border-color:#8a621c; } }
+  .fitness { margin-top:14px; padding:10px 13px; background:var(--panel); border:1px solid var(--line); border-left:4px solid #c9971f; border-radius:6px; font-size:12.5px; color:var(--mute); }
+  .fitness b { color:var(--ink); }
+  :where(a, button, input, select, summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .scenario-editor > summary { display:none; }
+  .scenario-state { display:block; color:var(--mute); font-size:12px; font-weight:400; margin-top:3px; }
+  .return-results { display:none; }
+  [data-primary-result]:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+  @media(max-width:960px) {
+    .scenario-editor { border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:0 12px 12px; margin-top:12px; }
+    .scenario-editor:not([open]) { padding-bottom:0; }
+    .scenario-editor > summary { display:list-item; cursor:pointer; padding:12px 0; min-height:44px; font-weight:600; }
+    button.return-results { min-block-size:44px; display:block; font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:5px; min-height:44px; padding:8px 12px; margin-top:12px; }
+    .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .tile { min-width:0; padding:9px 10px; }
+    .tile b { font-size:20px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="../" style="display:inline-block;font-size:13px;margin-bottom:8px;color:var(--accent);text-decoration:none">&larr; All models</a>
+  <h1>Data center noise: how far should homes be?</h1>
+  <div class="sub" id="twin"></div>
+
+  <div class="tiles" id="ans" aria-live="polite" data-primary-result tabindex="-1"></div>
+
+  <details class="scenario-editor" id="study-editor" data-scenario-editor="study" open>
+    <summary>Edit site &amp; scenario <span class="scenario-state" data-scenario-state></span></summary>
+  <div class="controls">
+    <label>Site<select id="twinsel" style="max-width:100%"></select></label>
+    <label>Operating case<select id="mode"></select><span id="modedesc" class="small"></span></label>
+    <label>Limit for homes<select id="preset"></select><span id="custom-limit" class="small"><input id="lim" type="range" min="35" max="75" step="1" aria-label="Limit in dB(A)"> <b id="limval"></b> dB(A)</span><span id="presetbasis" class="small" hidden></span></label>
+  </div>
+  <details class="settings" id="study-settings"><summary>Mitigations &amp; model settings <span id="settings-state" class="small"></span></summary>
+    <div class="controls">
+    <label>Method<select id="method"></select><span id="methoddesc" class="small"></span></label>
+    <div class="mitig"><span class="mh">Starting point: <b id="basel"></b>. Add mitigations:</span><span id="mitig"></span><label id="layoutrow" class="small" hidden>Layout <select id="layout" aria-label="Site layout"></select></label><span id="vardesc" class="small"></span></div>
+    </div>
+  <div class="ordbar" role="region" aria-label="Model options">
+    <div class="grp">
+      <div class="seg" id="unitseg" style="margin:0" role="group" aria-label="Distance units"><button type="button" data-u="m" class="on" aria-pressed="true">Metres</button><button type="button" data-u="ft" aria-pressed="false">Feet (US zoning)</button></div>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="tonal"> Apply +5 dB tonal penalty</label>
+      <span id="lfsummary" class="small"></span>
+    </div>
+      <button type="button" class="act" id="playaudio">Listen (5 s)</button>
+  </div>
+  </details>
+  <div class="ordbar" role="region" aria-label="Share study">
+    <div class="grp">
+      <button type="button" class="act" id="copybrief">Copy ordinance brief</button>
+      <button type="button" class="act" id="shareurl">Copy link</button>
+      <span id="ordmsg" class="small" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+    <button type="button" class="return-results" data-return-results>View updated results</button>
+  </details>
+  <div class="grid">
+    <div class="card">
+      <h2>How far should homes be?</h2>
+      <div class="seg" id="mapview"><button data-v="safe" class="on">Where homes can go</button><button data-v="bands">Sound level</button></div>
+      <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
+      <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="legend" id="legend"></div>
+      <div id="profile" style="margin-top:10px"></div>
+  <div id="headline" class="small" style="margin:6px 0 0"></div>
+      <div class="note">Hover over anything. Axes: metres from the fence. Black line: the chosen limit.</div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>What makes it quieter?</h2>
+        <div class="scroll"><table id="cmp"></table></div>
+        <div class="note" id="cmpnote"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Is this happening today?</h2>
+        <div class="scroll" style="max-height:420px;overflow-y:auto"><table id="places"></table></div>
+        <div class="note">Reported by news and public meetings, not official records. Real campuses with several buildings can be 10 to 15 dB louder than one modelled hall.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card wide" id="evcard" hidden>
+    <h2>Measured &amp; public readings vs. model · Input freshness</h2>
+    <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
+    <div class="scroll"><table id="evtbl"></table></div>
+  </div>
+  <div class="card wide" id="sitecard" hidden>
+    <h2>This site: what is known, what is assumed</h2>
+    <div class="grid" style="margin-top:6px">
+      <div class="scroll"><table id="cfg"></table></div>
+      <div><h2 style="font-size:12px">Heard at the nearest included home, by source</h2><div id="kinds"></div>
+        <label class="small" style="display:block;margin-top:8px">Source data <select id="srcset"></select></label><div id="srcwhat" class="small"></div>
+        <div class="note" id="ordnote"></div></div>
+    </div>
+  </div>
+  <details class="card wide" id="optsec"><summary>Other ways to cut noise, with sources</summary>
+    <div class="note" style="margin:8px 0">Design, land and operating options from government filings, standards and manufacturer data. "In the model" marks the ones the mitigation boxes above compute; the rest are listed with their published effect.</div>
+    <div class="scroll"><table id="opts"></table></div>
+    <ul id="optgaps" class="note" style="padding-left:18px"></ul>
+  </details>
+  <details class="card wide"><summary>What do the limits say?</summary>
+    <div class="grid" style="margin-top:10px">
+      <div><div class="scroll"><table id="setback"></table></div><div class="note" id="setnote"></div></div>
+      <div><ul id="siting"></ul></div>
+    </div>
+    <h2 style="margin-top:14px">Reference levels</h2>
+    <div class="scroll"><table id="reflev"></table></div>
+    <div class="note" id="measnote"></div>
+    <h2 style="margin-top:14px">US limits: state rules, then counties and cities with data centers</h2>
+    <div class="scroll"><table id="limits"></table></div>
+    <ul id="context" class="note" style="padding-left:18px"></ul>
+  </details>
+  <details class="card wide" id="methodsec"><summary>Which method? ISO 9613-2, LBNL's loudest hour, and others</summary>
+    <div class="scroll" style="margin-top:8px"><table id="methods"></table></div>
+    <div class="note">ISO 9613-2 is the engineering method behind filed data center studies and LBNL's wind neighbour research. The other methods are listed for comparison and are not computed here.</div>
+  </details>
+  <details class="card wide"><summary>How is a level worked out?</summary>
+    <div class="chain" id="chainflow"></div>
+    <div class="controls" style="margin-top:4px"><label>Listening point (or click a cross on the map)<select id="recsel"></select></label></div>
+    <div class="scroll"><table id="worked" style="max-width:760px"></table></div>
+    <h2 style="margin-top:14px">Levels at set distances, dB(A)</h2>
+    <div class="scroll"><table id="rec"></table></div>
+    <div class="note" id="limitnote"></div>
+  </details>
+  <details class="card wide"><summary>Where do the numbers come from?</summary>
+    <div class="scroll"><table id="prov"></table></div>
+    <h2 style="margin-top:14px">Source levels compared: what each source says</h2>
+    <div class="scroll"><table id="srccmp"></table></div>
+    <h2 style="margin-top:14px">Source levels used</h2>
+    <div class="scroll"><table id="src"></table></div>
+    <h2 style="margin-top:14px">Method and limits of the model</h2>
+    <ul id="model-method"></ul>
+  </details>
+  <details class="card wide"><summary>What else does the model show?</summary>
+    <ul id="findings" style="margin-top:10px"></ul>
+  </details>
+  <p class="sub" style="margin:4px 0 10px">Across the whole country: <a href="national.html">how many US data centers are loud at the neighbors</a> · Have a new proposal? <a href="screener.html"><b>Screen any proposal or location &amp; draft an ordinance &rarr;</b></a></p>
+  <details class="card wide" data-model-evidence data-source="../data/model-evidence.json"><summary>Parameter evidence &amp; observations</summary></details>
+  <aside class="fitness" aria-label="Fitness for purpose and model limits">
+    <b>Fitness for purpose &amp; screening limits:</b> ISO 9613-2 screening model for zoning, setback, and mitigation comparisons. Not a substitute for a stamped pre-construction or post-CO compliance test. Not modelled: local terrain, wind/temperature inversions beyond ISO downwind assumptions, facade reflections, or measured tonal spectra. C&minus;A &ge; 15 dB flags potential low-frequency hum (e.g., Prince William County C-weighting rules).
+  </aside>
+</main>
+<script src="evidence-view.js" defer></script>
+<script src="results-layout.js" defer></script>
+<script src="../data/sat-overlay.js"></script>
+<script src="../data/source_options.js"></script>
+<script src="../data/noise_mitigation.js"></script>
+<script src="../data/measured_evidence.js"></script>
+<script src="auralize.js"></script>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const TWIN_ID = (Q.get('twin') || 'gb300-nvl72-hall').replace(/[^a-z0-9-]/gi, '');
+const s = document.createElement('script');
+s.src = '../data/noise-' + TWIN_ID + '.js';
+s.onload = main;
+s.onerror = () => {      // no results for this model yet: say so plainly and hide the empty charts
+  document.getElementById('twin').innerHTML = 'No noise model for this site yet. Pick another site below, or see <a href="national.html">the national screen</a>.';
+  document.querySelectorAll('#ans, #headline, main > .grid, main > details:not(#study-editor), #sitecard').forEach(e => { e.hidden = true; e.style.display = 'none'; });
+  document.querySelectorAll('#study-editor > .controls > :not(:first-child)').forEach(e => { e.style.display = 'none'; });
+};
+document.head.appendChild(s);
+const ix = document.createElement('script');
+ix.src = '../twins/index.js';
+ix.onload = () => { const sel = document.getElementById('twinsel'); sel.innerHTML = (window.TWINS || []).map(t => '<option value="' + t.id + '"' + (t.id === TWIN_ID ? ' selected' : '') + '>' + t.title + '</option>').join('');
+  sel.onchange = () => { location.search = '?twin=' + sel.value; };
+  [...sel.options].forEach(o => fetch('../data/noise-' + o.value + '.js', {method: 'HEAD'})     // mark sites with no results yet
+    .then(r => { if (!r.ok) { o.disabled = o.value !== TWIN_ID; o.textContent += ' (no model yet)'; } }).catch(() => {})); };
+document.head.appendChild(ix);
+
+const STEPS = [35, 40, 45, 50, 55, 60, 65, 70];
+const COLS = ['#f4f7fa', '#dbe8f3', '#bfdcd0', '#dbe8a2', '#f6dd7e', '#f4b265', '#e98152', '#d04a41', '#8d1d3b'];
+const KCOL = { diesel: '#b8860b', gas_recip: '#7b3fa0', gas_turbine: '#c2185b', chiller: '#0b6bcb', drycooler: '#2a9db0', xfmr: '#5b6875' };
+const KNAME = { diesel: 'diesel generators', gas_recip: 'gas engines', gas_turbine: 'gas turbines', chiller: 'chillers', drycooler: 'dry coolers', xfmr: 'transformers' };
+const $ = id => document.getElementById(id);
+const band = v => { let i = 0; while (i < STEPS.length && v >= STEPS[i]) i++; return i; };
+function drawIsoContour(ctx, grid, nx, ny, level, toX, toY) {
+  const ip = (a, b) => Math.abs(b - a) < 1e-9 ? 0.5 : Math.max(0, Math.min(1, (level - a) / (b - a)));
+  const tbl = [[], [[3,0]], [[0,1]], [[3,1]], [[1,2]], null, [[0,2]], [[3,2]], [[2,3]], [[2,0]], null, [[2,1]], [[1,3]], [[1,0]], [[0,3]], []];
+  const segs = [];
+  ctx.beginPath();
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const v0 = grid[j * nx + i], v1 = grid[j * nx + i + 1], v2 = grid[(j + 1) * nx + i + 1], v3 = grid[(j + 1) * nx + i];
+    const m = (v0 >= level ? 1 : 0) | (v1 >= level ? 2 : 0) | (v2 >= level ? 4 : 0) | (v3 >= level ? 8 : 0);
+    if (!m || m === 15) continue;
+    let pairs = tbl[m];
+    if (!pairs) { const c = (v0 + v1 + v2 + v3) * 0.25; pairs = m === 5 ? (c >= level ? [[3,2],[0,1]] : [[3,0],[1,2]]) : (c >= level ? [[0,3],[2,1]] : [[0,1],[2,3]]); }
+    const pt = e => e === 0 ? [i + ip(v0, v1), j] : e === 1 ? [i + 1, j + ip(v1, v2)] : e === 2 ? [i + ip(v3, v2), j + 1] : [i, j + ip(v0, v3)];
+    for (const [e1, e2] of pairs) {
+      const a = pt(e1), b = pt(e2), x1 = toX(a[0]), y1 = toY(a[1]), x2 = toX(b[0]), y2 = toY(b[1]);
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      segs.push({ x: (x1 + x2) * 0.5, y: (y1 + y2) * 0.5 });
+    }
+  }
+  ctx.stroke();
+  return segs.length ? segs[Math.floor(segs.length / 2)] : null;
+}
+let VIEW = 'safe', UNIT = Q.get('u') === 'ft' ? 'ft' : 'm', HOVER = null, LEGEND_BANDS = '', SNAPMSG = '';
+const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? '6,500+ ft' : '2 km+') : dd === 0 ? (UNIT === 'ft' ? '0 ft' : '0') : UNIT === 'ft' ? Math.round(dd * 3.28084).toLocaleString('en-US') + ' ft' : dd + ' m';
+const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
+// map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
+const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points'], ['places', 'Reported places']];
+const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
+if (Q.get('layers')) { const want = Q.get('layers').split(','); LAYERS.forEach(([k]) => LAY[k] = want.includes(k)); }
+
+function main() {
+  const N = window.NOISE, G = N.grid;
+  $('twin').textContent = N.title;
+  $('mode').innerHTML = N.modes.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
+  const MIT = N.mitigations || [];
+  $('basel').textContent = N.base_label || 'As modelled';
+  $('mitig').innerHTML = MIT.map(x => '<label title="' + x.desc.replace(/"/g, '&quot;') + '"><input type="checkbox" value="' + x.id + '">' + x.label + '</label>').join('') || '<span class="small">none computed for this site</span>';
+  const LAYS = N.layouts || [];      // where the plant goes: one at a time, combined with any mitigations
+  const escL = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  if (LAYS.length) { $('layoutrow').hidden = false; $('layout').innerHTML = '<option value="">' + escL(N.base_label || 'As modelled') + '</option>' + LAYS.map(x => '<option value="' + x.id + '" title="' + escL(x.desc) + '">' + escL(x.label) + '</option>').join(''); }
+  const curV = () => MIT.filter(x => document.querySelector('#mitig input[value="' + x.id + '"]').checked).map(x => x.id).concat($('layout').value ? [$('layout').value] : []).join('+') || 'base';
+  const setV = v => { const f = new Set(String(v || 'base').split('+')); document.querySelectorAll('#mitig input').forEach(i => { i.checked = f.has(i.value); }); $('layout').value = (LAYS.find(x => f.has(x.id)) || { id: '' }).id; };
+  if (Q.get('mode') && N.modes.some(x => x.id === Q.get('mode'))) $('mode').value = Q.get('mode'); else if (N.default_mode && N.modes.some(x => x.id === N.default_mode)) $('mode').value = N.default_mode;
+  if (Q.get('variant')) setV(Q.get('variant'));
+  LEGEND_BANDS = COLS.map((c, i) => '<span><i style="background:' + c + '"></i>' + (i === 0 ? 'under ' + STEPS[0] : i === STEPS.length ? STEPS[i - 1] + ' and over' : STEPS[i - 1] + ' to ' + STEPS[i]) + '</span>').join('');
+  $('model-method').innerHTML = N.method.map(t => '<li>' + t + '</li>').join('');
+  $('src').innerHTML = '<tr><th>Source</th><th>Standard</th><th>Quiet</th><th>Basis</th></tr>' + Object.values(N.kinds).map(k =>
+    '<tr><td>' + k.name + ' <span class="tag">' + k.confidence + '</span></td><td>' + k.std + '</td><td>' + k.quiet + '</td><td style="text-align:left;font-size:12px">' + k.basis + '</td></tr>').join('');
+  const lim = N.limits || [];
+  $('limits').innerHTML = lim.length ? '<tr><th>Place</th><th>Day</th><th>Night</th><th>Notes</th></tr>' + lim.map(l =>
+    '<tr><td>' + l.place + ' <span class="tag">' + l.confidence + '</span></td><td>' + (l.day ?? '') + '</td><td>' + (l.night ?? '') + '</td><td style="text-align:left;font-size:12px">' + (l.note || '') + '</td></tr>').join('')
+    : '<tr><td>No sourced limits loaded yet.</td></tr>';
+  $('context').innerHTML = (N.context || []).map(c => '<li>' + c.text + ' <span class="tag">' + c.confidence + '</span></li>').join('');
+  const night = Math.min(...lim.map(l => l.night).filter(v => typeof v === 'number'), 999), day = Math.min(...lim.map(l => l.day).filter(v => typeof v === 'number'), 999);
+  const flag = v => night < 999 && v > night ? ' class="over"' : '';
+  $('limitnote').textContent = night < 999 ? 'Red: above ' + night + ' dB(A), the lowest night limit in the table at the bottom of the page. dB(C) is shown at 150 m as a rough check on low-frequency content.' : '';
+  let METH = Q.get('method') || 'iso';
+  const GLUT = {}; if (G.chars) for (let i = 0; i < G.chars.length; i++) GLUT[G.chars[i]] = G.lo + i;
+  const unpack = r => { if (r && typeof r.grid === 'string') { const g = r.grid, a = new Array(g.length); for (let i = 0; i < g.length; i++) a[i] = GLUT[g[i]]; r.grid = a; } return r; };
+  const res = (m, v) => unpack((METH !== 'iso' && v === 'base' && N.results[m + '|base@' + METH]) || N.results[m + '|' + v]), at = (r, id) => r.receivers.find(x => x.id === id);
+  const MLIST = N.methods || { iso: 'ISO 9613-2' };
+  $('method').innerHTML = Object.entries(MLIST).map(([k, l]) => '<option value="' + k + '"' + (k === METH ? ' selected' : '') + '>' + (k === 'iso' ? 'ISO 9613-2 (default)' : k === 'lbnl' ? 'LBNL loudest hour (G = 0.5, +2 dB)' : 'Hard ground worst case (G = 0)') + '</option>').join('');
+
+  // a mitigation can move equipment as well as screen it (the courtyard moves generators into one yard), so say where
+  // a ticked one makes a receiver or a home louder than the same combination without it
+  function raises(m, v) {
+    const parts = v.split('+'), R = res(m, v), out = [];
+    parts.forEach(p => { const w = parts.filter(q => q !== p).join('+') || 'base', O = N.results[m + '|' + w] && res(m, w); if (!O) return;
+      let n = 0, worst = 0, where = '';
+      R.receivers.forEach(r => { const d = r.dba - at(O, r.id).dba; if (d > 0.5) { n++; if (d > worst) { worst = d; const q = N.receivers.find(x => x.id === r.id); where = q.d + ' m ' + q.side.split(' ')[0].toLowerCase(); } } });
+      const h = (R.homes || []).filter((x, i) => O.homes && x - O.homes[i] > 0.5).length;
+      if (n || h) out.push(' Louder in places: "' + (MIT.find(x => x.id === p) || { label: p }).label + '" raises ' + (n ? n + ' of ' + R.receivers.length + ' distance points (up to ' + worst.toFixed(1) + ' dB, at ' + where + ')' : '') + (n && h ? ' and ' : '') + (h ? h + ' homes' : '') + ' compared with the same choices without it.'); });
+    return out.join('');
+  }
+
+  function draw() {
+    if (METH !== 'iso') setV('base');
+    document.querySelectorAll('#mitig input').forEach(i => { i.disabled = METH !== 'iso'; }); $('layout').disabled = METH !== 'iso';
+    // real sites compute a moved layout alone and with every mitigation together: snap other choices to the nearer of the two
+    if (!N.variants.some(x => x.id === curV())) { const l = $('layout').value, allm = MIT.map(x => x.id).join('+'), nOn = document.querySelectorAll('#mitig input:checked').length;
+      const want = nOn * 2 >= MIT.length && allm ? allm + '+' + l : l; setV(N.variants.some(x => x.id === want) ? want : l); SNAPMSG = 'At this site a moved layout is computed on its own and with every mitigation together, so the boxes were set to the nearer of those. '; }
+    const m = $('mode').value, v = curV(), R = res(m, v), geo = N.geometry[v];
+    $('modedesc').textContent = N.modes.find(x => x.id === m).desc;
+    $('methoddesc').textContent = (MLIST[METH] || '') + (METH !== 'iso' ? '. Computed for the as-modelled layout; the layout table uses ISO.' : '');
+    $('vardesc').textContent = METH !== 'iso' ? 'Mitigations are computed with ISO 9613-2 only; switch the method back to add them.' : SNAPMSG + (v === 'base' ? 'Nothing added. Tick any combination; every combination is computed.' : N.variants.find(x => x.id === v).desc) + raises(m, v);
+    const cv = $('map'), c = cv.getContext('2d'), k = cv.width / (G.nx * G.cell), X = x => (x - G.x0) * k, Z = z => cv.height - (z - G.z0) * k;
+    cv.height = Math.round(G.nz * G.cell * k);
+    const LIM_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, LIM = LIM_RAW - PEN, fz = N.site.fence, SAFE = VIEW === 'safe';
+    $('custom-limit').classList.toggle('active', $('preset').value === 'custom');
+    $('preset').querySelector('[value="custom"]').textContent = 'Custom: ' + LIM_RAW + ' dB(A)';
+    const changed = [...document.querySelectorAll('#mitig input:checked')].length + ($('layout').value ? 1 : 0);
+    const methodLabel = {iso:'ISO 9613-2',lbnl:'LBNL loudest hour',hard:'Hard ground'}[METH] || MLIST[METH] || METH;
+    $('settings-state').textContent = '· ' + methodLabel + (changed ? ' · ' + changed + (changed === 1 ? ' change' : ' changes') : ' · as modelled') + (PEN ? ' · +5 dB tonal' : '') + (UNIT === 'ft' ? ' · feet' : ' · metres');
+    const SAT = (window.SAT || {})[TWIN_ID];
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    if (SAT && LAY.sat && SAT.frames.length) { const fr = SAT.frames[SATF < 0 ? SAT.frames.length - 1 : SATF], src = '../' + fr.image;
+      const img = SATIMG[src] || (SATIMG[src] = Object.assign(new Image(), { src, onload: () => draw() }));
+      if (img.complete && img.naturalWidth) { const b = SAT.bbox, kx = 111320 * Math.cos(SAT.lat * Math.PI / 180), xw = (b[0] - SAT.lon) * kx, xe = (b[2] - SAT.lon) * kx, zs = (b[1] - SAT.lat) * 110540, zn = (b[3] - SAT.lat) * 110540;
+        c.save(); c.translate(X(0), Z(0)); c.scale(k, -k); c.rotate(-(SAT.rot || 0) * Math.PI / 180); c.translate(xw, zn); c.scale(1, -1); c.imageSmoothingEnabled = true; c.drawImage(img, 0, 0, xe - xw, zn - zs); c.restore(); } }
+    const satOn = SAT && LAY.sat; c.globalAlpha = !LAY.noise ? 0 : satOn ? SATA : 1;
+    const inFence = (i, j) => { const x = G.x0 + (i + 0.5) * G.cell, z = G.z0 + (j + 0.5) * G.cell; return x > fz[0] && x < fz[2] && z > fz[1] && z < fz[3]; };
+    for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const lv = R.grid[j * G.nx + i];
+      c.fillStyle = SAFE ? (inFence(i, j) ? '#dfe3e8' : lv <= LIM ? '#bfe5c8' : lv <= LIM + 5 ? '#f6d2a8' : '#f2a9a2') : COLS[band(lv)]; c.fillRect(Math.floor(i * G.cell * k), Math.floor(cv.height - (j + 1) * G.cell * k), Math.ceil(G.cell * k), Math.ceil(G.cell * k)); }
+    c.globalAlpha = 1;
+    const poly = (pts, fill, stroke, w) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Z(p[1])) : c.moveTo(X(p[0]), Z(p[1]))); if (pts.length > 2) c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } c.strokeStyle = stroke; c.lineWidth = w; c.stroke(); };
+    if (LAY.plant) geo.veg.forEach(r => poly(r, 'rgba(46,125,50,.35)', 'rgba(46,125,50,.8)', 1));
+    const f = N.site.fence; if (LAY.plant) { c.setLineDash([6, 5]); poly([[f[0], f[1]], [f[2], f[1]], [f[2], f[3]], [f[0], f[3]]], null, '#33414e', 1.2); c.setLineDash([]);
+    geo.barriers.forEach((b, i) => i === 0 ? poly(b.pts, 'rgba(255,255,255,.75)', '#17212b', 2) : b.kind === 'building' ? poly(b.pts, 'rgba(120,130,140,.75)', '#3b4753', 1.5) : poly(b.pts, null, b.kind === 'berm' ? '#6d4c2f' : '#3b4753', b.kind === 'berm' ? 5 : 3)); }
+    if (LAY.sources) (geo.sources[m] || []).forEach(sx => { c.beginPath(); c.arc(X(sx[1]), Z(sx[2]), 4, 0, 7); c.fillStyle = KCOL[sx[0]] || '#000'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(); });
+    c.font = '12px -apple-system,Helvetica,Arial,sans-serif'; c.textAlign = 'center';
+    if (LAY.points) N.receivers.forEach(r => { const x = X(r.x), z = Z(r.z); c.strokeStyle = '#17212b'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 5, z - 5); c.lineTo(x + 5, z + 5); c.moveTo(x - 5, z + 5); c.lineTo(x + 5, z - 5); c.stroke();
+      const val = at(R, r.id).dba.toFixed(0); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x - 13, z - 22, 26, 15); c.fillStyle = '#17212b'; c.fillText(val, x, z - 10); });
+    $('legend').innerHTML = SAFE ? '<span><i style="background:#bfe5c8"></i>Homes OK: at or under ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>Too loud: more than 5 dB over</span><span><i style="background:#dfe3e8"></i>Inside the site</span>' : LEGEND_BANDS;
+    HOVER = { R, geo, m, k, X, Z, h: cv.height, L: LIM }; $('legend').style.opacity = LAY.noise ? '' : '.35';
+    // smooth interpolated Marching Squares contours: key 5 dB steps + bold limit line
+    if (LAY.contour) {
+      const cw = G.cell * k, tx = gx => (gx + 0.5) * cw, ty = gy => cv.height - (gy + 0.5) * cw;
+      const UIc = Math.max(1, cv.width / Math.max(1, cv.getBoundingClientRect().width));
+      const placed = [];
+      const drawLbl = (pt, text, bold) => {
+        if (!pt || pt.x < 70 * UIc || pt.x > cv.width - 36 * UIc || pt.y < 20 * UIc || pt.y > cv.height - 46 * UIc) return;
+        if (placed.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < 52 * UIc)) return;
+        placed.push(pt);
+        c.save();
+        c.font = (bold ? '600 ' : '') + Math.round((bold ? 11 : 10) * UIc) + 'px -apple-system,Helvetica,Arial,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3 * UIc; c.strokeText(text, pt.x, pt.y);
+        c.fillStyle = bold ? '#111' : 'rgba(23,33,43,0.82)'; c.fillText(text, pt.x, pt.y);
+        c.restore();
+      };
+      c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+      for (const stp of STEPS) {
+        if (Math.abs(stp - LIM) < 1.5) continue;
+        c.strokeStyle = satOn ? 'rgba(255,255,255,0.45)' : 'rgba(23,33,43,0.32)'; c.lineWidth = 1;
+        const mp = drawIsoContour(c, R.grid, G.nx, G.nz, stp, tx, ty);
+        if (stp % 10 === 5) drawLbl(mp, stp + ' dB', false);
+      }
+      if (satOn) { c.strokeStyle = '#000'; c.lineWidth = 5; drawIsoContour(c, R.grid, G.nx, G.nz, LIM, tx, ty); }
+      c.strokeStyle = satOn ? '#fff' : '#111'; c.lineWidth = 2.5;
+      const limPt = drawIsoContour(c, R.grid, G.nx, G.nz, LIM, tx, ty);
+      drawLbl(limPt, LIM_RAW + ' dB', true);
+      c.restore();
+    }
+    const sr = N.receivers.find(r => r.id === $('recsel').value); if (sr) { c.strokeStyle = '#0b6bcb'; c.lineWidth = 3; c.beginPath(); c.arc(X(sr.x), Z(sr.z), 11, 0, 7); c.stroke(); }
+    const UI = Math.max(1, cv.width / Math.max(1, cv.getBoundingClientRect().width));   // canvas pixels per screen pixel, so labels stay readable
+    // roads and woodland (real sites, from OpenStreetMap)
+    if (LAY.context) (N.woods || []).forEach(wp => { c.beginPath(); wp.forEach((q, i) => i ? c.lineTo(X(q[0]), Z(q[1])) : c.moveTo(X(q[0]), Z(q[1]))); c.closePath(); c.fillStyle = 'rgba(46,125,50,.28)'; c.fill(); c.strokeStyle = 'rgba(46,125,50,.6)'; c.lineWidth = 1; c.stroke(); });
+    if (LAY.context) (N.roads || []).forEach(rd => { c.beginPath(); rd.pts.forEach((q, i) => i ? c.lineTo(X(q[0]), Z(q[1])) : c.moveTo(X(q[0]), Z(q[1]))); c.strokeStyle = 'rgba(70,74,80,.75)'; c.lineWidth = Math.max(1.5, ({ motorway: 20, trunk: 16, primary: 13, secondary: 10, tertiary: 8 }[rd.kind] || 5) * k); c.stroke(); });
+    // real homes (twins built on a real site): coloured by the chosen level
+    window.HOMEPTS = (N.homes || []).map((hm, i) => ({ ...hm, lv: (R.homes || [])[i] }));
+    if (LAY.homes) window.HOMEPTS.forEach(hm => { const px = X(hm.x), pz = Z(hm.z), q = Math.max(9, 10 * k) * UI; c.fillStyle = hm.lv == null ? '#999' : hm.lv <= LIM ? '#2e7d32' : hm.lv <= LIM + 5 ? '#ef8f00' : '#c62828'; c.strokeStyle = '#fff'; c.lineWidth = 1; c.fillRect(px - q / 2, pz - q / 2, q, q); c.strokeRect(px - q / 2, pz - q / 2, q, q); });
+    // distance axes: metres from the fence, along the bottom (west to east) and the left edge (south to north)
+    { const f = N.site.fence, span = G.nx * G.cell, step = span > 1400 ? 200 : 100, ax = 22 * UI;
+      c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(0, cv.height - ax, cv.width, ax); c.fillRect(0, 0, 58 * UI, cv.height);
+      c.fillStyle = '#17212b'; c.strokeStyle = '#17212b'; c.lineWidth = 1; c.font = Math.round(11 * UI) + 'px -apple-system,Helvetica,Arial,sans-serif';
+      const tick = (v, lo, hi, a, b) => v < lo ? Math.round(lo - v) + ' m ' + a : v > hi ? Math.round(v - hi) + ' m ' + b : (v === lo || v === hi ? 'fence' : '');
+      c.textAlign = 'center';
+      for (const base of [f[0], f[2]]) for (let dd = 0; dd <= span; dd += step) for (const sg of (base === f[0] ? [-1] : [1])) { const xv = base + sg * dd; if (xv < G.x0 || xv > G.x0 + span) continue; const px = X(xv);
+        c.beginPath(); c.moveTo(px, cv.height - ax); c.lineTo(px, cv.height - ax + 5); c.stroke(); c.fillText(tick(xv, f[0], f[2], 'W', 'E') || 'fence', px, cv.height - 6 * UI); }
+      c.textAlign = 'left';
+      for (const base of [f[1], f[3]]) for (let dd = 0; dd <= G.nz * G.cell; dd += step) { const zv = base + (base === f[1] ? -dd : dd); if (zv < G.z0 || zv > G.z0 + G.nz * G.cell) continue; const pz = Z(zv);
+        c.beginPath(); c.moveTo(52 * UI, pz); c.lineTo(58 * UI, pz); c.stroke(); c.fillText(tick(zv, f[1], f[3], 'S', 'N') || 'fence', 2, pz + 4 * UI); } }
+    // real places at their reported distance, on this case's loudest side
+    const SDS = ['W', 'E', 'N', 'S'], prof = R.profiles || {}, idx = dd => Math.min(N.profile_d.length - 1, Math.round(dd / 20));
+    const loud = SDS.reduce((a, b) => ((prof[b] || [])[idx(150)] ?? -1) > ((prof[a] || [])[idx(150)] ?? -1) ? b : a, 'W'), fz2 = N.site.fence, cx = (fz2[0] + fz2[2]) / 2, cz = (fz2[1] + fz2[3]) / 2;
+    window.CASES = (N.places || []).map((pl, n) => { const dd = pl.distance_m; if (!dd) return { ...pl, _model: null };
+      const mdl = Math.max(...SDS.map(sd => (prof[sd] || [])[idx(dd)] ?? -99)), off = ((n % 5) - 2) * 14;
+      const pos = loud === 'W' ? [fz2[0] - dd, cz + off] : loud === 'E' ? [fz2[2] + dd, cz + off] : loud === 'N' ? [cx + off, fz2[3] + dd] : [cx + off, fz2[1] - dd];
+      return { ...pl, _model: mdl > -99 ? mdl : null, _x: pos[0], _z: pos[1] }; });
+    if (LAY.places) window.CASES.forEach(pl => { if (pl._x == null) return; const px = X(pl._x), pz = Z(pl._z); if (px < 0 || px > cv.width || pz < 0 || pz > cv.height) return;
+      c.save(); c.translate(px, pz); c.rotate(Math.PI / 4); c.fillStyle = '#6a1b9a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fillRect(-6, -6, 12, 12); c.strokeRect(-6, -6, 12, 12); c.restore(); });
+    const LP = +$('lim').value;
+    $('places').innerHTML = '<tr><th>Place</th><th>Homes at</th><th>Reported</th><th>Model</th><th></th></tr>' + window.CASES.slice().sort((a, b) => (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9)).map(pl =>
+      '<tr><td>' + link(pl.url, pl.place + ', ' + (pl.state || '')) + (pl.crypto_analogue ? ' <span class="tag">crypto</span>' : '') + (pl.twin ? '<br><a href="?twin=' + esc(pl.twin) + '" class="small">open its model</a>' : '') + '</td>'
+      + '<td>' + (pl.distance_m ? pl.distance_m + ' m' : '&ndash;') + '</td>'
+      + '<td>' + (pl.measured_dba ? (pl.measured_dba[0] === pl.measured_dba[1] ? pl.measured_dba[0] : pl.measured_dba.join('&ndash;')) : '&ndash;') + '</td>'
+      + '<td>' + (pl._model != null ? Math.round(pl._model) : '&ndash;') + '</td>'
+      + '<td>' + (pl._model == null ? '' : pl._model <= LP ? '<span style="color:var(--good)">ok</span>' : '<span class="over">+' + Math.round(pl._model - LP) + '</span>') + '</td></tr>').join('');
+    { const yb = cv.height - 34 * UI, xb = 66 * UI; c.fillStyle = '#17212b'; c.fillRect(xb, yb, 100 * k, 4 * UI); c.textAlign = 'left'; c.fillText('100 m', xb, yb - 6 * UI); c.fillText(N.rotation_deg ? 'Turned ' + Math.abs(N.rotation_deg) + '° so the buildings are square: north is ' + Math.abs(N.rotation_deg) + '° ' + (N.rotation_deg > 0 ? 'clockwise' : 'anticlockwise') + ' from up' : 'North is up. West is left.', xb + 100 * k + 14 * UI, yb + 4 * UI); }
+
+    const sides = [...new Set(N.receivers.map(r => r.side))], dist = [...new Set(N.receivers.map(r => r.d))];
+    $('rec').innerHTML = '<tr><th>Direction</th>' + dist.map(d => '<th>' + fmtDist(d) + '</th>').join('') + '<th>dB(C) at 150 m</th><th>C&minus;A</th><th>Loudest at 150 m</th></tr>' + sides.map(sd => { const rs = N.receivers.filter(r => r.side === sd), r150 = at(R, rs.find(r => r.d === 150).id), gap = r150.dbc - r150.dba;
+      return '<tr><td>' + sd + '</td>' + rs.map(r => { const a = at(R, r.id).dba; return '<td' + flag(a) + '>' + a.toFixed(0) + '</td>'; }).join('') + '<td>' + r150.dbc.toFixed(0) + '</td><td>' + gap.toFixed(0) + (gap >= 15 ? ' <span class="lf-tag">LF</span>' : '') + '</td><td>' + (KNAME[r150.top] || r150.top) + '</td></tr>'; }).join('');
+    siting(m, v, R); worked(R);
+    // level against distance from the fence, one line per side (a cross-section of the map)
+    { const P = R.profiles, D = N.profile_d, LV = LIM; if (!P || !D) { $('profile').innerHTML = ''; } else {
+      const W = 520, H = 190, ml = 34, mb = 24, dmax = Math.min(D[D.length - 1], 1500), vals = Object.values(P).flat().filter(x => x != null), lo = Math.max(20, Math.floor(Math.min(...vals, LV) / 5) * 5 - 5), hi = Math.ceil(Math.max(...vals.filter((x, i) => true), LV) / 5) * 5;
+      const sx = d => ml + d / dmax * (W - ml - 8), sy = v => 6 + (hi - Math.min(hi, Math.max(lo, v))) / (hi - lo) * (H - mb - 6), SCOL = { W: '#0b6bcb', E: '#c2410c', N: '#15803d', S: '#7e22ce' };
+      let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Sound level against distance from the fence on each side">';
+      for (let v = lo; v <= hi; v += 5) g += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + sy(v) + '" y2="' + sy(v) + '" stroke="var(--rule)"/><text x="' + (ml - 4) + '" y="' + (sy(v) + 4) + '" font-size="10" text-anchor="end" fill="var(--mute)">' + v + '</text>';
+      for (let d = 0; d <= dmax; d += 250) g += '<text x="' + sx(d) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="var(--mute)">' + (UNIT === 'ft' ? Math.round(d * 3.28084) + ' ft' : d + ' m') + '</text>';
+      g += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + sy(LV) + '" y2="' + sy(LV) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (W - 10) + '" y="' + (sy(LV) - 4) + '" font-size="10" text-anchor="end" fill="var(--ink)">limit ' + LIM_RAW + ' dB(A)' + (PEN ? ' (eff. ' + LV + ')' : '') + '</text>';
+      Object.keys(P).forEach(sd => { const pts = P[sd].map((v, i) => D[i] <= dmax && v != null ? sx(D[i]).toFixed(1) + ',' + sy(v).toFixed(1) : null).filter(Boolean); g += '<polyline fill="none" stroke="' + (SCOL[sd] || '#555') + '" stroke-width="2" points="' + pts.join(' ') + '"/>';
+        const sbk = setback(P[sd], LV); if (sbk != null && sbk !== Infinity && sbk <= dmax) g += '<circle cx="' + sx(sbk) + '" cy="' + sy(LV) + '" r="4" fill="' + (SCOL[sd] || '#555') + '"/>'; });
+      g += '</svg>';
+      $('profile').innerHTML = '<h2 style="font-size:12px;margin:0 0 4px">Level against distance from the fence</h2>' + g + '<div class="legend">' + Object.keys(P).map(sd => '<span><i style="background:' + (SCOL[sd] || '#555') + '"></i>' + sd + ' side</span>').join('') + '<span>dots: where each side drops to the limit</span></div>'; } }
+    const LIMV = LIM, SD = ['W', 'E', 'N', 'S'], SL = { W: 'West', E: 'East', N: 'North', S: 'South' };
+    const sb = r => SD.map(sd => setback(r.profiles && r.profiles[sd], LIMV)), worstOf = a => Math.max(...a.map(x => x ?? 0));
+    const fm = dd => fmtDist(dd), baseSb = sb(res(m, 'base')), baseW = worstOf(baseSb);
+    const ALLV = MIT.length > 1 ? MIT.map(x => x.id).join('+') : null;
+    const LAYV = LAYS.map(x => x.id), ALLL = LAYV.map(l => (ALLV || MIT.map(x => x.id).join('+') || '') ? (ALLV || MIT.map(x => x.id).join('+')) + '+' + l : null).filter(id => id && N.variants.some(x => x.id === id));
+    const rowsV = ['base'].concat(MIT.map(x => x.id), ALLV ? [ALLV] : [], LAYV, ALLL);
+    if (v !== 'base' && !rowsV.includes(v)) rowsV.push(v);
+    const lname = id => (LAYS.find(x => x.id === id) || {}).label;
+    const rlabel = id => id === 'base' ? (N.base_label || 'As modelled') : id === ALLV ? 'All of them together' : LAYV.includes(id) ? 'Layout: ' + lname(id) : ALLL.includes(id) ? 'Layout: ' + lname(id.split('+').pop()) + ', with all of them' : id.includes('+') ? 'Your selection: ' + N.variants.find(x => x.id === id).label : '+ ' + N.variants.find(x => x.id === id).label;
+    $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Setback needed</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(res(m, id)), w = worstOf(a), dlt = w - baseW;
+      return '<tr data-v="' + id + '"' + (id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
+    $('cmp').querySelectorAll('tr[data-v]').forEach(tr => { tr.onclick = () => { if (METH === 'iso') { setV(tr.dataset.v); draw(); } }; });
+    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' on each side of the fence; the largest one counts. Click a line to show it on the map.';
+    const vv = N.variants.find(x => x.id === v), cur = worstOf(sb(R)), hl = (R.homes || []), over = hl.filter(x => x > LIMV).length;
+    { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(res(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(res(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = r150.dbc - r150.dba;
+      $('lfsummary').innerHTML = 'At 150 m loudest side: <b>' + r150.dbc.toFixed(0) + ' dB(C)</b> (C&minus;A = ' + caGap.toFixed(0) + ' dB)' + (caGap >= 15 ? ' <span class="lf-tag">Low-freq hum risk</span>' : '');
+      const fmtm = w => fmtDist(w);
+      $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Homes need to be</span><b>' + fmtm(cur) + '</b><span>from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span></div>'
+        + (hl.length ? '<div class="tile ' + (over ? 'bad' : 'good') + '"><span>Included homes over ' + LIM_RAW + ' dB(A)</span><b>' + over + ' of ' + hl.length + '</b><span>on the map, in this case' + (PEN ? ' (+5 tonal)' : '') + '</span></div>'
+                     : '<div class="tile"><span>Level 150 m out, loudest side</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB over the limit' : 'within the limit') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
+        + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">ISO only</b><span>Layout fixes are computed with ISO 9613-2; switch method to compare</span></div>'
+           : '<div class="tile good"><span>Best single step</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'none helps' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
+        + '<div class="tile"><span>Loudest source</span><b style="font-size:17px">' + esc((KNAME[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(0) + ' dB(C) · C&minus;A ' + caGap.toFixed(0) + ' dB at 150 m</span></div>'; }
+    { const sn = N.site_note || '', cut = sn.length > 320 ? sn.indexOf('. ', 160) : -1;    // a long note: first sentences, the rest folded
+      $('headline').innerHTML = cut > 0 ? esc(sn.slice(0, cut + 1)) + ' <details class="more"><summary>More about this model</summary>' + esc(sn.slice(cut + 2)) + '</details>' : esc(sn); }
+    if ((N.config || []).length || (R.home_kinds || []).length) { $('sitecard').hidden = false;
+      $('cfg').innerHTML = (N.config || []).length ? '<tr><th>Element</th><th>Count</th><th>Sound level</th><th>Known or assumed</th></tr>' + N.config.map(x => '<tr><td>' + esc(x.element) + '</td><td>' + esc(x.count ?? '') + '</td><td>' + esc(x.level || '') + '</td><td class="lt" style="font-size:12px"><span class="tag" style="' + (x.basis === 'known' ? 'border-color:var(--good);color:var(--good)' : 'border-color:var(--bad);color:var(--bad)') + '">' + esc(x.basis || '') + '</span> ' + esc(x.note || '') + ' ' + (x.url ? link(x.url, x.source || 'source') : '') + '</td></tr>').join('') : '';
+      const hk = (R.home_kinds || [])[0] || {}, mx = Math.max(1, ...Object.values(hk));
+      $('kinds').innerHTML = Object.entries(hk).sort((a, b) => b[1] - a[1]).map(([kk, v]) => '<div style="display:grid;grid-template-columns:120px 1fr 52px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span>' + esc((N.kinds[kk] || {}).name ? (N.kinds[kk].name.split(',')[0]) : kk) + '</span><span style="background:var(--rule);border-radius:3px;height:10px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, (v - 20) / (mx - 20) * 100) + '%;background:' + (KCOL[kk] || '#0b6bcb') + ';border-radius:3px"></i></span><span style="text-align:right">' + v.toFixed(0) + ' dB(A)</span></div>').join('') || '<span class="small">Nothing running in this case.</span>';
+      const SO = window.SRCOPT; if (SO) { const sel = $('srcset'); if (!sel.options.length) { sel.innerHTML = SO.sets.map(x => '<option value="' + x.id + '">' + x.label + '</option>').join(''); sel.onchange = draw; }
+        const set = SO.sets.find(x => x.id === sel.value) || SO.sets[0], parts = [];
+        let tot = 0; for (const [kk, v] of Object.entries(hk)) { const b = SO.base[kk], semantic = b && N.kinds[kk] && N.kinds[kk].name !== b.name;
+          const dlt = set.targets[kk] != null && b && !semantic ? set.targets[kk] - b.std : 0; if (dlt) parts.push((N.kinds[kk].name || kk).split(',')[0] + ' ' + (dlt > 0 ? '+' : '') + dlt + ' dB'); tot += Math.pow(10, (v + dlt) / 10); }
+        const base0 = 10 * Math.log10(Object.values(hk).reduce((a, v) => a + Math.pow(10, v / 10), 0) || 1), now = tot ? 10 * Math.log10(tot) : 0;
+        $('srcwhat').innerHTML = Object.keys(hk).length ? 'Nearest included home: <b>' + base0.toFixed(0) + ' dB(A)</b> as modelled' + (set.id !== 'model' ? ', <b>' + now.toFixed(0) + ' dB(A)</b> with this data (' + (parts.join(', ') || 'no change for this site') + '). ' + esc(set.note || '') + ' The map stays on the modelled data.' : '.') : ''; }
+      $('ordnote').innerHTML = N.ordinance ? 'Local rule: ' + esc(N.ordinance.text || '') + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'code') : '') : ''; }
+  }
+
+  // findings are computed from the results, so they stay true when the inputs change
+  const d = (m, v, id) => at(res(m, v), id).dba, gain = (m, v, id) => d(m, 'base', id) - d(m, v, id), f0 = x => x.toFixed(0);
+  const out = [], _push = Array.prototype.push;
+  out.push = (...a) => { try { return _push.apply(out, a.map(x => typeof x === 'function' ? x() : x)); } catch (e) { return out.length; } };
+  if (!N.is_site) out.push(() => 'On the grid the chillers set the level: ' + f0(d('grid', 'base', 'E150')) + ' dB(A) at 150 m east of the fence and ' + f0(d('grid', 'base', 'W150')) + ' on the west side, where the hall building screens them.');
+  const hasM = id => N.modes.some(x => x.id === id);
+  if (hasM('outage') && !N.is_site) out.push(() => 'A utility outage on diesel raises the west side to ' + f0(d('outage', 'base', 'W150')) + ' dB(A) at 150 m and ' + f0(d('outage', 'base', 'W300')) + ' at 300 m.');
+  if (hasM('gas_recip') && hasM('gas_turbine') && !N.is_site) out.push(() => 'If gas plant ran the site (not part of the design), gas engines would give ' + f0(d('gas_recip', 'base', 'W150')) + ' and gas turbines ' + f0(d('gas_turbine', 'base', 'W150')) + ' dB(A) at 150 m, day and night, where diesel sets run a few hours a year.');
+  const has = id => N.variants.some(x => x.id === id), ALL0 = (N.mitigations || []).map(x => x.id).join('+');
+  if (has('night')) out.push(() => 'Slowing cooling fans at night takes ' + f0(gain('grid', 'night', 'E150')) + ' dB off normal running at 150 m east, at no build cost; it needs spare cooling capacity on warm nights.');
+  if (has('quiet')) out.push(() => 'Quieter catalogue options take off ' + f0(gain('outage', 'quiet', 'W150')) + ' dB on diesel and ' + f0(gain('grid', 'quiet', 'E150')) + ' in normal running. The diesel step is small because both grades are sound-attenuated enclosures; a weather-only enclosure would be 5 dB or more louder than the standard used here.');
+  if (has('courtyard')) out.push(() => 'Moving the generators into a courtyard as tall as the hall takes ' + f0(gain('outage', 'courtyard', 'W150')) + ' dB off the diesel case at 150 m west: exhaust outlets near the roofline still clear it, and sound reflects between the walls.');
+  if (has('wall')) out.push(() => 'Walls around the equipment yards take off ' + f0(gain('outage', 'wall', 'W150')) + ' dB in an outage and ' + f0(gain('grid', 'wall', 'E150')) + ' dB in normal running at 150 m. They screen enclosures and fans, not exhaust outlets above the wall.');
+  if (has('berm')) out.push(() => 'A 5 m berm on the fence line takes off ' + f0(gain('outage', 'berm', 'W150')) + ' dB at 150 m and ' + f0(d('outage', 'base', 'W50') - d('outage', 'berm', 'W50')) + ' dB at 50 m. A barrier works best close to the source or the listener; the fence line is neither for a listener 150 m out.');
+  if (has('veg')) out.push(() => 'A 30 m tree belt takes off about ' + f0(Math.max(gain('outage', 'veg', 'W150'), gain('grid', 'veg', 'E150'))) + ' dB in this model, and about 5 dB by the FHWA rule for dense planting. Its main value is visual.');
+  if (ALL0.includes('+')) out.push(() => 'Every mitigation together brings normal running to ' + f0(d('grid', ALL0, 'E150')) + ' dB(A) at 150 m east (from ' + f0(d('grid', 'base', 'E150')) + ')' + (N.modes.some(x => x.id === 'outage') ? ' and a diesel outage to ' + f0(d('outage', ALL0, 'W150')) + ' at 150 m west (from ' + f0(d('outage', 'base', 'W150')) + ')' : '') + '.');
+  $('findings').innerHTML = out.map(t => '<li>' + t + '</li>').join('');
+
+  // ---------- reference levels, setbacks and the worked example ----------
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const link = (u, t) => u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t || 'source') + '</a>' : '';
+  { const MO = window.MITOPT, ML = {}; (N.mitigations || []).forEach(x => { ML[x.id] = x.label; });
+    if (MO) { $('opts').innerHTML = '<tr><th>Option</th><th>Effect</th><th>In the model</th><th>Source</th></tr>' + MO.items.map(o => '<tr><td><span class="small">' + esc(o.group) + '</span><br>' + esc(o.name) + '</td><td class="lt" style="font-size:12px">' + esc(o.effect) + '</td><td style="font-size:12px">'
+        + (o.model === 'setback' ? 'distance output' : o.model ? (ML[o.model] ? esc(ML[o.model]) : 'not at this site') : '&ndash;') + '</td><td class="lt" style="font-size:12px">' + link(o.url, o.source) + ' <span class="tag">' + esc(o.type) + ', ' + esc(o.confidence) + '</span></td></tr>').join('');
+      $('optgaps').innerHTML = '<li><b>Not found yet:</b></li>' + MO.gaps.map(g => '<li>' + esc(g) + '</li>').join(''); } }
+  const REF = N.reference_levels || [], SIDE = { W: 'West (generator side)', E: 'East (chiller side)', N: 'North', S: 'South' };
+  $('preset').innerHTML = REF.map(r => '<option value="' + r.id + '">' + r.dba + ' dB(A): ' + esc(r.label) + '</option>').join('') + '<option value="custom">Custom level (use the slider)</option>';
+  const def = REF.find(r => r.id === 'county-night') || REF[0];
+  if (def) { $('preset').value = def.id; $('lim').value = def.dba; }
+  if (Q.get('lim')) {
+    const qLim = Math.max(35, Math.min(75, Math.round(Number(Q.get('lim')))));
+    if (Number.isFinite(qLim)) {
+      $('lim').value = qLim;
+      const qRef = REF.find(r => r.dba === qLim) || null;
+      $('preset').value = qRef ? qRef.id : 'custom';
+    }
+  } else if (N.default_limit) { const m2 = REF.find(r => r.dba === N.default_limit.dba && r.id === N.default_limit.preset) || null; if (m2) $('preset').value = m2.id; else $('preset').value = 'custom'; $('lim').value = N.default_limit.dba; }
+  $('reflev').innerHTML = '<tr><th>Use</th><th>dB(A)</th><th>Basis</th></tr>' + REF.map(r => '<tr><td>' + esc(r.label) + ' <span class="tag">' + r.confidence + '</span></td><td>' + r.dba + '</td><td class="lt" style="font-size:12px">' + esc(r.basis) + ' ' + link(r.url) + '</td></tr>').join('');
+  $('measnote').textContent = N.measurement_note || '';
+  const setback = (prof, L) => { if (!prof) return null; let k = prof.length; while (k > 0 && prof[k - 1] <= L) k--; return k === prof.length ? Infinity : N.profile_d[k]; };
+  const fmtD = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? 'over 6,500 ft' : 'over 2 km') : dd === 0 ? 'at the fence' : fmtDist(dd);
+  function siting(m, v, R) {
+    const L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN; $('limval').textContent = L_RAW;
+    const p = REF.find(r => r.id === $('preset').value); $('presetbasis').textContent = p ? p.basis : 'Custom level.';
+    if (!R.profiles) { $('setback').innerHTML = '<tr><td>Re-run tools/noise.py to add distance profiles.</td></tr>'; return; }
+    const rows = Object.keys(SIDE).map(sd => ({ sd, dd: setback(R.profiles[sd], L) }));
+    $('setback').innerHTML = '<tr><th>Side</th><th>Stays above ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + ' out to</th><th>Level 150 m out</th></tr>' + rows.map(r => '<tr><td>' + SIDE[r.sd] + '</td><td>' + fmtD(r.dd) + '</td><td>' + (at(R, r.sd + '150').dba + PEN).toFixed(0) + '</td></tr>').join('');
+    $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. Corners and diagonals can differ; the black line on the map shows the whole shape.';
+    const worst = rows.reduce((a, b) => (b.dd > a.dd ? b : a)), out = [];
+    out.push('With this case and layout, a property that must stay at or below ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' needs to be ' + fmtD(worst.dd) + ' from the fence on the ' + SIDE[worst.sd].toLowerCase() + ', the loudest side.');
+    for (const r of REF.filter(x => x.id !== (p && p.id)).slice(0, 7)) {
+      const dd = Math.max(...Object.keys(SIDE).map(sd => setback(R.profiles[sd], r.dba - PEN)).map(x => x ?? 0));
+      out.push(r.label + ' (' + r.dba + ' dB(A)): ' + fmtD(dd) + ' on the loudest side.'); }
+    if (m === 'outage' || m === 'test') out.push('Emergency running and generator tests are exempt from most county limits (see the table at the bottom), so planners usually size setbacks on "normal running" or on the gas prime-power cases, which run day and night.');
+    $('siting').innerHTML = out.map(t => '<li>' + esc(t) + '</li>').join('');
+  }
+  $('recsel').innerHTML = N.receivers.map(r => '<option value="' + r.id + '">' + esc(r.side) + ', ' + r.d + ' m from the fence</option>').join('');
+  $('recsel').value = 'W150';
+  $('chainflow').innerHTML = ['Sound power of the part', 'minus spreading', 'minus air absorption', 'minus ground effect or barrier', 'minus tree belt', 'plus ground reflection', 'add all parts'].map((t, i) => (i ? '<b>&rarr;</b>' : '') + '<span>' + t + '</span>').join('');
+  function worked(R) {
+    const st = R.steps && R.steps[$('recsel').value];
+    if (!st) { $('worked').innerHTML = '<tr><td>Re-run tools/noise.py to add the worked example.</td></tr>'; return; }
+    const sg = x => (x > 0 ? '&minus;' : '') + Math.abs(x).toFixed(1), rows = [
+      ['Sound power of the loudest part heard here: ' + (KNAME[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source levels table; manufacturer data converted to sound power'],
+      ['Spreading over the ' + st.d + ' m from that part to the listener (20 log d + 11)', sg(st.spread), 'ISO 9613-2 eq. 7: sound power spread over a growing sphere'],
+      ['Air absorption', sg(st.air), 'ISO 9613-2 Table 2 at 10 C and 70% humidity; mostly removes high frequencies'],
+      [st.screened ? 'Barrier (a building, wall or berm blocks the line of sight)' : 'Ground effect (soft ground between source and listener)', sg(st.ground_or_barrier), st.screened ? 'ISO 9613-2 eq. 14: path over the top and around the ends' : 'ISO 9613-2 eq. 10'],
+      ['Tree belt' + (st.foliage_m ? ' (' + st.foliage_m + ' m of planting on the path)' : ' (none on this path)'), sg(st.foliage), 'ISO 9613-2 Annex A Table A.1'],
+      ['Ground reflection near the source', '+' + st.reflection.toFixed(1), 'ISO 9613-2 eq. 11 (D_omega), required with the ground method above'],
+    ];
+    $('worked').innerHTML = '<tr><th>Step</th><th>dB(A)</th><th>Where it comes from</th></tr>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="lt" style="font-size:12px">' + r[2] + '</td></tr>').join('')
+      + '<tr class="tot"><td>This part alone</td><td>' + st.part.toFixed(1) + '</td><td></td></tr>'
+      + '<tr class="tot"><td>All ' + st.parts + ' running parts together</td><td>' + st.total.toFixed(1) + '</td><td class="lt" style="font-size:12px">Energy sum of every part, each worked out the same way</td></tr>';
+  }
+  if (window.SRCOPT) $('srccmp').innerHTML = '<tr><th>Component</th><th>Value</th><th>What</th><th>Source type</th></tr>' + SRCOPT.table.map(r => '<tr' + (r.used ? ' class="sel"' : '') + '><td>' + esc(r.component) + '</td><td>' + esc(r.value) + (r.used ? ' <span class="tag">used</span>' : '') + '</td><td class="lt" style="font-size:12px">' + esc(r.what) + '</td><td class="lt" style="font-size:12px">' + (r.url ? link(r.url, r.type) : esc(r.type)) + '</td></tr>').join('');
+  const prov = (N.provenance || []).map(row => row.item === 'Frequency spectra' ? {
+    ...row,
+    value: 'Spectral templates are not measurements at this site. See the per-equipment source levels for the actual inputs and site overrides.',
+    source: 'Shared source-catalog templates and site-specific overrides; a filed model input does not establish an operating-site measurement.',
+    confidence: 'estimate'
+  } : row);
+  $('prov').innerHTML = '<tr><th>Input</th><th>Value used</th><th>Where it comes from</th></tr>' + prov.map(r => '<tr><td>' + esc(r.item) + ' <span class="tag">' + r.confidence + '</span></td><td class="lt" style="font-size:12px">' + esc(r.value) + '</td><td class="lt" style="font-size:12px">' + esc(r.source) + '</td></tr>').join('')
+    + Object.values(N.kinds).map(k => '<tr><td>' + esc(k.name) + ' <span class="tag">' + k.confidence + '</span></td><td class="lt" style="font-size:12px">' + k.std + ' dB(A) standard, ' + k.quiet + ' quiet</td><td class="lt" style="font-size:12px">' + esc(k.basis) + ' ' + (k.source_urls || []).map((u, i) => link(u, 'source ' + (i + 1))).join(' ') + '</td></tr>').join('');
+  const dn = (d, n) => d == null && n == null ? '' : (d ?? '&ndash;') + ' / ' + (n ?? '&ndash;');
+  $('limits').innerHTML = lim.length ? '<tr><th>Place</th><th>Homes day / night</th><th>Commercial</th><th>Industrial</th><th>Data-center rule</th><th>How measured, exemptions</th></tr>' + lim.map(l =>
+    '<tr><td>' + esc(l.place) + ' <span class="tag">' + l.confidence + '</span></td><td>' + dn(l.res_day ?? l.day, l.res_night ?? l.night) + '</td><td>' + dn(l.com_day, l.com_night) + '</td><td>' + dn(l.ind_day, l.ind_night) + '</td><td>' + (l.dc ?? '') + '</td><td class="lt" style="font-size:12px">' + esc([l.metric, l.note].filter(Boolean).join(' ')) + ' ' + link(l.url, l.citation || 'source') + '</td></tr>').join('') : '';
+  $('context').innerHTML = (N.context || []).map(cx => '<li>' + esc(cx.text) + ' <span class="tag">' + cx.confidence + '</span> ' + link(cx.url) + '</li>').join('');
+
+  $('preset').onchange = () => { const p = REF.find(r => r.id === $('preset').value); if (p) $('lim').value = p.dba; draw(); };
+  $('lim').oninput = () => { const p = REF.find(r => r.id === $('preset').value); if (!p || p.dba !== +$('lim').value) $('preset').value = 'custom'; draw(); };
+  $('recsel').onchange = draw;
+  $('map').addEventListener('click', e => { const cv = $('map'), b = cv.getBoundingClientRect(), sx = (e.clientX - b.left) * cv.width / b.width, sy = (e.clientY - b.top) * cv.height / b.height;
+    const k = cv.width / (G.nx * G.cell); let best = null, bd = 1e9;
+    for (const r of N.receivers) { const dx = (r.x - G.x0) * k - sx, dy = cv.height - (r.z - G.z0) * k - sy, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = r; } }
+    if (best && bd < 900) { $('recsel').value = best.id; draw(); $('worked').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+  // ---------- hover: what is under the pointer, where it is, and whether homes could go there ----------
+  const SIDES = ['west', 'east', 'south', 'north'];
+  function whereIs(x, z) { const f = N.site.fence, dx = x < f[0] ? f[0] - x : x > f[2] ? x - f[2] : 0, dz = z < f[1] ? f[1] - z : z > f[3] ? z - f[3] : 0;
+    if (!dx && !dz) { const b = N.site.building, inB = x > b[0] && x < b[2] && z > b[1] && z < b[3]; return { out: false, text: inB ? 'inside the hall building' : 'inside the site fence' }; }
+    const d = Math.round(Math.hypot(dx, dz)), dir = (dz > dx ? (z < f[1] ? 'south' : 'north') : (x < f[0] ? 'west' : 'east'));
+    return { out: true, d, text: d + ' m (' + Math.round(d * 3.281) + ' ft) ' + dir + ' of the fence' + (dir === 'west' ? ', the generator side' : dir === 'east' ? ', the chiller side' : '') }; }
+  const levelAt = (x, z) => { const S = HOVER, i = Math.floor((x - G.x0) / G.cell), j = Math.floor((z - G.z0) / G.cell); return i >= 0 && j >= 0 && i < G.nx && j < G.nz ? S.R.grid[j * G.nx + i] : null; };
+  const verdict = (lv, w) => { const L = HOVER.L; if (!w.out) return ''; if (lv == null) return '';
+    return lv <= L ? '<span class="ok">Homes OK here at ' + L + ' dB(A): ' + (L - lv) + ' dB to spare.</span>' : '<span class="bad">Too loud for homes at ' + L + ' dB(A): ' + (lv - L) + ' dB over.</span>'; };
+  function hover(e) {
+    if (!HOVER) return; const cv = $('map'), b = cv.getBoundingClientRect(), sx = (e.clientX - b.left) * cv.width / b.width, sy = (e.clientY - b.top) * cv.height / b.height;
+    const S = HOVER, x = G.x0 + sx / S.k, z = G.z0 + (S.h - sy) / S.k, near = (px, pz) => Math.hypot(S.X(px) - sx, S.Z(pz) - sy) < 10 * cv.width / b.width;
+    let html = '';
+    const r = N.receivers.find(r => near(r.x, r.z));
+    const src = !r && (S.geo.sources[S.m] || []).find(q => near(q[1], q[2]));
+    const cs = !r && !src && (window.CASES || []).find(q => near(q._x, q._z));
+    const hm = !r && !src && !cs && (window.HOMEPTS || []).find(q => near(q.x, q.z));
+    if (r) { const a = at(S.R, r.id); html = '<b>Listening point: ' + esc(r.side) + ', ' + r.d + ' m from the fence</b>' + a.dba.toFixed(0) + ' dB(A), ' + a.dbc.toFixed(0) + ' dB(C). Loudest: ' + (KNAME[a.top] || a.top) + '.<br>' + verdict(Math.round(a.dba), { out: true }) + '<br><span style="opacity:.8">Click to see how this level is worked out.</span>'; }
+    else if (src) { const k = N.kinds[src[0]] || {}, w = whereIs(src[1], src[2]); html = '<b>' + esc(k.name || src[0]) + '</b>Running in this case. ' + esc(w.text) + '.<br>Sound power ' + (k.std ?? '') + ' dB(A) standard, ' + (k.quiet ?? '') + ' quiet. <span style="opacity:.8">' + esc(k.confidence || '') + '</span>'; }
+    else if (hm) { const w = whereIs(hm.x, hm.z); html = '<b>' + esc(hm.label) + '</b>' + esc(w.text[0].toUpperCase() + w.text.slice(1)) + '.<br>' + (hm.lv != null ? hm.lv.toFixed(0) + ' dB(A) here in this case. ' + verdict(Math.round(hm.lv), { out: true }) : ''); }
+    else if (cs) { html = '<b>' + esc(cs.place) + ', ' + esc(cs.state) + '</b>' + esc(cs.operator || '') + (cs.distance_m ? '<br>Homes about ' + cs.distance_m + ' m (' + Math.round(cs.distance_m * 3.281) + ' ft) away' + (cs.distance_basis ? ' (' + esc(cs.distance_basis) + ')' : '') : '') + (cs.measured_dba ? '<br>Measured ' + cs.measured_dba.join(' to ') + ' dB(A)' + (cs.measured_by ? ' by ' + esc(cs.measured_by) : '') : '') + '<br>This model at that distance: ' + (cs._model ?? '?') + ' dB(A) in the chosen case. <span style="opacity:.8">' + esc(cs.confidence || '') + '</span>'; }
+    else { const geoHit = S.geo.barriers.find((bb, i) => { const xs = bb.pts.map(p => p[0]), zs = bb.pts.map(p => p[1]); const pad = bb.pts.length === 2 ? 4 : 0; return x > Math.min(...xs) - pad && x < Math.max(...xs) + pad && z > Math.min(...zs) - pad && z < Math.max(...zs) + pad; });
+      const vegHit = S.geo.veg.find(rr => x > rr[0][0] && x < rr[2][0] && z > rr[0][1] && z < rr[2][1]);
+      const lv = levelAt(x, z), w = whereIs(x, z);
+      const what = geoHit ? (geoHit === S.geo.barriers[0] ? 'Hall building, ' + N.site.height + ' m tall' : geoHit.kind === 'berm' ? 'Earth berm, ' + geoHit.h + ' m' : geoHit.kind === 'wall' ? 'Noise wall, ' + geoHit.h + ' m' : 'Courtyard block, ' + geoHit.h + ' m tall') : vegHit ? '30 m dense tree belt' : w.out ? 'Open ground' : 'Inside the site';
+      html = '<b>' + what + '</b>' + esc(w.text[0].toUpperCase() + w.text.slice(1)) + '.<br>' + (lv != null ? 'About ' + lv + ' dB(A) here. ' : '') + verdict(lv, w); }
+    const t = $('tip'); t.innerHTML = html; t.hidden = false;
+    const px = (e.clientX - b.left), py = (e.clientY - b.top); t.style.left = Math.min(px + 14, b.width - 290) + 'px'; t.style.top = (py + 14) + 'px'; }
+  $('map').addEventListener('mousemove', hover);
+  $('map').addEventListener('mouseleave', () => $('tip').hidden = true);
+  { const SAT = (window.SAT || {})[TWIN_ID], ml = $('maplayers');
+    ml.innerHTML = '<b>Layers</b> ' + LAYERS.filter(([key]) => key !== 'sat' || SAT).map(([key, lb]) => '<label><input type="checkbox" data-l="' + key + '"' + (LAY[key] ? ' checked' : '') + '> ' + lb + '</label>').join('')
+      + (SAT ? ' <label>Imagery <select id="satdate">' + SAT.frames.map((fr, i) => '<option value="' + i + '"' + (i === SAT.frames.length - 1 ? ' selected' : '') + '>' + fr.date + '</option>').join('') + '</select></label>'
+        + ' <label>Noise over imagery <input id="sata" type="range" min="0" max="100" value="' + Math.round(SATA * 100) + '" style="width:90px" aria-label="Noise colour opacity over imagery"></label>'
+        + '<span style="flex-basis:100%;color:var(--mute)">Imagery: Sentinel-2, ' + (SAT.res_m || 10) + ' m pixels. ' + esc(SAT.attribution) + ' Placed from the site origin in OpenStreetMap; expect up to about one pixel of offset.</span>' : '');
+    ml.onchange = e => { const t = e.target; if (t.dataset.l) LAY[t.dataset.l] = t.checked; if (t.id === 'satdate') SATF = +t.value; if (t.id === 'sata') SATA = t.value / 100; draw(); };
+    ml.oninput = e => { if (e.target.id === 'sata') { SATA = e.target.value / 100; draw(); } }; }
+  $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => x.classList.toggle('on', x === bt)); draw(); };
+  function methodsTable() {
+    const m = $('mode').value, L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN, SD2 = ['W', 'E', 'N', 'S'];
+    const live = k => { const r = N.results[m + '|base' + (k === 'iso' ? '' : '@' + k)]; if (!r) return ['', ''];
+      const w = Math.max(...SD2.map(sd => { const pr = r.profiles && r.profiles[sd]; if (!pr) return 0; let i = pr.length; while (i > 0 && pr[i - 1] <= L) i--; return i === pr.length ? Infinity : N.profile_d[i]; }));
+      return [fmtDist(w), (r.homes || []).length ? r.homes.filter(x => x > L).length + ' of ' + r.homes.length : '&ndash;']; };
+    const rows = [
+      ['iso', 'ISO 9613-2, simplified ground', 'Downwind, all units running', 'Equation 10 ground term plus D_omega; the default in this model', 'Filed data center studies (e.g. Coal City IL)'],
+      ['lbnl', 'LBNL wind-study settings', 'Loudest hour (L1h-max)', 'ISO general ground method, mixed ground G = 0.5, +2 dB margin', 'Haac, Hoen et al. 2019, national survey of wind neighbours'],
+      ['hard', 'Hard-ground worst case', 'Downwind, all units running', 'ISO general ground method, G = 0 (paving, water, frozen ground)', 'A bounding case'],
+      [null, 'CNOSSOS-EU / Nord2000', 'Long-term Lden', 'Weights downwind and neutral weather by how often they occur; terrain', 'EU strategic noise maps'],
+      [null, 'CONCAWE', 'By weather category', 'Meteorological classes, so upwind and calm cases too', 'Older refinery and industrial studies'],
+      [null, 'FHWA TNM', 'Traffic Leq', 'Line sources; validated for roads', 'US highway noise'],
+      [null, 'Parabolic equation / ray tracing', 'Any', 'Wind and temperature profiles, terrain; best for low frequency and long range', 'Research, turbines'],
+    ];
+    $('methods').innerHTML = '<tr><th>Method</th><th>Metric</th><th>How it differs</th><th>Used by</th><th>Setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + '</th><th>Homes over</th></tr>' + rows.map(r => { const v = r[0] ? live(r[0]) : ['not computed', ''];
+      return '<tr' + (r[0] === METH ? ' class="sel"' : '') + '><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="lt" style="font-size:12px">' + r[3] + '</td><td class="lt" style="font-size:12px">' + r[4] + '</td><td>' + v[0] + '</td><td>' + v[1] + '</td></tr>'; }).join(''); }
+  $('method').onchange = () => { METH = $('method').value; draw(); methodsTable(); };
+  $('lim').addEventListener('input', methodsTable); $('preset').addEventListener('change', methodsTable); $('mode').addEventListener('change', methodsTable);
+  $('mode').onchange = draw; document.querySelectorAll('#mitig input').forEach(i => { i.onchange = () => { SNAPMSG = ''; draw(); }; }); $('layout').onchange = () => { SNAPMSG = ''; draw(); };
+  $('tonal').checked = Q.get('tonal') === '5';
+  $('tonal').onchange = () => { draw(); methodsTable(); };
+  $('unitseg').onclick = e => { const bt = e.target.closest('button[data-u]'); if (!bt) return; UNIT = bt.dataset.u; document.querySelectorAll('#unitseg button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); }); draw(); methodsTable(); };
+  if (UNIT === 'ft') { document.querySelectorAll('#unitseg button').forEach(x => { const on = x.dataset.u === 'ft'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }
+  $('shareurl').onclick = async () => {
+    const p = new URLSearchParams({ twin: TWIN_ID, mode: $('mode').value, variant: curV(), method: METH, lim: $('lim').value, u: UNIT });
+    if ($('tonal').checked) p.set('tonal', '5');
+    history.replaceState(null, '', '?' + p.toString());
+    try { await navigator.clipboard.writeText(location.href); $('ordmsg').textContent = 'Link copied.'; } catch { $('ordmsg').textContent = 'URL updated in address bar.'; }
+  };
+  $('copybrief').onclick = async () => {
+    const m = $('mode').value, v = curV(), R = res(m, v), limRaw = +$('lim').value, pen = $('tonal').checked ? 5 : 0;
+    const SD = ['W', 'E', 'N', 'S'], cur = Math.max(...SD.map(sd => setback(R.profiles && R.profiles[sd], limRaw - pen) ?? 0));
+    const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
+    const hl = R.homes || [], over = hl.filter(x => x > limRaw - pen).length;
+    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nOrdinance limit tested: ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nRequired setback from fence: ${cur === Infinity ? 'over 2 km (6,500+ ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (loudest side): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Mapped real homes over limit: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
+    try { await navigator.clipboard.writeText(txt); $('ordmsg').textContent = 'Brief copied.'; } catch { $('ordmsg').textContent = 'Clipboard blocked.'; }
+  };
+  $('playaudio').onclick = () => {
+    if (!window.AURALIZE) return;
+    if (window.AURALIZE.isPlaying()) { window.AURALIZE.stop(); $('playaudio').textContent = 'Listen (5 s)'; $('ordmsg').textContent = 'Stopped.'; return; }
+    const m = $('mode').value, v = curV(), R = res(m, v), SD = ['W', 'E', 'N', 'S'];
+    const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
+    const bands = window.AURALIZE.estimateBands(r150.dba, r150.dbc, r150.top);
+    const resA = window.AURALIZE.play(bands, { durationSec: 5, hum120: (r150.dbc - r150.dba) >= 10, onEnd: () => { $('playaudio').textContent = 'Listen (5 s)'; $('ordmsg').textContent = ''; } });
+    if (resA.ok) { $('playaudio').textContent = 'Stop audio'; $('ordmsg').textContent = 'Playing uncalibrated ' + r150.dba.toFixed(0) + ' dB(A) / ' + r150.dbc.toFixed(0) + ' dB(C) illustration…'; }
+    else { $('ordmsg').textContent = resA.reason; }
+  };
+  { const evAll = window.MEASURED_EVIDENCE && window.MEASURED_EVIDENCE.sites && window.MEASURED_EVIDENCE.sites[TWIN_ID];
+    if (evAll) {
+      $('evcard').hidden = false;
+      $('evfresh').innerHTML = '<b>Inputs last checked: ' + esc(evAll.inputs_checked || 'n/a') + '.</b> ' + esc(evAll.staleness_note || '');
+      const rds = evAll.readings || [];
+      $('evtbl').innerHTML = rds.length
+        ? '<tr><th>Date</th><th>Reported / public reading</th><th>Metric &amp; notes</th><th>Source</th></tr>' + rds.map(r =>
+          '<tr><td>' + esc(r.date) + '</td><td class="lt"><b>' + esc(r.value) + '</b> ' + (r.is_model ? '<span class="tag">model</span>' : '<span class="tag">reading</span>') + '</td><td class="lt" style="font-size:12px">' + esc(r.metric || '') + (r.distance_m ? ' (' + fmtDist(r.distance_m) + ')' : '') + '</td><td class="lt" style="font-size:12px">' + link(r.url, r.source || 'source') + ' <span class="tag">' + esc(r.confidence || '') + '</span></td></tr>').join('')
+        : '<tr><td class="lt" style="font-size:12px">No public field acoustic readings compiled for this site yet. See the freshness note above for recent permitting and equipment updates.</td></tr>';
+    } }
+  draw(); methodsTable();
+  window.__ready = true;
+}
+</script>
+</body>
+</html>

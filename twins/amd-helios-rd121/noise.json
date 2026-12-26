@@ -1,0 +1,98 @@
+{
+ "keys": {
+  "gen": [
+   "gen"
+  ],
+  "mgen": [
+   "mgen"
+  ],
+  "chiller": [
+   "chiller",
+   "drycooler"
+  ],
+  "xfmr": [
+   "xfmr",
+   "mxfmr"
+  ],
+  "wall": [
+   "wall"
+  ],
+  "fence": [
+   "fence"
+  ]
+ },
+ "diesel_desc": "All six diesel generators (4 x 3.75 MW, 2 x 2 MW) plus chillers and dry coolers. Each is given the 2 to 3 MW enclosure level, likely low for 3.75 MW sets. Dry coolers at 96 dB(A) each, an estimate.",
+ "gas_recip": {
+  "units": 5,
+  "running": 4,
+  "mw": 3.3
+ },
+ "gas_turbine": {
+  "units": 3,
+  "running": 2,
+  "mw": 6
+ },
+ "default_mode": "grid",
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "config": [
+  {
+   "element": "Hall building",
+   "count": 1,
+   "level": "",
+   "basis": "known",
+   "note": "Schneider RD121 hall for AMD Helios, 10,440 kW IT."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 6,
+   "level": "111 dB(A) Lw each, standard enclosure",
+   "basis": "known",
+   "note": "4 x 3.75 MW IT and 2 x 2 MW mechanical, ratings from the datasheet."
+  },
+  {
+   "element": "Air-cooled chillers",
+   "count": 3,
+   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "basis": "assumed",
+   "note": "Uniflair XCAF free-cooling chillers; type from the datasheet, count (N+1, 3 x 1.3 MW) estimated."
+  },
+  {
+   "element": "Adiabatic dry coolers",
+   "count": 10,
+   "level": "96 dB(A) Lw each (90 quiet)",
+   "basis": "assumed",
+   "note": "Guntner GFD V-shape; type from the datasheet, count estimated. Sound level from a Kelvion 516 kW selection (94 dB(A)) scaled to about 1 MW; an estimate, see the source table."
+  },
+  {
+   "element": "Transformers",
+   "count": 6,
+   "level": "79 dB(A) Lw each (Coal City filing)",
+   "basis": "known",
+   "note": "4 x 3.75 MVA IT and 2 x 2 MVA mechanical, from the powertrain ratings."
+  },
+  {
+   "element": "Equipment positions",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Laid out in the twin from the reference design's one-line and room layout; a reference design does not fix where yards sit on a real plot."
+  },
+  {
+   "element": "Sound levels",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Catalogue and filed-study values for this class of equipment (see Where do the numbers come from); no manufacturer sound data is published for this design."
+  },
+  {
+   "element": "Neighbours",
+   "count": 0,
+   "level": "",
+   "basis": "known",
+   "note": "A reference design has no site: distances are measured from the fence line."
+  }
+ ]
+}
