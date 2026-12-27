@@ -152,6 +152,31 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     #weighting .weight-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
     #weighting table { font-size:13px; }
   }
+  #diesel-study { --equipment:#096b62; --wall:#8442ad; --unclear:#dce3ec; font-variant-numeric:tabular-nums; }
+  #diesel-study h2 { font-size:19px; letter-spacing:-.02em; margin:4px 0 8px; }
+  #diesel-study .kicker { font-size:11px; color:var(--mute); letter-spacing:.09em; font-weight:650; text-transform:uppercase; }
+  #diesel-study .study-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:24px; margin:16px 0; }
+  #diesel-study .choice { border-radius:8px; background:var(--chip); padding:15px; }
+  #diesel-study .choice label { font-size:12px; display:block; font-weight:600; }
+  #diesel-study select { width:100%; margin:4px 0 12px; font-size:14px; }
+  #diesel-study .study-stat { font-size:26px; font-weight:700; letter-spacing:-.04em; display:block; color:var(--wall); }
+  #diesel-study .study-result { line-height:1.4; font-size:13px; }
+  #diesel-study .bars { min-width:0; display:grid; align-content:center; gap:15px; }
+  #diesel-study .bar { height:15px; border-radius:4px; overflow:hidden; display:flex; margin:5px 0; }
+  #diesel-study .key { display:flex; flex-wrap:wrap; gap:3px 16px; color:var(--mute); font-size:12px; }
+  #diesel-study .key i { width:10px; height:10px; display:inline-block; border-radius:2px; margin-right:5px; vertical-align:baseline; }
+  #diesel-study .equipment { background:var(--equipment); }
+  #diesel-study .unclear { background:repeating-linear-gradient(120deg,transparent 0 3px,#77889950 3px 5px),var(--unclear); }
+  #diesel-study .wall { background:var(--wall); }
+  #diesel-study details { border-top:1px solid var(--line); }
+  #diesel-study summary { cursor:pointer; padding:12px 0 5px; font-size:13px; font-weight:600; }
+  #diesel-study details p { margin:8px 0; }
+  @media(max-width:800px) {
+    #diesel-study .study-body { grid-template-columns:minmax(0,1fr); gap:16px; }
+    #diesel-study select { min-height:44px; font-size:16px; }
+  }
+  @media(prefers-color-scheme:dark) { :root:not([data-theme=light]) #diesel-study { --equipment:#45cbbb; --wall:#d7a4ff; --unclear:#394351; } }
+  :root[data-theme=dark] #diesel-study { --equipment:#45cbbb; --wall:#d7a4ff; --unclear:#394351; }
 </style>
 </head>
 <body>
@@ -209,6 +234,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <h2>What makes it quieter?</h2>
         <div class="scroll"><table id="cmp"></table></div>
         <div class="note" id="cmpnote"></div>
+        <a class="small" href="#diesel-study">Six-site study · Walls or quieter equipment?</a>
       </div>
       <div class="card" style="margin-top:14px">
         <h2>Is this happening today?</h2>
@@ -255,6 +281,27 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div class="note" id="ordnote"></div></div>
     </div>
   </div>
+  <section class="card wide" id="diesel-study" aria-labelledby="diesel-title" hidden>
+    <div class="kicker">Six-site study · Modeled home proxies</div>
+    <h2 id="diesel-title">When could walls beat quieter equipment?</h2>
+    <p>We compared walls alone with quieter equipment alone at the same mapped buildings. The quiet package assumes sound power reductions of 6 dB for cooling equipment, 4 dB for transformers where modeled and 10 dB for diesel generators. What changes if the quiet package leaves generator noise at its original level?</p>
+    <div class="study-body">
+      <div class="choice">
+        <label>Study sample<select id="diesel-sample"></select></label>
+        <label>Minimum difference<select id="diesel-margin"><option value="0">1 dB</option><option value="1">3 dB</option></select></label>
+        <div class="study-result" id="diesel-result" aria-live="polite"></div>
+      </div>
+      <div class="bars" id="diesel-bars"></div>
+    </div>
+    <p class="note">Each bar counts modeled locations by which option gives a lower A-weighted level. Unresolved includes small differences and cases where rounding could change the classification. The margins are analysis choices, with no audibility or compliance meaning.</p>
+    <p class="note">This fixed study is independent of the map controls. The sample includes probable homes with unverified occupancy. Counts describe model points, not people or measured exposure.</p>
+    <details>
+      <summary>How we separated modeled diesel noise and compared A and C</summary>
+      <p><b>Paired scenarios.</b> We used six sites with complete grid and outage results for the base, walls and quiet equipment. On grid power the model runs cooling and any modeled transformers. The outage adds diesel. The wall case adds screens around equipment groups. The equipment case keeps the original layout and changes the source sound powers. We subtracted grid energy from outage energy, then added that diesel contribution to the quiet grid case. Reapplying the assumed 10 dB diesel reduction reproduced the saved quiet outage levels within rounding at all 1,108 points.</p>
+      <p><b>What the source supports.</b> The <a href="https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9">Coal City study, Table 7</a> lists 111 dB linear and 101 dBA for the same silenced generator. These are two weightings of one sound power input. They provide no before-and-after test of a 10 dB upgrade at these sites. A reversal means the equipment option is lower on the grid and the wall option is lower in the outage, each by the selected margin even after allowing for rounding.</p>
+      <p><b>Why the weighting matters.</b> Home results contain A levels only. At 48 separate model comparisons (four fence directions at 150 m, two operating cases, six sites), the A-weighted reduction exceeded the C-weighted reduction by at least 1 dB in seven, using the stored rounded levels. Three outage comparisons went the other way. Allowing up to 0.2 dB for rounding, only one of the seven still reaches 1 dB. <a href="https://www.fhwa.dot.gov/ENVIRonment/noise/noise_barriers/design_construction/design/design03.cfm">FHWA explains how frequency affects diffraction</a>. Longer wavelengths bend farther into a wall’s shadow. The model assumes the same octave shape for both diesel grades and splits the sound between two heights. These comparisons cannot recover a spectrum at a home.</p>
+    </details>
+  </section>
   <section class="card wide" id="ambient" aria-labelledby="ambient-title">
     <div class="eyebrow">Fixed scenario · Walsh-Bowers survey · Santa Clara, California</div>
     <h2 id="ambient-title">What can a daily average hide?</h2>
@@ -733,9 +780,9 @@ function main() {
   if (hasM('gas_recip') && hasM('gas_turbine') && !N.is_site) out.push(() => 'If gas plant ran the site (not part of the design), gas engines would give ' + f0(d('gas_recip', 'base', 'W150')) + ' and gas turbines ' + f0(d('gas_turbine', 'base', 'W150')) + ' dB(A) at 150 m, day and night, where diesel sets run a few hours a year.');
   const has = id => N.variants.some(x => x.id === id), ALL0 = (N.mitigations || []).map(x => x.id).join('+');
   if (has('night')) out.push(() => 'Slowing cooling fans at night takes ' + f0(gain('grid', 'night', 'E150')) + ' dB off normal running at 150 m east, at no build cost; it needs spare cooling capacity on warm nights.');
-  if (has('quiet')) out.push(() => 'The quiet scenario reduces the modelled level by ' + f0(gain('outage', 'quiet', 'W150')) + ' dB on diesel and ' + f0(gain('grid', 'quiet', 'E150')) + ' in normal running. The diesel step is small because both grades are sound-attenuated enclosures; a weather-only enclosure would be 5 dB or more louder than the standard used here.');
+  if (has('quiet')) out.push(() => 'With quieter equipment, the modelled A-weighted reductions at 150 m are ' + f0(gain('outage', 'quiet', 'W150')) + ' dB west during an outage and ' + f0(gain('grid', 'quiet', 'E150')) + ' dB east on grid power. The outage result depends on the assumed diesel sound power reduction. Verify the equipment and exhaust package before using that estimate.');
   if (has('courtyard')) out.push(() => 'Moving the generators into a courtyard as tall as the hall takes ' + f0(gain('outage', 'courtyard', 'W150')) + ' dB off the diesel case at 150 m west: exhaust outlets near the roofline still clear it, and sound reflects between the walls.');
-  if (has('wall')) out.push(() => 'Walls around the equipment yards take off ' + f0(gain('outage', 'wall', 'W150')) + ' dB in an outage and ' + f0(gain('grid', 'wall', 'E150')) + ' dB in normal running at 150 m. They screen enclosures and fans, not exhaust outlets above the wall.');
+  if (has('wall')) out.push(() => 'With equipment screens, the modelled A-weighted reductions at 150 m are ' + f0(gain('outage', 'wall', 'W150')) + ' dB west during an outage and ' + f0(gain('grid', 'wall', 'E150')) + ' dB east on grid power. Screening varies with source height, frequency and the paths over and around the walls.');
   if (has('berm')) out.push(() => 'A 5 m berm on the fence line takes off ' + f0(gain('outage', 'berm', 'W150')) + ' dB at 150 m and ' + f0(d('outage', 'base', 'W50') - d('outage', 'berm', 'W50')) + ' dB at 50 m. A barrier works best close to the source or the listener; the fence line is neither for a listener 150 m out.');
   if (has('veg')) out.push(() => 'A 30 m tree belt takes off about ' + f0(Math.max(gain('outage', 'veg', 'W150'), gain('grid', 'veg', 'E150'))) + ' dB in this model, and about 5 dB by the FHWA rule for dense planting. Its main value is visual.');
   if (ALL0.includes('+')) out.push(() => 'Every mitigation together brings normal running to ' + f0(d('grid', ALL0, 'E150')) + ' dB(A) at 150 m east (from ' + f0(d('grid', 'base', 'E150')) + ')' + (N.modes.some(x => x.id === 'outage') ? ' and a diesel outage to ' + f0(d('outage', ALL0, 'W150')) + ' at 150 m west (from ' + f0(d('outage', 'base', 'W150')) + ')' : '') + '.');
@@ -919,6 +966,60 @@ function main() {
   draw(); methodsTable();
   window.__ready = true;
 }
+</script>
+<script id="diesel-comparison">
+(() => {
+  'use strict';
+  // Rounded-input stress test, independently replayed in tests/test_diesel_study.py.
+  // Each sample has a count and [equipment lower, wall lower] at 1 and 3 dB
+  // for the outage without a diesel upgrade. No point records are embedded here.
+  const samples = [
+    ['New Carlisle', 11, [2, 0], [0, 0]],
+    ['Salem Township', 39, [0, 9], [0, 0]],
+    ['Aurora', 35, [2, 0], [0, 0]],
+    ['Chandler', 605, [0, 116], [0, 0]],
+    ['Great Oak', 254, [0, 171], [0, 0]],
+    ['Vantage VA2', 164, [0, 12], [0, 0]]
+  ];
+  const sample = document.getElementById('diesel-sample');
+  const margin = document.getElementById('diesel-margin');
+  const format = n => n.toLocaleString('en-US');
+  sample.innerHTML = ['All six sites', ...samples.map(row => row[0])].map((label, i) =>
+    '<option value="' + i + '">' + label + '</option>').join('');
+
+  function updateStudy() {
+    const subset = Number(sample.value) ? [samples[Number(sample.value) - 1]] : samples;
+    const column = 2 + Number(margin.value);
+    let count = 0, equipment = 0, wall = 0;
+    for (const row of subset) {
+      count += row[1];
+      equipment += row[column][0];
+      wall += row[column][1];
+    }
+    function bar(title, lowerEquipment, lowerWall) {
+      const groups = [
+        ['equipment', 'Equipment lower', lowerEquipment],
+        ['unclear', 'Unresolved', count - lowerEquipment - lowerWall],
+        ['wall', 'Walls lower', lowerWall]
+      ];
+      return '<div><strong>' + title + '</strong><div class="bar" aria-hidden="true">' +
+        groups.map(([key, , n]) => '<span class="' + key + '" style="flex:' + n + '"></span>').join('') +
+        '</div><div class="key">' + groups.map(([key, label, n]) =>
+          '<span><i class="' + key + '"></i>' + label + ' <b>' + format(n) + '</b></span>').join('') + '</div></div>';
+    }
+    // Both saved comparisons favor equipment at every included point at both margins.
+    document.getElementById('diesel-bars').innerHTML =
+      bar('Grid power · generators off', count, 0) +
+      bar('Outage · quieter diesel (−10 dB)', count, 0) +
+      bar('Outage · unchanged diesel (0 dB)', equipment, wall);
+    document.getElementById('diesel-result').innerHTML =
+      '<span class="study-stat">' + format(wall) + ' of ' + format(count) + '</span> ' +
+      'locations favor quieter equipment on grid power but favor walls during an outage with no diesel upgrade.';
+  }
+  sample.onchange = margin.onchange = updateStudy;
+  updateStudy();
+  document.getElementById('diesel-study').hidden = false;
+})();
 </script>
 </body>
 </html>
