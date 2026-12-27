@@ -371,30 +371,46 @@ document.getElementById('map').addEventListener('keydown', e => {       // keybo
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(map, 200); });
 
+// Both snapshots retain historical free text under "measured". Interpret these
+// records by site ID, never by matching a level that another case may share.
+function soundContext(row) {
+  if (row.twin === 'dowagiac-mi') {
+    return '<a href="https://storage.courtlistener.com/recap/gov.uscourts.miwd.120988/gov.uscourts.miwd.120988.1.0.pdf#page=5">Complaint ¶25</a> alleges that without adequate mitigation, generators and cooling equipment can cause high community noise levels. It gives no measured home level or receiver location.';
+  }
+  if (row.twin === 'great-oak-aws-manassas') {
+    return '<a href="https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=9">Community monitoring chart</a> shows 25-point averages. It provides no matched receiver comparison to isolate a retrofit effect.';
+  }
+  return esc(row.measured);
+}
+
 function checks() {
   const R = N.checks || [];
   const d = (a, b) => a == null || b == null ? '' : (a - b > 0 ? '+' : '') + (a - b).toFixed(1);
   const sg = v => (v > 0 ? '+' : '') + v.toFixed(0);
-  const gap = k => R.filter(r => r.screen_dba != null && r[k] != null).map(r => r.screen_dba - r[k]);
-  const say = (g, what) => g.length === 1 ? `against ${what} at the one comparable site it reads ${sg(g[0])} dB` :
-    g.length ? `against ${what} at ${g.length} sites it is off by ${(g.reduce((a, b) => a + Math.abs(b), 0) / g.length).toFixed(0)} dB on average, from ${sg(Math.min(...g))} to ${sg(Math.max(...g))} dB` : '';
-  document.getElementById('checksub').textContent = 'This project models these sites in full, from imagery and permits, with tools/noise.py; the screen uses only the building outline. ' +
-    [say(gap('full_model_dba'), 'the full models')].filter(Boolean).join('; ').replace(/^./, c => c.toUpperCase()) +
-    '. The equipment setting was tuned on these same sites, so this shows model-to-model fit, not an independent test. The legacy observations and studies below have not been established as comparable field measurements. Read one campus as a rough flag and the national counts as a range.';
-  document.getElementById('checks').innerHTML = '<thead><tr><th>Site</th><th class="n">Full model, dB(A)</th><th class="n">Screen at the model&rsquo;s homes, dB(A)</th><th class="n">Screen minus model</th><th>Reported observations / studies</th></tr></thead><tbody>' +
+  const gaps = R.filter(r => r.screen_dba != null && r.full_model_dba != null).map(r => r.screen_dba - r.full_model_dba);
+  const fit = gaps.length ? ` Across ${gaps.length} paired sites the mean absolute difference is ${(gaps.reduce((a, b) => a + Math.abs(b), 0) / gaps.length).toFixed(0)} dB. Screen minus model ranges from ${sg(Math.min(...gaps))} to ${sg(Math.max(...gaps))} dB.` : '';
+  document.getElementById('checksub').textContent = 'These fixed checks compare full site models with the typical equipment screen at modeled home locations. The ranges beside screen levels show quiet and loud equipment scenarios.' +
+    fit + ' The equipment setting was tuned on these same sites. The differences describe model-to-model fit. No field readings enter the calculation.';
+  document.getElementById('checks').innerHTML = '<thead><tr><th>Site</th><th class="n">Full model, dB(A)</th><th class="n">Screen at the model&rsquo;s homes, dB(A)</th><th class="n">Screen minus model</th><th>Sound context</th></tr></thead><tbody>' +
     R.map(r => `<tr><td><a href="noise.html?twin=${encodeURIComponent(r.twin)}">${esc((r.title || r.twin).split(':')[0].replace(/\s*\(.*\)$/, ''))}</a></td>` +
       `<td class="n">${r.full_model_dba ?? '<span class="tag">generator test only</span>'}</td><td class="n">${r.screen_dba ?? `<span class="tag">${r.screen_parcel_only ? 'property line only' : r.screen_campus_m != null && r.screen_campus_m >= 150 ? 'no campus matched' : 'no home found'}</span>`}${r.screen_range && r.screen_range[0] != null ? ` <span class="tag">${r.screen_range[0]} to ${r.screen_range[1]}</span>` : ''}</td>` +
-      `<td class="n">${d(r.screen_dba, r.full_model_dba)}</td><td>${esc(r.measured || '')}</td></tr>`).join('') + '</tbody>';
+      `<td class="n">${d(r.screen_dba, r.full_model_dba)}</td><td>${soundContext(r)}</td></tr>`).join('') + '</tbody>';
 }
 
 function cases() {
+  // Keep the reported actions separate from personal names and noise verdicts.
+  const action = c => {
+    if (c.twin === 'dowagiac-mi') return 'Contested city fines. Federal class action (W.D. Mich., May 2026).';
+    if (c.twin === 'great-oak-aws-manassas') return 'County staff logged 19 complaints in six months. AWS replaced 424 fans. The county revised its ordinance.';
+    return c.action;
+  };
   const us = c => !['Ireland', 'Australia'].includes(c.state);
   const L = CASES.filter(c => cf === 'all' || (cf === 'formal' && c.formal) || (cf === 'lawsuit' && c.lawsuit) || (cf === 'dc' && !/^crypto/.test(c.kind)));
-  document.getElementById('casesub').textContent = `${CASES.length} cases from news, court and county records, ${CASES.filter(us).length} of them in the US. This collection includes crypto mines. Reports vary in method and operating conditions.`;
-  document.getElementById('cases').innerHTML = '<thead><tr><th>Place</th><th>Operator</th><th>What happened</th><th>Reported sound</th><th>Limit</th></tr></thead><tbody>' +
+  document.getElementById('casesub').textContent = `${CASES.length} cases from news, court and county records, ${CASES.filter(us).length} of them in the US. This collection includes crypto mines. Sound context includes allegations, studies and monitoring. These records cannot validate a modeled receiver level.`;
+  document.getElementById('cases').innerHTML = '<thead><tr><th>Place</th><th>Operator</th><th>Reported action</th><th>Sound context</th><th>Limit</th></tr></thead><tbody>' +
     L.map(c => `<tr><td>${esc(c.place)}, ${esc(c.state)} <span class="tag">${c.year}</span>${c.twin && (N.modelled || []).includes(c.twin) ? ` <a href="noise.html?twin=${encodeURIComponent(c.twin)}">site model</a>` : ''}</td><td data-l="Operator">${esc(c.operator)} <span class="tag">${esc(c.kind)}</span></td>` +
-      `<td>${c.formal ? '<span class="tag f">formal action</span> ' : ''}${c.lawsuit ? '<span class="tag l">lawsuit</span> ' : ''}${esc(c.action)}${c.url ? ` <a href="${esc(c.url)}" rel="noopener">source</a>` : ''} <span class="tag">${esc(c.confidence)}</span></td>` +
-      `<td data-l="Reported sound">${esc(c.measured)}</td><td data-l="Limit">${esc(c.limit)}</td></tr>`).join('') + '</tbody>';
+      `<td>${c.formal ? '<span class="tag f">formal action</span> ' : ''}${c.lawsuit ? '<span class="tag l">lawsuit</span> ' : ''}${esc(action(c))}${c.url ? ` <a href="${esc(c.url)}" rel="noopener">source</a>` : ''} <span class="tag">${esc(c.confidence)}</span></td>` +
+      `<td data-l="Sound context">${soundContext(c)}</td><td data-l="Limit">${esc(c.limit)}</td></tr>`).join('') + '</tbody>';
 }
 
 let sortBy = 'lvl';

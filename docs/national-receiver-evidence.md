@@ -30,6 +30,19 @@ A synthetic 300 × 40 m outline at fitted K = 68 gives **49.8 dB(A) at 105 m** a
 
 The filing's pp. 4–5 report ambient samples at one-second intervals summarized as hourly L90 over approximately one day. These background statistics cannot validate facility-only sound, an equivalent continuous level, a maximum or tonality. No matched operating state, receptor, calibration and weather record was established. All 14 national check rows have null numeric field observations. The five paired cooling models yield mean screen minus model +1.02 dB, sample SD 7.72 dB and mean absolute difference 5.98 dB. The nominal ±18 dB single-campus interval uses those same five sites. Field coverage remains unknown. No ordinance or legal conclusion follows.
 
+### Evidence in the national tables
+
+The [model checks](../viz/national.html#s-checks) use stored model values. The ranges in the screen column come from quiet and loud equipment assumptions. The [case list](../viz/national.html#s-cases) summarizes reported actions. Neither table pairs a model result with a field reading.
+
+Both tables previously displayed text from fields named `measured`. For two site IDs, the viewer now supplies the following source context in both tables, including after filtering.
+
+- **Dowagiac** (`dowagiac-mi`). [Complaint ¶25, pp. 4–5](https://storage.courtlistener.com/recap/gov.uscourts.miwd.120988/gov.uscourts.miwd.120988.1.0.pdf#page=5) makes a conditional allegation about community noise without adequate mitigation. The historical entries misclassified it as a reading outside homes. The paragraph gives no measured home level or receiver location.
+- **Great Oak** (`great-oak-aws-manassas`). The [county-hosted community presentation, slide 9](https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=9) shows 25-point averages. The historical entries attributed levels to a receiver about 180 m away. The chart cannot verify that location or isolate a change from fan work at a matched receiver. See the [source audit and PDF hashes](report-evidence.md).
+
+The two case summaries also omit a personal name and a claim about violation levels. Their action tags, original reporting links and filter membership are unchanged. The presentation guard uses site IDs so similar wording in unrelated records remains intact.
+
+**Historical data.** The original wording remains in `data/noise-cases.json` and its JavaScript mirror (`measured`), and in `data/noise-national.json` and its JavaScript mirror (`checks[].measured`). The latter originates in `MEASURED` in `tools/screen_national.py`. Direct consumers of those files still receive the historical text. The page overrides only its presentation. A rebuild from that generator alone will retain the old wording.
+
 ## Transformer source evidence
 
 The [July equipment summary, Table 1 and footnote, p. 2](https://coalcity-il.gov/wp-content/uploads/2026/07/44b.2026-0720-ADC-Coal-City-IL_Sound-Modeling-Conditions.pdf#page=2) reports a 75 dB specification and field levels up to about 79 dB. Its overall column is headed dBA but the footnote leaves weighting, measurement distance and octave data unresolved. The [July study, Table 6, p. 8](https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf#page=8) and [October revision, Table 7, p. 9](https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9) assign 79 dB linear sound power entirely to the 125 Hz octave. That assumption gives 79 − 16.1 = 62.9 dB(A), printed as 63. October also describes the original ratings as dBA. The underlying measurement basis remains uncertain.
@@ -68,6 +81,8 @@ The original national screen entered in PR #2, the proposal handoff in #16 and e
 |---|---|
 | extraction.json | f66f103f18bb609df23ec8a8f554821d383becbe421d8f7a3710e962d5caf1d3 |
 | tools/screen_national.py | 7ef5ffdbd446a22be949b1476f0f45edc5b06d76ef4f6b14122751ae25b1e4b7 |
+| data/noise-cases.json | 6f0b52de20e155acb922849536587525c2c4a44e471c4a20c2cbc2206ada6574 |
+| data/noise-cases.js | 4d58ed07f53dabed2ed85abd18a1a7370cda0bebd1098580d20a16f3db38b6e5 |
 | data/noise-national.json | 6f86c1f3f6f92c15f6ae8aa07b2071150f091c1472d349c6736c6aea48395ff8 |
 | data/noise-national.js | b37ae5b7ac34e153607f5db3ce51b128a33b49548d6f92c7d7ba8bac68145cdb |
 | Baseline viz/national.html | 7a0cffdd7d2e142292f0def08afef6a0e1dae61764d6366fd2261b954322c40a |
