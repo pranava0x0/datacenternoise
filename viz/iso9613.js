@@ -48,7 +48,7 @@
     },
     chiller: {
       name: 'Air-cooled free-cooling chiller (~1.1 MW)',
-      std: 99, quiet: 93, confidence: 'confirmed',
+      std: 99, quiet: 93, confidence: 'estimate',
       parts: [[2.9, 'chiller_cc', 0.0]],
     },
     drycooler: {
@@ -63,7 +63,7 @@
     },
     xfmr: {
       name: 'MV/LV transformer (2.5-3 MVA)',
-      std: 79, quiet: 75, confidence: 'confirmed',
+      std: 79, quiet: 75, confidence: 'estimate',
       parts: [[1.5, 'hum', 0.0]],
     },
   };

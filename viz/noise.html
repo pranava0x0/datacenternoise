@@ -111,7 +111,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   <div class="controls">
     <label>Site<select id="twinsel" style="max-width:100%"></select></label>
     <label>Operating case<select id="mode"></select><span id="modedesc" class="small"></span></label>
-    <label>Limit for homes<select id="preset"></select><span id="custom-limit" class="small"><input id="lim" type="range" min="35" max="75" step="1" aria-label="Limit in dB(A)"> <b id="limval"></b> dB(A)</span><span id="presetbasis" class="small" hidden></span></label>
+    <label>Screening benchmark<select id="preset"></select><span id="custom-limit" class="small"><input id="lim" type="range" min="35" max="75" step="1" aria-label="Limit in dB(A)"> <b id="limval"></b> dB(A)</span><span id="presetbasis" class="small" hidden></span></label>
   </div>
   <details class="settings" id="study-settings"><summary>Mitigations &amp; model settings <span id="settings-state" class="small"></span></summary>
     <div class="controls">
@@ -129,7 +129,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </details>
   <div class="ordbar" role="region" aria-label="Share study">
     <div class="grp">
-      <button type="button" class="act" id="copybrief">Copy ordinance brief</button>
+      <button type="button" class="act" id="copybrief">Copy screening brief</button>
       <button type="button" class="act" id="shareurl">Copy link</button>
       <span id="ordmsg" class="small" role="status" aria-live="polite"></span>
     </div>
@@ -139,13 +139,14 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   <div class="grid">
     <div class="card">
       <h2>How far should homes be?</h2>
-      <div class="seg" id="mapview"><button data-v="safe" class="on">Where homes can go</button><button data-v="bands">Sound level</button></div>
+      <div class="seg" id="mapview"><button data-v="safe" class="on">Compare with benchmark</button><button data-v="bands">Sound level</button></div>
       <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
       <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="legend" id="legend"></div>
+      <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
       <div id="profile" style="margin-top:10px"></div>
   <div id="headline" class="small" style="margin:6px 0 0"></div>
-      <div class="note">Hover over anything. Axes: metres from the fence. Black line: the chosen limit.</div>
+      <div class="note">Hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
     </div>
     <div>
       <div class="card">
@@ -170,8 +171,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <h2>This site: what is known, what is assumed</h2>
     <div class="grid" style="margin-top:6px">
       <div class="scroll"><table id="cfg"></table></div>
-      <div><h2 style="font-size:12px">Heard at the nearest included home, by source</h2><div id="kinds"></div>
-        <label class="small" style="display:block;margin-top:8px">Source data <select id="srcset"></select></label><div id="srcwhat" class="small"></div>
+      <div><h2 style="font-size:12px">Modeled levels by source</h2>
+        <div id="homepoint" class="small"></div><div id="kinds"></div>
+        <label class="small" style="display:block;margin-top:8px">Hypothetical source comparison <select id="srcset"></select></label><div id="srcwhat" class="small"></div>
         <div class="note" id="ordnote"></div></div>
     </div>
   </div>
@@ -206,9 +208,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </details>
   <details class="card wide"><summary>Where do the numbers come from?</summary>
     <div class="scroll"><table id="prov"></table></div>
-    <h2 style="margin-top:14px">Source levels compared: what each source says</h2>
+    <h2 style="margin-top:14px">Source comparisons and assumptions</h2>
     <div class="scroll"><table id="srccmp"></table></div>
-    <h2 style="margin-top:14px">Source levels used</h2>
+    <h2 style="margin-top:14px">Source sound power scenarios, dB(A) per unit</h2>
     <div class="scroll"><table id="src"></table></div>
     <h2 style="margin-top:14px">Method and limits of the model</h2>
     <ul id="model-method"></ul>
@@ -285,8 +287,24 @@ const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'L
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
 if (Q.get('layers')) { const want = Q.get('layers').split(','); LAYERS.forEach(([k]) => LAY[k] = want.includes(k)); }
 
+// Distances are to the model's rectangular site, not to a building or legal boundary.
+// Compare before rounding. Equal distances retain the first stored point.
+function nearestHome(homes, fence) {
+  if (!Array.isArray(fence) || fence.length !== 4 || !fence.every(Number.isFinite)) return null;
+  const [west, south, east, north] = fence;
+  let best = null;
+  (homes || []).forEach((home, index) => {
+    if (!Number.isFinite(home?.x) || !Number.isFinite(home?.z)) return;
+    const distance = Math.hypot(Math.max(west - home.x, 0, home.x - east),
+                                Math.max(south - home.z, 0, home.z - north));
+    if (Number.isFinite(distance) && (!best || distance < best.distance)) best = {index, distance};
+  });
+  return best;
+}
+
 function main() {
   const N = window.NOISE, G = N.grid;
+  const nearest = nearestHome(N.homes, N.site.fence);
   $('twin').textContent = N.title;
   $('mode').innerHTML = N.modes.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
   const MIT = N.mitigations || [];
@@ -301,7 +319,7 @@ function main() {
   if (Q.get('variant')) setV(Q.get('variant'));
   LEGEND_BANDS = COLS.map((c, i) => '<span><i style="background:' + c + '"></i>' + (i === 0 ? 'under ' + STEPS[0] : i === STEPS.length ? STEPS[i - 1] + ' and over' : STEPS[i - 1] + ' to ' + STEPS[i]) + '</span>').join('');
   $('model-method').innerHTML = N.method.map(t => '<li>' + t + '</li>').join('');
-  $('src').innerHTML = '<tr><th>Source</th><th>Standard</th><th>Quiet</th><th>Basis</th></tr>' + Object.values(N.kinds).map(k =>
+  $('src').innerHTML = '<tr><th>Source</th><th>Standard</th><th>Quiet scenario</th><th>Basis</th></tr>' + Object.values(N.kinds).map(k =>
     '<tr><td>' + k.name + ' <span class="tag">' + k.confidence + '</span></td><td>' + k.std + '</td><td>' + k.quiet + '</td><td style="text-align:left;font-size:12px">' + k.basis + '</td></tr>').join('');
   const lim = N.limits || [];
   $('limits').innerHTML = lim.length ? '<tr><th>Place</th><th>Day</th><th>Night</th><th>Notes</th></tr>' + lim.map(l =>
@@ -367,7 +385,7 @@ function main() {
     c.font = '12px -apple-system,Helvetica,Arial,sans-serif'; c.textAlign = 'center';
     if (LAY.points) N.receivers.forEach(r => { const x = X(r.x), z = Z(r.z); c.strokeStyle = '#17212b'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 5, z - 5); c.lineTo(x + 5, z + 5); c.moveTo(x - 5, z + 5); c.lineTo(x + 5, z - 5); c.stroke();
       const val = at(R, r.id).dba.toFixed(0); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x - 13, z - 22, 26, 15); c.fillStyle = '#17212b'; c.fillText(val, x, z - 10); });
-    $('legend').innerHTML = SAFE ? '<span><i style="background:#bfe5c8"></i>Homes OK: at or under ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>Too loud: more than 5 dB over</span><span><i style="background:#dfe3e8"></i>Inside the site</span>' : LEGEND_BANDS;
+    $('legend').innerHTML = SAFE ? '<span><i style="background:#bfe5c8"></i>At or below ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>More than 5 dB over</span><span><i style="background:#dfe3e8"></i>Inside the site</span>' : LEGEND_BANDS;
     HOVER = { R, geo, m, k, X, Z, h: cv.height, L: LIM }; $('legend').style.opacity = LAY.noise ? '' : '.35';
     // smooth interpolated Marching Squares contours: key 5 dB steps + bold limit line
     if (LAY.contour) {
@@ -460,7 +478,7 @@ function main() {
     if (v !== 'base' && !rowsV.includes(v)) rowsV.push(v);
     const lname = id => (LAYS.find(x => x.id === id) || {}).label;
     const rlabel = id => id === 'base' ? (N.base_label || 'As modelled') : id === ALLV ? 'All of them together' : LAYV.includes(id) ? 'Layout: ' + lname(id) : ALLL.includes(id) ? 'Layout: ' + lname(id.split('+').pop()) + ', with all of them' : id.includes('+') ? 'Your selection: ' + N.variants.find(x => x.id === id).label : '+ ' + N.variants.find(x => x.id === id).label;
-    $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Setback needed</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(res(m, id)), w = worstOf(a), dlt = w - baseW;
+    $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Modeled setback</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(res(m, id)), w = worstOf(a), dlt = w - baseW;
       return '<tr data-v="' + id + '"' + (id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
     $('cmp').querySelectorAll('tr[data-v]').forEach(tr => { tr.onclick = () => { if (METH === 'iso') { setV(tr.dataset.v); draw(); } }; });
     $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' on each side of the fence; the largest one counts. Click a line to show it on the map.';
@@ -468,25 +486,53 @@ function main() {
     { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(res(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(res(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = r150.dbc - r150.dba;
       $('lfsummary').innerHTML = 'At 150 m loudest side: <b>' + r150.dbc.toFixed(0) + ' dB(C)</b> (C&minus;A = ' + caGap.toFixed(0) + ' dB)' + (caGap >= 15 ? ' <span class="lf-tag">Low-freq hum risk</span>' : '');
       const fmtm = w => fmtDist(w);
-      $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Homes need to be</span><b>' + fmtm(cur) + '</b><span>from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span></div>'
+      $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Modeled setback</span><b>' + fmtm(cur) + '</b><span>from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span></div>'
         + (hl.length ? '<div class="tile ' + (over ? 'bad' : 'good') + '"><span>Included homes over ' + LIM_RAW + ' dB(A)</span><b>' + over + ' of ' + hl.length + '</b><span>on the map, in this case' + (PEN ? ' (+5 tonal)' : '') + '</span></div>'
-                     : '<div class="tile"><span>Level 150 m out, loudest side</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB over the limit' : 'within the limit') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
+                     : '<div class="tile"><span>Level 150 m out, loudest side</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB above benchmark' : 'at or below benchmark') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
         + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">ISO only</b><span>Layout fixes are computed with ISO 9613-2; switch method to compare</span></div>'
            : '<div class="tile good"><span>Best single step</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'none helps' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
         + '<div class="tile"><span>Loudest source</span><b style="font-size:17px">' + esc((KNAME[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(0) + ' dB(C) · C&minus;A ' + caGap.toFixed(0) + ' dB at 150 m</span></div>'; }
     { const sn = N.site_note || '', cut = sn.length > 320 ? sn.indexOf('. ', 160) : -1;    // a long note: first sentences, the rest folded
       $('headline').innerHTML = cut > 0 ? esc(sn.slice(0, cut + 1)) + ' <details class="more"><summary>More about this model</summary>' + esc(sn.slice(cut + 2)) + '</details>' : esc(sn); }
     if ((N.config || []).length || (R.home_kinds || []).length) { $('sitecard').hidden = false;
-      $('cfg').innerHTML = (N.config || []).length ? '<tr><th>Element</th><th>Count</th><th>Sound level</th><th>Known or assumed</th></tr>' + N.config.map(x => '<tr><td>' + esc(x.element) + '</td><td>' + esc(x.count ?? '') + '</td><td>' + esc(x.level || '') + '</td><td class="lt" style="font-size:12px"><span class="tag" style="' + (x.basis === 'known' ? 'border-color:var(--good);color:var(--good)' : 'border-color:var(--bad);color:var(--bad)') + '">' + esc(x.basis || '') + '</span> ' + esc(x.note || '') + ' ' + (x.url ? link(x.url, x.source || 'source') : '') + '</td></tr>').join('') : '';
-      const hk = (R.home_kinds || [])[0] || {}, mx = Math.max(1, ...Object.values(hk));
-      $('kinds').innerHTML = Object.entries(hk).sort((a, b) => b[1] - a[1]).map(([kk, v]) => '<div style="display:grid;grid-template-columns:120px 1fr 52px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span>' + esc((N.kinds[kk] || {}).name ? (N.kinds[kk].name.split(',')[0]) : kk) + '</span><span style="background:var(--rule);border-radius:3px;height:10px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, (v - 20) / (mx - 20) * 100) + '%;background:' + (KCOL[kk] || '#0b6bcb') + ';border-radius:3px"></i></span><span style="text-align:right">' + v.toFixed(0) + ' dB(A)</span></div>').join('') || '<span class="small">Nothing running in this case.</span>';
+      $('cfg').innerHTML = (N.config || []).length ? '<tr><th>Element</th><th>Count</th><th>Sound level</th><th>Equipment basis and notes</th></tr>' + N.config.map(x => '<tr><td>' + esc(x.element) + '</td><td>' + esc(x.count ?? '') + '</td><td>' + esc(x.level || '') + '</td><td class="lt" style="font-size:12px"><span class="tag" style="' + (x.basis === 'known' ? 'border-color:var(--good);color:var(--good)' : 'border-color:var(--bad);color:var(--bad)') + '">' + esc(x.basis || '') + '</span> ' + esc(x.note || '') + ' ' + (x.url ? link(x.url, x.source || 'source') : '') + '</td></tr>').join('') : '';
+      // The solver retains source splits only for the first three homes. Never
+      // substitute another point's split for the nearest point's stored total.
+      const hk = (nearest && R.home_kinds?.[nearest.index]) || {};
+      const mx = Math.max(1, ...Object.values(hk));
+      const total = nearest && R.homes?.[nearest.index];
+      const position = nearest && (nearest.distance === 0 ? 'on or inside the modeled fence'
+        : 'about ' + fmtDist(Math.round(nearest.distance)) + ' from the modeled fence');
+      $('homepoint').textContent = nearest
+        ? 'Nearest included home proxy, ' + position + (Number.isFinite(total) ? ' · ' + total.toFixed(1) + ' dB(A) modeled total' : '')
+        : 'No included home with a usable distance.';
+      $('srcset').disabled = !Object.keys(hk).length;
+      $('kinds').innerHTML = Object.entries(hk).sort((a, b) => b[1] - a[1]).map(([kk, v]) => '<div style="display:grid;grid-template-columns:120px 1fr 52px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span>' + esc((N.kinds[kk] || {}).name ? (N.kinds[kk].name.split(',')[0]) : kk) + '</span><span style="background:var(--rule);border-radius:3px;height:10px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.max(2, (v - 20) / (mx - 20) * 100) + '%;background:' + (KCOL[kk] || '#0b6bcb') + ';border-radius:3px"></i></span><span style="text-align:right">' + v.toFixed(0) + ' dB(A)</span></div>').join('') || (nearest ? '<span class="small">No source breakdown available for this point.</span>' : '');
       const SO = window.SRCOPT; if (SO) { const sel = $('srcset'); if (!sel.options.length) { sel.innerHTML = SO.sets.map(x => '<option value="' + x.id + '">' + x.label + '</option>').join(''); sel.onchange = draw; }
         const set = SO.sets.find(x => x.id === sel.value) || SO.sets[0], parts = [];
-        let tot = 0; for (const [kk, v] of Object.entries(hk)) { const b = SO.base[kk], semantic = b && N.kinds[kk] && N.kinds[kk].name !== b.name;
-          const dlt = set.targets[kk] != null && b && !semantic ? set.targets[kk] - b.std : 0; if (dlt) parts.push((N.kinds[kk].name || kk).split(',')[0] + ' ' + (dlt > 0 ? '+' : '') + dlt + ' dB'); tot += Math.pow(10, (v + dlt) / 10); }
+        // A site-specific display name can retain the original comparison deltas.
+        let tot = 0, chillerNote = '';
+        const quiet = v.split('+').includes('quiet');
+        for (const [kk, level] of Object.entries(hk)) {
+          const b = SO.base[kk], kind = N.kinds[kk];
+          const eligible = b && kind && (kind.comparison_kind === kk || kind.name === b.name);
+          const dlt = eligible && set.targets[kk] != null ? set.targets[kk] - b.std : 0;
+          if (dlt) {
+            parts.push((kind.name || kk).split(',')[0] + ' ' + (dlt > 0 ? '+' : '') + dlt + ' dB');
+            if (kk === 'chiller') chillerNote = ' The selected chiller input is ' + (quiet ? kind.quiet : kind.std) + ' dB(A) per unit.';
+          }
+          tot += Math.pow(10, (level + dlt) / 10);
+        }
         const base0 = 10 * Math.log10(Object.values(hk).reduce((a, v) => a + Math.pow(10, v / 10), 0) || 1), now = tot ? 10 * Math.log10(tot) : 0;
-        $('srcwhat').innerHTML = Object.keys(hk).length ? 'Nearest included home: <b>' + base0.toFixed(0) + ' dB(A)</b> as modelled' + (set.id !== 'model' ? ', <b>' + now.toFixed(0) + ' dB(A)</b> with this data (' + (parts.join(', ') || 'no change for this site') + '). ' + esc(set.note || '') + ' The map stays on the modelled data.' : '.') : ''; }
-      $('ordnote').innerHTML = N.ordinance ? 'Local rule: ' + esc(N.ordinance.text || '') + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'code') : '') : ''; }
+        $('srcwhat').innerHTML = Object.keys(hk).length
+          ? 'Sum of rounded contributions: <b>' + base0.toFixed(0) + ' dB(A)</b>'
+            + (set.id === 'model' ? '.' : !parts.length ? '. No applicable shift for this scenario.'
+              : ', <b>' + now.toFixed(0) + ' dB(A)</b> after hypothetical shifts (' +
+              esc(parts.join(', ')) + '). ' + esc(set.note || '') + esc(chillerNote) +
+              ' Shifts from generic defaults apply to the selected scenario. They do not represent matched equipment grades.' +
+              (quiet ? ' These shifts compound the selected quiet mitigation.' : '') +
+              ' The map and stored results stay unchanged.') : ''; }
+      $('ordnote').innerHTML = N.ordinance ? 'Ordinance context: ' + esc(N.ordinance.text || '') + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'code') : '') : ''; }
   }
 
   // findings are computed from the results, so they stay true when the inputs change
@@ -499,7 +545,7 @@ function main() {
   if (hasM('gas_recip') && hasM('gas_turbine') && !N.is_site) out.push(() => 'If gas plant ran the site (not part of the design), gas engines would give ' + f0(d('gas_recip', 'base', 'W150')) + ' and gas turbines ' + f0(d('gas_turbine', 'base', 'W150')) + ' dB(A) at 150 m, day and night, where diesel sets run a few hours a year.');
   const has = id => N.variants.some(x => x.id === id), ALL0 = (N.mitigations || []).map(x => x.id).join('+');
   if (has('night')) out.push(() => 'Slowing cooling fans at night takes ' + f0(gain('grid', 'night', 'E150')) + ' dB off normal running at 150 m east, at no build cost; it needs spare cooling capacity on warm nights.');
-  if (has('quiet')) out.push(() => 'Quieter catalogue options take off ' + f0(gain('outage', 'quiet', 'W150')) + ' dB on diesel and ' + f0(gain('grid', 'quiet', 'E150')) + ' in normal running. The diesel step is small because both grades are sound-attenuated enclosures; a weather-only enclosure would be 5 dB or more louder than the standard used here.');
+  if (has('quiet')) out.push(() => 'The quiet scenario reduces the modelled level by ' + f0(gain('outage', 'quiet', 'W150')) + ' dB on diesel and ' + f0(gain('grid', 'quiet', 'E150')) + ' in normal running. The diesel step is small because both grades are sound-attenuated enclosures; a weather-only enclosure would be 5 dB or more louder than the standard used here.');
   if (has('courtyard')) out.push(() => 'Moving the generators into a courtyard as tall as the hall takes ' + f0(gain('outage', 'courtyard', 'W150')) + ' dB off the diesel case at 150 m west: exhaust outlets near the roofline still clear it, and sound reflects between the walls.');
   if (has('wall')) out.push(() => 'Walls around the equipment yards take off ' + f0(gain('outage', 'wall', 'W150')) + ' dB in an outage and ' + f0(gain('grid', 'wall', 'E150')) + ' dB in normal running at 150 m. They screen enclosures and fans, not exhaust outlets above the wall.');
   if (has('berm')) out.push(() => 'A 5 m berm on the fence line takes off ' + f0(gain('outage', 'berm', 'W150')) + ' dB at 150 m and ' + f0(d('outage', 'base', 'W50') - d('outage', 'berm', 'W50')) + ' dB at 50 m. A barrier works best close to the source or the listener; the fence line is neither for a listener 150 m out.');
@@ -515,7 +561,9 @@ function main() {
         + (o.model === 'setback' ? 'distance output' : o.model ? (ML[o.model] ? esc(ML[o.model]) : 'not at this site') : '&ndash;') + '</td><td class="lt" style="font-size:12px">' + link(o.url, o.source) + ' <span class="tag">' + esc(o.type) + ', ' + esc(o.confidence) + '</span></td></tr>').join('');
       $('optgaps').innerHTML = '<li><b>Not found yet:</b></li>' + MO.gaps.map(g => '<li>' + esc(g) + '</li>').join(''); } }
   const REF = N.reference_levels || [], SIDE = { W: 'West (generator side)', E: 'East (chiller side)', N: 'North', S: 'South' };
-  $('preset').innerHTML = REF.map(r => '<option value="' + r.id + '">' + r.dba + ' dB(A): ' + esc(r.label) + '</option>').join('') + '<option value="custom">Custom level (use the slider)</option>';
+  const presetLabel = r => N.twin === 'cyrusone-chandler-az' && r.id === 'state-night-50'
+    ? 'Illustrative night benchmark only' : r.label;
+  $('preset').innerHTML = REF.map(r => '<option value="' + r.id + '">' + r.dba + ' dB(A): ' + esc(presetLabel(r)) + '</option>').join('') + '<option value="custom">Custom level (use the slider)</option>';
   const def = REF.find(r => r.id === 'county-night') || REF[0];
   if (def) { $('preset').value = def.id; $('lim').value = def.dba; }
   if (Q.get('lim')) {
@@ -538,11 +586,11 @@ function main() {
     $('setback').innerHTML = '<tr><th>Side</th><th>Stays above ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + ' out to</th><th>Level 150 m out</th></tr>' + rows.map(r => '<tr><td>' + SIDE[r.sd] + '</td><td>' + fmtD(r.dd) + '</td><td>' + (at(R, r.sd + '150').dba + PEN).toFixed(0) + '</td></tr>').join('');
     $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. Corners and diagonals can differ; the black line on the map shows the whole shape.';
     const worst = rows.reduce((a, b) => (b.dd > a.dd ? b : a)), out = [];
-    out.push('With this case and layout, a property that must stay at or below ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' needs to be ' + fmtD(worst.dd) + ' from the fence on the ' + SIDE[worst.sd].toLowerCase() + ', the loudest side.');
+    out.push('With this case and layout, the modeled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' is ' + fmtD(worst.dd) + ' from the fence on the ' + SIDE[worst.sd].toLowerCase() + ', the loudest side.');
     for (const r of REF.filter(x => x.id !== (p && p.id)).slice(0, 7)) {
       const dd = Math.max(...Object.keys(SIDE).map(sd => setback(R.profiles[sd], r.dba - PEN)).map(x => x ?? 0));
       out.push(r.label + ' (' + r.dba + ' dB(A)): ' + fmtD(dd) + ' on the loudest side.'); }
-    if (m === 'outage' || m === 'test') out.push('Emergency running and generator tests are exempt from most county limits (see the table at the bottom), so planners usually size setbacks on "normal running" or on the gas prime-power cases, which run day and night.');
+    if (m === 'outage' || m === 'test') out.push('Check local provisions for generator tests and emergency operation separately. This screen does not evaluate exemptions.');
     $('siting').innerHTML = out.map(t => '<li>' + esc(t) + '</li>').join('');
   }
   $('recsel').innerHTML = N.receivers.map(r => '<option value="' + r.id + '">' + esc(r.side) + ', ' + r.d + ' m from the fence</option>').join('');
@@ -552,7 +600,7 @@ function main() {
     const st = R.steps && R.steps[$('recsel').value];
     if (!st) { $('worked').innerHTML = '<tr><td>Re-run tools/noise.py to add the worked example.</td></tr>'; return; }
     const sg = x => (x > 0 ? '&minus;' : '') + Math.abs(x).toFixed(1), rows = [
-      ['Sound power of the loudest part heard here: ' + (KNAME[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source levels table; manufacturer data converted to sound power'],
+      ['Sound power of the loudest part heard here: ' + (KNAME[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source table, including engineering estimates'],
       ['Spreading over the ' + st.d + ' m from that part to the listener (20 log d + 11)', sg(st.spread), 'ISO 9613-2 eq. 7: sound power spread over a growing sphere'],
       ['Air absorption', sg(st.air), 'ISO 9613-2 Table 2 at 10 C and 70% humidity; mostly removes high frequencies'],
       [st.screened ? 'Barrier (a building, wall or berm blocks the line of sight)' : 'Ground effect (soft ground between source and listener)', sg(st.ground_or_barrier), st.screened ? 'ISO 9613-2 eq. 14: path over the top and around the ends' : 'ISO 9613-2 eq. 10'],
@@ -563,8 +611,8 @@ function main() {
       + '<tr class="tot"><td>This part alone</td><td>' + st.part.toFixed(1) + '</td><td></td></tr>'
       + '<tr class="tot"><td>All ' + st.parts + ' running parts together</td><td>' + st.total.toFixed(1) + '</td><td class="lt" style="font-size:12px">Energy sum of every part, each worked out the same way</td></tr>';
   }
-  if (window.SRCOPT) $('srccmp').innerHTML = '<tr><th>Component</th><th>Value</th><th>What</th><th>Source type</th></tr>' + SRCOPT.table.map(r => '<tr' + (r.used ? ' class="sel"' : '') + '><td>' + esc(r.component) + '</td><td>' + esc(r.value) + (r.used ? ' <span class="tag">used</span>' : '') + '</td><td class="lt" style="font-size:12px">' + esc(r.what) + '</td><td class="lt" style="font-size:12px">' + (r.url ? link(r.url, r.type) : esc(r.type)) + '</td></tr>').join('');
-  const prov = (N.provenance || []).map(row => row.item === 'Frequency spectra' ? {
+  if (window.SRCOPT) $('srccmp').innerHTML = '<tr><th>Component</th><th>Value</th><th>What</th><th>Source type</th></tr>' + SRCOPT.table.map(r => '<tr' + (r.used ? ' class="sel"' : '') + '><td>' + esc(r.component) + '</td><td>' + esc(r.value) + (r.used ? ' <span class="tag">generic default</span>' : '') + '</td><td class="lt" style="font-size:12px">' + esc(r.what) + '</td><td class="lt" style="font-size:12px">' + (r.url ? link(r.url, r.type) : esc(r.type)) + '</td></tr>').join('');
+  const prov = (N.provenance || []).map(row => row.item === 'Frequency spectra' && row.confidence !== 'estimate' ? {
     ...row,
     value: 'Spectral templates are not measurements at this site. See the per-equipment source levels for the actual inputs and site overrides.',
     source: 'Shared source-catalog templates and site-specific overrides; a filed model input does not establish an operating-site measurement.',
@@ -592,7 +640,7 @@ function main() {
     return { out: true, d, text: d + ' m (' + Math.round(d * 3.281) + ' ft) ' + dir + ' of the fence' + (dir === 'west' ? ', the generator side' : dir === 'east' ? ', the chiller side' : '') }; }
   const levelAt = (x, z) => { const S = HOVER, i = Math.floor((x - G.x0) / G.cell), j = Math.floor((z - G.z0) / G.cell); return i >= 0 && j >= 0 && i < G.nx && j < G.nz ? S.R.grid[j * G.nx + i] : null; };
   const verdict = (lv, w) => { const L = HOVER.L; if (!w.out) return ''; if (lv == null) return '';
-    return lv <= L ? '<span class="ok">Homes OK here at ' + L + ' dB(A): ' + (L - lv) + ' dB to spare.</span>' : '<span class="bad">Too loud for homes at ' + L + ' dB(A): ' + (lv - L) + ' dB over.</span>'; };
+    return lv <= L ? '<span class="ok">At or below benchmark of ' + L + ' dB(A): ' + (L - lv) + ' dB to spare.</span>' : '<span class="bad">Above benchmark of ' + L + ' dB(A): ' + (lv - L) + ' dB over.</span>'; };
   function hover(e) {
     if (!HOVER) return; const cv = $('map'), b = cv.getBoundingClientRect(), sx = (e.clientX - b.left) * cv.width / b.width, sy = (e.clientY - b.top) * cv.height / b.height;
     const S = HOVER, x = G.x0 + sx / S.k, z = G.z0 + (S.h - sy) / S.k, near = (px, pz) => Math.hypot(S.X(px) - sx, S.Z(pz) - sy) < 10 * cv.width / b.width;
@@ -656,7 +704,7 @@ function main() {
     const SD = ['W', 'E', 'N', 'S'], cur = Math.max(...SD.map(sd => setback(R.profiles && R.profiles[sd], limRaw - pen) ?? 0));
     const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
     const hl = R.homes || [], over = hl.filter(x => x > limRaw - pen).length;
-    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nOrdinance limit tested: ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nRequired setback from fence: ${cur === Infinity ? 'over 2 km (6,500+ ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (loudest side): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Mapped real homes over limit: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
+    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence: ${cur === Infinity ? 'over 2 km (6,500+ ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (loudest side): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
     try { await navigator.clipboard.writeText(txt); $('ordmsg').textContent = 'Brief copied.'; } catch { $('ordmsg').textContent = 'Clipboard blocked.'; }
   };
   $('playaudio').onclick = () => {
