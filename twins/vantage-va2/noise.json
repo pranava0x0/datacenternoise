@@ -111,7 +111,7 @@
   {
    "element": "Transformers",
    "count": 3,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "assumed",
    "note": "Positions from imagery."
   },

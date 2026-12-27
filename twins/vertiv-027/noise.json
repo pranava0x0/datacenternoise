@@ -51,14 +51,14 @@
   {
    "element": "Air-cooled chillers",
    "count": 3,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "known",
    "note": "Vertiv FF3135 free-cooling chillers, N+1, from the datasheet."
   },
   {
    "element": "Transformers",
    "count": 4,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "assumed",
    "note": "Not in the datasheet: one per power source, about 1.5 MVA."
   },

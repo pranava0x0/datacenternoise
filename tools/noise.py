@@ -48,7 +48,7 @@ LAM = [340.0 / f for f in BANDS]
 RX_H = 1.5                                                   # receiver height, m
 
 # Relative octave-band shapes (unweighted dB), scaled so each source's A-weighted total matches its rating.
-# These shapes are typical ones and are estimates; no datasheet spectrum was used.
+# Generic templates are estimates. The two filed model shapes are identified below.
 SHAPES = {
     "engine": [8, 6, 2, 0, -2, -5, -10, -16],
     "exhaust": [12, 10, 4, 0, -4, -8, -14, -20],
@@ -62,7 +62,7 @@ SHAPES = {
     "gen_cc": [11, 10, 0, 0, -1, -4, -2, -3],          # Caterpillar 3516E, walk-in enclosure and critical-grade silencer
 }
 
-# Sound power per unit, dB(A) re 1 pW. "std" is the usual specification, "quiet" the best commonly offered one.
+# Sound power per unit, dB(A) re 1 pW. "std" and "quiet" are scenario inputs, including estimates.
 # parts: (height above grade in m, spectrum shape, dB relative to the unit total).
 KINDS = json.load(open(os.path.join(ROOT, "data", "noise_sources.json")))
 
@@ -138,7 +138,7 @@ MODES = [m_ for m_ in MODES if (m_["id"] in CFG["modes"] if CFG.get("modes") els
 # Mitigations stack on top of the site as built (or the reference design as drawn). Any combination can be chosen;
 # every combination is computed. "base" is the known configuration with nothing added.
 MITIGATIONS = [
-    dict(id="quiet", label="Quieter equipment", desc="Lowest-noise catalogue options: extra-low-noise chillers and coolers, generator enclosures with critical-grade silencers, low-noise transformers. Same positions."),
+    dict(id="quiet", label="Quieter equipment", desc="Screening scenario using the quiet sound powers in the source table. The change depends on equipment selection. A quieter transformer is assumed."),
     dict(id="night", label="Night fan-speed setback on coolers", desc="Cooling fans slowed to about 83% speed at night: -4 dB on chillers and coolers, as filed for 115 roof fans at Chantilly Premier, Fairfax County (91 to 87 dB(A)). Needs enough cooling capacity at night temperatures."),
     dict(id="wall", label="6 m walls around equipment yards", desc="Closed 6 m walls 4 m out from each group of ground-level generators, coolers and transformers; a 3 m screen around roof-mounted units."),
     dict(id="berm", label="5 m earth berm on the fence line", desc="Earth berm along all four sides. Needs a strip about 22 m wide at 2:1 slopes."),
@@ -736,8 +736,14 @@ if __name__ == "__main__":
             dict(item="Propagation equations and tables", value="ISO 9613-2:1996: spreading, Table 2 air absorption at 10 C and 70% humidity, eq. 10 ground effect with eq. 11 D_omega, eq. 14 barrier loss, Annex A Table A.1 foliage",
                  source="Checked against the text of the standard on 2026-11-16 (a copy filed in South Dakota PUC docket EL19-003)", confidence="confirmed"),
             dict(item="Equipment positions, building and fence", value="From the twin's 3D model (scene.js)", source="The twin's design script; see each twin's confidence tags for which positions are published and which are estimated", confidence="estimate"),
-            dict(item="Source sound power per unit", value="See the source levels table", source="Manufacturer documents and trade data, converted from sound pressure at a stated distance to sound power", confidence="reported"),
-            dict(item="Frequency spectra", value="Chillers and diesel generators: measured octave-band shapes from the Coal City IL data center noise study (Munters 2 MW chiller, Caterpillar 3516E with critical silencer). Turbines, gas engines and hum: typical shapes", source="Coal City IL Environmental Noise Study, filed with the city 2026 (confirmed); other shapes engineering judgement", confidence="confirmed"),
+            dict(item="Source sound power per unit",
+                 value="See the equipment table for standard and quiet scenarios.",
+                 source="Catalogue averages, filed model inputs and engineering estimates. Equipment selection and site overrides affect the assumed sound power.",
+                 confidence="estimate"),
+            dict(item="Frequency spectra",
+                 value="The generic chiller borrows the Munters discharge shape. The transformer uses an assumed broadband hum. Site overrides can use other templates.",
+                 source="Coal City July Table 6 and October Table 7 supply model inputs for chiller discharge and silenced generators. The transformer spectrum is an engineering estimate.",
+                 confidence="estimate"),
             dict(item="Tree belts and screening (cross-check)", value="FHWA noise barrier and vegetation guidance; USDA Forest Service attenuation per metre of dense planting", source="FHWA Noise Barrier Design Handbook; USDA Forest Service (confirmed pages read). The model itself uses the ISO 9613-2 Annex A values", confidence="confirmed"),
             dict(item="Day-night limits", value="55 dB(A) Ldn equals a steady 48.6 dB(A) for a source running around the clock", source="Raylan data center noise report filed with the Kentucky PSC, case 2026-00115 (confirmed)", confidence="confirmed"),
             dict(item="Listener", value="1.5 m above flat, soft ground", source="ISO 9613-2 convention for a person standing outdoors", confidence="confirmed"),

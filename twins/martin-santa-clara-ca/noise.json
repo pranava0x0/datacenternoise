@@ -45,7 +45,13 @@
           0
         ]
       ],
-      "basis": "Filed York YVFA0459 total; generic fan shape is an estimate, not the archived octave table."
+      "basis": "The filed York selection supplies 104 dB(A) sound power in both scenarios. The model assumes a generic fan spectrum.",
+      "name": "York YVFA0459 air-cooled chiller",
+      "confidence": "estimate",
+      "source_urls": [
+        "https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=81714&tn=247326"
+      ],
+      "comparison_kind": "chiller"
     },
     "diesel": {
       "std": 99.9,
@@ -69,7 +75,11 @@
           0
         ]
       ],
-      "basis": "Large-transformer screening assumption; actual spectrum and level unknown."
+      "basis": "The model assumes 95 dB(A) sound power in both scenarios with a generic hum spectrum. No unit sound power or spectrum was available. The EIR supports the equipment description only.",
+      "name": "Substation transformer, 100 MVA",
+      "confidence": "estimate",
+      "source_urls": [],
+      "comparison_kind": "xfmr"
     }
   },
   "modes": [

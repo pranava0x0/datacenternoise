@@ -57,7 +57,7 @@
    "desc": "All turbines running, plus cooling units."
   }
  },
- "site_note": "Real site modelled from outside. Residents of Brittany Heights petitioned the city over chiller noise; Chandler's Ordinance 5033 now caps data center sound at the measured pre-construction level (confirmed). Chiller count reported; positions, generator count and all sound levels are estimates.",
+ "site_note": "This model uses 50 dB(A) for Chandler as a screening benchmark only. The model has no measured pre-construction baseline and cannot assess Ordinance 5033. The reported chiller count is unverified. Positions, generator count and sound levels are estimates.",
  "rotation_deg": 0.0,
  "kind_overrides": {
   "diesel": {
@@ -5808,11 +5808,11 @@
   {
    "element": "Air-cooled chillers, 500 ton class",
    "count": 24,
-   "level": "99 dB(A) Lw each (Trane RTAF average, confirmed datasheet)",
-   "basis": "known",
-   "note": "count reported to the city; positions on roofs assumed",
-   "url": "https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf",
-   "source": "Trane RTAF datasheet"
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
+   "basis": "reported",
+   "note": "The count of 24 is reported in the site record and has not been independently verified. The Trane reference supports the assumed sound level only. Rooftop positions are assumed.",
+   "url": "https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf#page=7",
+   "source": "Trane RTAF range averages, p. 7"
   },
   {
    "element": "Diesel generators",
@@ -5839,10 +5839,10 @@
    "element": "Homes",
    "count": 605,
    "level": "",
-   "basis": "known",
-   "note": "Building outlines from OpenStreetMap or Microsoft footprints; 605 within about 780 m are in the model",
+   "basis": "estimated",
+   "note": "Included building footprints from OpenStreetMap or Microsoft. Residential use and the source of each individual outline are unverified.",
    "url": "https://www.openstreetmap.org/",
-   "source": "OpenStreetMap"
+   "source": "OpenStreetMap contributors (ODbL)"
   }
  ],
  "default_mode": "grid",
@@ -5853,8 +5853,8 @@
   "preset": "state-night-50"
  },
  "ordinance": {
-  "text": "Chandler Ordinance 5033: no numeric cap; a new data center must not raise sound above the measured pre-construction level at homes, and generator tests are limited to 9 am to 5 pm on weekdays (confirmed). 50 dB(A) is shown as a typical night background.",
-  "url": "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf",
-  "citation": "Ordinance 5033"
+  "text": "Ordinance 5033 describes a baseline study including a noise-sensitive property line and compares facility sound with observed ambient levels. The 50 dB(A) benchmark is neither a measured baseline nor an enforcement threshold.",
+  "url": "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf#page=2",
+  "citation": "Chandler Ordinance 5033, pp. 2\u20133"
  }
 }
