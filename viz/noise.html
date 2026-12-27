@@ -270,7 +270,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #resident small {display:block;font-weight:500;font-size:12px;color:var(--mute)}
   #local-level b {display:block;font-size:15px;margin:6px 0;color:#ffe2ab}
   #local-level strong {display:block;letter-spacing:-.04em;font:500 58px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
-  #local-level strong span {font:500 18px system-ui;letter-spacing:0}
+  #local-level strong button {font:500 18px system-ui;letter-spacing:0;color:inherit;cursor:pointer;
+    border:none;background:transparent;min-height:44px;padding:0 4px;text-decoration:underline dotted;text-underline-offset:4px}
+  #local-level strong button:focus-visible {outline:3px solid #ffce8a}
   #local-level small {color:#daeee9;font-size:13px}
   #alternatives {border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
   #alternatives p {padding:12px}
@@ -1435,7 +1437,7 @@ function main() {
     if (v.includes('quiet')) needs.push('verified equipment ratings');
     if (N.layouts.some(l=>v.split('+').includes(l.id))) needs.push('a new site layout');
     $('local-level').innerHTML = '<div><small>Modeled · '+escL(label)+'</small><strong>'+
-      (values ? db(Math.max(...values))+' <span>dBA</span>' : 'Unavailable')+'</strong></div>'+
+      (values ? db(Math.max(...values))+' <button type="button" data-reading="model" aria-haspopup="dialog" aria-label="dBA · Read a noise report">dBA ⓘ</button>' : 'Unavailable')+'</strong></div>'+
       '<div>'+region+'<b>'+escL(shortName(v))+'</b>'+(needs.length?'<small>Check for '+needs.join(', ')+'.</small>':'')+'<small>Modeled facility sound only. No measurement, background sound or rating penalty.</small></div>';
     const output = $('alternatives');
     $('option-info').hidden = METH !== 'iso' || !values;
