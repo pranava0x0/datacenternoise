@@ -54,14 +54,14 @@
   {
    "element": "Trim coolers and FIZ chillers",
    "count": 5,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "assumed",
    "note": "Types from the brochure (3 CoolLoop Trim Coolers, 2 Liebert FIZ chillers); counts and sizes estimated. Trim coolers modelled at the chiller level."
   },
   {
    "element": "Transformers",
    "count": 4,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "assumed",
    "note": "Outside the stated site area; 2.5 MVA estimated."
   },

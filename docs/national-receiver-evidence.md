@@ -26,11 +26,39 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 A synthetic 300 × 40 m outline at fitted K = 68 gives **49.8 dB(A) at 105 m** and **50.4 dB(A) at 110 m**. The farther point alone crosses 50. The test sums energy independently for 34 outline sources, applying the same far-side exclusion, heights of 10 and 1.5 m, spreading, fixed atmospheric absorption, soft ground and ground reflection. No explicit terrain, vegetation, barriers, local weather, ambient background or generator operation enters this calculation. It tests the implementation under its own assumptions.
 
-[Trane RTAF, p. 17, column 280](https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf) lists 1,002 kW and 100/97 dB(A) standard/low sound power. This selection gives a 3 dB difference. It cannot validate a universal 6 dB scenario shift or the Munters spectrum. No coefficients were refitted.
+[Trane RTAF, p. 17, column 280](https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf) lists 1,002 kW and 100/97 dB(A) standard/low sound power. For the same XE 280 selection, [p. 16](https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf#page=16) lists 94 dB(A) for extra-low EC. Standard to low is 3 dB. Standard to extra-low EC is 6 dB. The generic 99 and 93 dB(A) inputs use the [range averages on p. 7](https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf#page=7). The reduction depends on equipment selection. These totals do not verify a transferred Munters spectrum or a national equipment shift. No coefficients were refitted.
 
 The filing's pp. 4–5 report ambient samples at one-second intervals summarized as hourly L90 over approximately one day. These background statistics cannot validate facility-only sound, an equivalent continuous level, a maximum or tonality. No matched operating state, receptor, calibration and weather record was established. All 14 national check rows have null numeric field observations. The five paired cooling models yield mean screen minus model +1.02 dB, sample SD 7.72 dB and mean absolute difference 5.98 dB. The nominal ±18 dB single-campus interval uses those same five sites. Field coverage remains unknown. No ordinance or legal conclusion follows.
 
-**Separate source issue for review.** Table 6 places 79 dB linear transformer power in the 125 Hz band, yielding 62.9 dB(A) with the project's −16.1 dB weighting. The generic site and proposal template instead normalizes a broadband hum to 79 dB(A). This discrepancy concerns source power. It cannot be subtracted from a campus result. Check equipment applicability and rerun affected models before revising that template. The national calculation uses only the chiller shape directly.
+## Transformer source evidence
+
+The [July equipment summary, Table 1 and footnote, p. 2](https://coalcity-il.gov/wp-content/uploads/2026/07/44b.2026-0720-ADC-Coal-City-IL_Sound-Modeling-Conditions.pdf#page=2) reports a 75 dB specification and field levels up to about 79 dB. Its overall column is headed dBA but the footnote leaves weighting, measurement distance and octave data unresolved. The [July study, Table 6, p. 8](https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf#page=8) and [October revision, Table 7, p. 9](https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9) assign 79 dB linear sound power entirely to the 125 Hz octave. That assumption gives 79 − 16.1 = 62.9 dB(A), printed as 63. October also describes the original ratings as dBA. The underlying measurement basis remains uncertain.
+
+The generic site and proposal scenarios normalize an assumed broadband hum to 79 or 75 dB(A) sound power. Neither the reported field value nor the specification verifies these scenario inputs. Applying the octave correction to an already weighted value would double count weighting. The difference between source assumptions cannot be subtracted from a campus result. The national screen directly uses only the chiller shape.
+
+Martin Santa Clara has its own assumed 95 dB(A) transformer in both scenarios. Its equipment description comes from the [final EIR, §3.3.1](https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=92396&tn=256587). That citation does not supply the 95 dB(A) input. The separate source comparison applies hypothetical changes relative to generic defaults, including for renamed Martin equipment. It leaves the stored scenarios unchanged.
+
+### Site comparison and receptor coverage
+
+The site panel selects the included point with the smallest unrounded distance to the modeled fence rectangle. Points on or inside it have distance zero. The earlier array index wins ties. This is separate from the national sampling rules. The site solver stores totals for every included point and source contributions for only the first three. At Dowagiac and Great Oak the nearest point has only a total, so its source comparison is unavailable. At Southaven the second point is nearest. In the default turbine scenario the selected modeled level changes from 54.0 to 69.8 dB(A). No stored level changes.
+
+The [Minooka study, September 3, 2025, pp. 3–4](https://www.minooka.com/media/nmcpzgnm/pages-from-sound-study-planning-zoning-sept-9-2025.pdf#page=3) models a York chiller at 95 dB(A) sound power at full load under nighttime conditions. It assigns an 85 dB(A) package to half the chillers. The comparison applies 85 − 99 = −14 dB to the entire eligible chiller contribution in the selected scenario. This differs from the study's roughly 10 dB package reduction. Martin starts with a [filed 104 dB(A) selection](https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=81714&tn=247326#page=55). Chandler with quiet equipment selected already uses 93 dB(A). The extra shift in both cases is hypothetical and cannot establish an available equipment grade.
+
+Chandler's site record reports 24 chillers. The count remains independently unverified. The Trane reference supports only a generic level assumption. [Chandler Ordinance 5033, pp. 2–3, paragraphs (4)–(5)](https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf#page=2) describes a measured baseline and a noise-sensitive property line. The model lacks this baseline. The default 50 dB(A) is a screening benchmark only. Site footprint sources can include [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints#license). Mixed records do not establish individual footprint provenance or occupancy.
+
+### Primary PDF checksums
+
+SHA-256 of the public PDF bytes, checked in memory.
+
+| Document | SHA-256 |
+|---|---|
+| Coal City equipment summary | c35ceddb3096047a4fdcab0d65c0db8bf70491b581c780e23c0e5a1384239ae2 |
+| Coal City July study | 2ef308f3384f5f00f8d02e5ec051a0746f95414b8c0f33517498672eeb00ede6 |
+| Coal City October revision | 49a6acd4864515fc2df6e98de46a58fcb432b24682d1d116c44ff16baef49046 |
+| Trane RTAF-SLB001-GB, June 2020 | 562302c0f1ce735e35e22dcd7b518e1c119cfe306fe36a0a150d9f2cd2578aab |
+| Chandler Ordinance 5033 | cc95ebb6c1993ac578a5b9a08f636eec705ae0c9c1d7d0eb9bf710ff7fceeabb |
+
+Minooka was checked from the municipal PDF text on pp. 3–4. No complete file hash was collected for that study.
 
 ## Lineage and replay
 
@@ -47,7 +75,7 @@ The original national screen entered in PR #2, the proposal handoff in #16 and e
 | Filed discharge bands, ASCII `97,104,99,100,101,97,93,88` | d9fd7cd790006d44ff718a147e8679e6180b85af708c5d85a24e2019c521d80b |
 | Trane selection, ASCII `280,1002,100,97` | 4f5e2e9aaf03d35fde4e649fa69e5d1fec5e408a4267d8becc6ceb0839e3996b |
 
-The last two hashes cover numeric transcriptions without a trailing newline. PDF byte hashes were unavailable. The offline replay executes the national page script with a stub DOM and compares its CSV against the JSON snapshot. It neither fetches map tiles nor regenerates the snapshot.
+The last two hashes cover numeric transcriptions without a trailing newline. The offline replay executes the national page script with a stub DOM and compares its CSV against the JSON snapshot. It neither fetches map tiles nor regenerates the snapshot.
 
 For the compatibility check, the original page at `bd937f81` and revised page ran against the same unmodified data in memory. Each sort covered 955 campuses × 3 equipment settings × 3 receiver rules × 2 tonal settings at 55 dB(A). All ten original columns matched in order for the default sort and as complete rows with duplicate counts for the revised distance sort. In tagged mode, 451 distances differ from the legacy building distance and 131 other rows have probable homes but no eligible tagged home. All 582 retain the legacy value. Two combined-rule edge distances tie the rounded building distance. The recorded receiver kind resolves those ties.
 

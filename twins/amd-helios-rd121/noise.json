@@ -55,7 +55,7 @@
   {
    "element": "Air-cooled chillers",
    "count": 3,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "assumed",
    "note": "Uniflair XCAF free-cooling chillers; type from the datasheet, count (N+1, 3 x 1.3 MW) estimated."
   },
@@ -69,7 +69,7 @@
   {
    "element": "Transformers",
    "count": 6,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "known",
    "note": "4 x 3.75 MVA IT and 2 x 2 MVA mechanical, from the powertrain ratings."
   },

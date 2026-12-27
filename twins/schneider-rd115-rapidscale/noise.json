@@ -55,7 +55,7 @@
   {
    "element": "Air-cooled chillers",
    "count": 2,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "assumed",
    "note": "Uniflair XCAF, one needed plus one spare; count estimated."
   },
@@ -69,7 +69,7 @@
   {
    "element": "Transformers",
    "count": 6,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "assumed",
    "note": "Not in the datasheet; sized to the powertrains."
   },

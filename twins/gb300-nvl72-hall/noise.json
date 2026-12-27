@@ -55,14 +55,14 @@
   {
    "element": "Air-cooled chillers",
    "count": 9,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "known",
    "note": "6 high-temperature and 3 low-temperature chillers with free cooling."
   },
   {
    "element": "Transformers",
    "count": 6,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "known",
    "note": "4 IT and 2 mechanical."
   },
