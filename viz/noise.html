@@ -306,6 +306,48 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     .fold .card {padding:8px}
     .fold,#study-editor {padding-inline:8px}
   }
+  #tradeoffs {font-size:14px;line-height:1.4;scroll-margin-top:8px}
+  #tradeoffs summary {font-weight:600;padding:12px 0;cursor:pointer;min-height:44px}
+  #tradeoffs summary span {font-weight:400;color:var(--mute)}
+  #tradeoffs .spread {display:grid;gap:12px 24px;grid-template-columns:1fr 1fr}
+  #tradeoffs .spread > div {min-width:0}
+  #tradeoffs p {margin:6px 0}
+  #tradeoffs .caption {font-size:13px;color:var(--mute)}
+  #tradeoffs h2 {text-transform:none;letter-spacing:-.03em;font:500 28px/1.12 Georgia,serif;color:var(--ink)}
+  #tradeoffs .lineup {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  #tradeoffs select,#tradeoffs button,#tradeoffs label {min-height:44px}
+  #tradeoffs label {display:inline-flex;align-items:center;gap:4px;margin-right:8px}
+  #tradeoffs input {width:18px;height:18px;accent-color:var(--good)}
+  #tradeoffs #rules {border-bottom:1px solid var(--line)}
+  #tradeoffs .choice {display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;align-items:center;gap:5px;
+    width:100%;padding:7px 9px;font:inherit;text-align:right;color:inherit;border:0;border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;background:none}
+  #tradeoffs .choice span {text-align:left}
+  #tradeoffs .choice:first-child {font-size:12px;color:var(--mute)}
+  #tradeoffs button {cursor:pointer}
+  #tradeoffs .choice[aria-pressed=true] {background:#103f43;color:white;border-radius:8px}
+  #tradeoffs .choice[aria-pressed=true] b:last-child {color:#a4eed8}
+  #tradeoffs .choice:focus-visible {outline:3px solid var(--accent);outline-offset:1px}
+  #tradeoffs .matrix {border-radius:10px;padding:10px;background:var(--bg)}
+  #tradeoffs table {table-layout:fixed;border-collapse:separate;border-spacing:3px;font-size:13px}
+  #tradeoffs th,#tradeoffs td {border:none;text-align:center;padding:4px 0;border-radius:4px;color:inherit}
+  #tradeoffs th {font-weight:500;background:none}
+  #tradeoffs td {background:#b2ded1;color:#133b3b;font-weight:650}
+  #tradeoffs td.least {background:#ffdb99;color:#553600}
+  #tradeoffs td.more {background:#f7c1bb;color:#601c11}
+  #tradeoffs .links {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  #tradeoffs .links :is(a,button),#trade-link {display:inline-flex;align-items:center;min-height:44px;font:inherit;
+    font-weight:600;background:none;border:0;color:var(--accent);text-decoration:underline;padding:0}
+  #tradeoffs details {border-top:1px solid var(--line)}
+  @media(max-width:760px){#tradeoffs .spread {grid-template-columns:1fr;gap:6px}
+    #tradeoffs .matrix {padding:8px} #tradeoffs h2 {font-size:24px} #tradeoffs .choice {font-size:13px}}
+  #plan-status {overflow-wrap:anywhere}
+  #plan-design {width:100%;font-weight:600}
+  #plan-grade {font-size:13px;border-left:3px solid #cc8026;padding-left:8px}
+  #tradeoffs .choice b {display:grid;justify-items:end}
+  #tradeoffs .choice i {display:block;height:3px;border-radius:2px;margin-top:3px;background:var(--good)}
+  #tradeoffs .choice[aria-pressed=true] i {background:#a4eed8}
+  #trade-link[hidden] {display:none}
 </style>
 </head>
 <body>
@@ -327,9 +369,59 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <p>dBA weights sound by frequency to reflect hearing sensitivity. Each difference in dB compares the highest modeled level with the original layout under the same operating conditions. A minus sign means a lower maximum. Ask for results at the specific places you use.</p>
         <p>Ask the operator for guaranteed sound power at design load. Check cooling capacity for slower fans, available land for berms and trees, and barrier height and airflow. Moving equipment can shift sound to another neighborhood. These options have not been checked for buildability.</p>
         <a href="#sitecard">Inspect source assumptions</a> · <a href="#optsec">Mitigation evidence</a>
+        <a id="trade-link" href="?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs in a reference design →</a>
       </details>
     </div>
   </section>
+  <details id="tradeoffs" class="fold" hidden>
+    <summary>Compare tradeoffs <span>· Reference design</span></summary>
+    <div class="spread">
+      <div>
+        <h2>Which plan holds up?</h2>
+        <select id="plan-design" aria-label="Switch reference design"></select>
+        <p>Compare the <b>smallest drop</b> in modeled A-weighted sound across 16 points. Higher is better. Fixed layout, no home measurements.</p>
+        <div class="lineup">
+          <select id="plan-cap" aria-label="Maximum measures">
+            <option value="1">One measure</option><option value="2" selected>Up to two</option><option value="3">Up to three</option>
+          </select>
+          <details id="rules"><summary id="rule-title">Rule out options</summary>
+            <p>Exclude measures that may be impractical.</p>
+            <label><input type="checkbox" value="quiet">New equipment</label>
+            <label><input type="checkbox" value="night">Slower fans</label>
+            <label><input type="checkbox" value="wall">Screens</label>
+            <label><input type="checkbox" value="berm">Berm</label>
+            <label><input type="checkbox" value="veg">Tree belt</label>
+          </details>
+        </div>
+        <p class="caption">Grid uses the full plan. Stress also tests one generator running, fans at full speed and no tree belt, separately and together. Both assume the specified equipment.</p>
+        <div id="plan-choices"></div>
+        <p id="plan-count" class="caption" role="status"></p>
+      </div>
+      <div id="plan-detail">
+        <div class="matrix">
+          <b id="plan-name"></b>
+          <table id="plan-points" aria-label="Smallest modeled A-weighted reduction under stress at each fence offset, in decibels"></table>
+          <div id="plan-weak" aria-live="polite"></div>
+        </div>
+        <p id="plan-grade"></p>
+        <div id="plan-tasks"></div>
+        <div class="links"><a id="plan-open">See grid model</a><button type="button" id="plan-copy">Copy comparison</button><span role="status" id="plan-status"></span></div>
+      </div>
+    </div>
+    <details><summary>How the shortlist works</summary>
+      <p>This comparison is independent of the editor. Each entry uses this example’s original layout and default ground method. At each point subtract the plan level from the original at the same point in the same operating case. Grid uses grid power. Stress takes the smallest drop across both cases and all saved combinations of keeping or removing slower fans and trees. Test runs add one diesel generator. No outage or gas supply case is included.</p>
+      <p>A plan stays if no other allowed plan uses as few or fewer measures and matches or improves both drops, with at least one strict improvement. Ties stay. The first plan maximizes the stress result, then grid, then favors fewer measures. Count measures as separate commitments, not as equal effort or cost. Bars share a scale up to the largest drop in the shortlist. The separate equipment check removes the quiet grade and repeats the stress test with the remaining measures. The table uses A-weighted levels. The C-weighted check gives more weight to low frequencies and can have a different weakest point.</p>
+      <p>Numbers use saved tenths. A paired drop can shift by 0.1 dB from rounding alone. Small differences may be immaterial. A zero means no change at stored precision. Negative means louder. These tests do not bound real-world performance.</p>
+    </details>
+    <details><summary>What to verify before choosing</summary>
+      <p id="plan-lead"></p>
+      <p id="plan-margin"></p>
+      <p>Request directional octave sound power at actual loads. The model assumes downwind propagation with no source directivity or detailed weather gradients. Check the effect of wind, nighttime inversions, terrain and barrier openings on each side. No weather uncertainty interval is available.</p>
+      <p>For a quiet rural site, ask for representative nights before construction, plus comparable on/off periods after startup. Log weather, microphone position, equipment duty and calibration. Measure LAeq,T (energy average over time T) and LA90,T (level exceeded 90% of T) separately. Background can mask a reduction in facility sound. These steady receiver estimates include no background and have no measured duration. See the <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">Environment Agency’s BS 4142 measurement guidance</a>.</p>
+      <p>Time limits and tone adjustments answer different questions. <a href="https://www.fairfaxcounty.gov/planning-development/sites/planning-development/files/assets/documents/zoning%20ordinance/noise%20amendment/soundsummarychart11-17-15.pdf#page=5">Fairfax County’s 2015 chart</a> lists continuous sound for residential areas in residential districts at 60 dBA from 7 am to 10 pm and 55 dBA overnight. Separately, <a href="https://www.epa.nsw.gov.au/sites/default/files/17p0524-noise-policy-for-industry.pdf#page=62">NSW EPA Table C1</a> specifies a conditional 5 dB tonal correction based on receiver analysis. Ask for one-third octave or narrowband evidence. Broadband levels alone cannot establish a tone. Neither example is applied here.</p>
+      <p>Ask the operator to compare total cooling kWh at the same workload and weather, check inlet temperatures under peak load, and assign maintenance and alarm coverage. See <a href="https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=18">US DOE design guidance</a> and the <a href="#sitecard">model assumptions</a>. The model supplies no energy savings, staff hours or buildability check.</p>
+    </details>
+  </details>
   <div class="card wide" id="evcard" hidden>
     <h2>Site evidence and input dates</h2>
     <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
@@ -977,6 +1069,173 @@ function reportIndex(records, link, esc) {
     (r.twin ? ' · <a href="?twin=' + esc(r.twin) + '">Related model</a>' : '') + '</li>').join('');
 }
 
+// Independent of the editor. Compare stored reference-design levels only.
+// Work in integer tenths, pairing by receiver ID even if serialization order changes.
+const planMeasures = ['quiet','night','wall','berm','veg'];
+const planSides = {N:'North', E:'East', S:'South', W:'West'};
+const planDistances = [50,150,300,600];
+function planStudy(data) {
+  if (data.is_site !== false || data.homes.length) return [];
+  const points = Object.keys(planSides).flatMap(side=>planDistances.map(d=>side+d));
+  const cache = new Map();
+  function levels(mode, id) {
+    const key = mode+'|'+id;
+    if (!cache.has(key)) {
+      const rows = data.results[key]?.receivers || [];
+      const map = new Map(rows.map(r=>[r.id,r]));
+      if (rows.length !== points.length || !points.every(p=>
+        Number.isFinite(map.get(p)?.dba) && Number.isFinite(map.get(p)?.dbc))) return null;
+      cache.set(key,map);
+    }
+    return cache.get(key);
+  }
+  const plans = [];
+  const tenth = x=>Math.round(x*10);
+  for (const {id} of data.variants) {
+    const parts = id.split('+');
+    if (parts.length>3 || !parts.every(k=>planMeasures.includes(k))) continue;
+    const variants = [id];
+    for (const omit of ['night','veg']) if (parts.includes(omit)) {
+      variants.push(...variants.map(v=>v.split('+').filter(k=>k!==omit).join('+') || 'base'));
+    }
+    const drops = Object.fromEntries(points.map(p=>[p,Infinity]));
+    let grid = Infinity, c = Infinity, weakest;
+    for (const mode of ['grid','test']) {
+      const before = levels(mode,'base');
+      for (const variant of variants) {
+        const after = levels(mode,variant);
+        if (!before || !after) return []; // Never reward missing stress cases.
+        for (const p of points) {
+          const a = before.get(p), b = after.get(p);
+          const delta = tenth(a.dba)-tenth(b.dba);
+          if (mode==='grid' && variant===id) grid = Math.min(grid,delta);
+          drops[p] = Math.min(drops[p],delta);
+          c = Math.min(c,tenth(a.dbc)-tenth(b.dbc));
+          if (!weakest || delta<weakest.delta) weakest = {delta,p,mode,variant,from:a.dba,to:b.dba};
+        }
+      }
+    }
+    plans.push({id,parts,grid,stress:weakest.delta,c,drops,weakest});
+  }
+  // A separate grade check holds the other measures fixed. Require the full
+  // five singles, ten pairs and ten triples before comparing designs.
+  const byId = new Map(plans.map(row=>[row.id,row]));
+  if (byId.size!==25 || plans.length!==25) return [];
+  for (const row of plans) if (row.parts.includes('quiet')) {
+    const rest = row.parts.filter(k=>k!=='quiet').join('+');
+    if (rest && !byId.has(rest)) return [];
+    row.standard = rest ? byId.get(rest).stress : 0;
+  }
+  return plans;
+}
+
+function shortlist(plans, cap, skip) {
+  const pool = plans.filter(a=>a.parts.length<=cap && !a.parts.some(k=>skip.includes(k)));
+  const front = pool.filter(a=>!pool.some(b=>
+    b.parts.length<=a.parts.length && b.grid>=a.grid && b.stress>=a.stress &&
+    (b.parts.length<a.parts.length || b.grid>a.grid || b.stress>a.stress)));
+  front.sort((a,b)=>b.stress-a.stress || b.grid-a.grid || a.parts.length-b.parts.length);
+  // A dominated plan can still be the closest competitor on stress alone.
+  const runner = pool.filter(r=>r!==front[0]).sort((a,b)=>b.stress-a.stress)[0];
+  const gap = runner ? front[0].stress-runner.stress : null;
+  // Minima shift at most as much as the largest paired error. Allow 0.1 dB
+  // rounding per paired drop for each competitor, then split the remaining gap.
+  const tolerance = gap>2 ? (gap-2)/20 : null;
+  return {count:pool.length,front,runner,gap,tolerance};
+}
+
+function setupPlans(data) {
+  const plans = planStudy(data);
+  if (!plans.length) return;
+  $('tradeoffs').hidden = false;
+  $('trade-link').hidden = true;
+  const cap = $('plan-cap'), rules = [...$('rules').querySelectorAll('input')];
+  const choices = $('plan-choices');
+  const names = {quiet:'Quiet gear',night:'Slower fans',wall:'Screens',berm:'Berm',veg:'Trees'};
+  const tasks = {
+    quiet:'Request sound power and input kW at equal duty before replacing equipment. Check spares and service terms.',
+    night:'Check cooling reserve and total power at lower fan speed. Assign staff to test automatic overrides and respond to alarms.',
+    wall:'Check airflow, fan power and service access around screens. Inspect gaps after maintenance.',
+    berm:'Check space for a 5 m berm, drainage and who maintains the slopes.',
+    veg:'Verify space for a dense 30 m belt. Plan for establishment, watering and replacements.'
+  };
+  const name = row=>row.parts.map(k=>names[k]).join(' + ');
+  const db = n=>(n/10).toFixed(1);
+  const skip = ()=>rules.filter(el=>el.checked).map(el=>el.value);
+  if (['1','2','3'].includes(Q.get('cap'))) cap.value = Q.get('cap');
+  for (const el of rules) el.checked = (Q.get('skip') || '').split(',').includes(el.value);
+  const design = $('plan-design');
+  if (!design.options.length) {
+    const option = document.createElement('option');
+    option.textContent = data.title;
+    option.value = data.twin;
+    design.options[0] = option;
+  }
+  design.onchange = ()=>{
+    const params = new URLSearchParams({twin:design.value,cap:cap.value,skip:skip().join(',')});
+    location.href = '?'+params+'#tradeoffs';
+  };
+  let shown, selected;
+  function choose(row) {
+    selected = row;
+    $('plan-status').textContent = '';
+    for (const btn of choices.querySelectorAll('button')) btn.setAttribute('aria-pressed',String(btn.dataset.plan===row.id));
+    $('plan-name').textContent = name(row);
+    const w = row.weakest;
+    $('plan-points').innerHTML = '<caption>Stress · drop in dB by distance from fence</caption><thead><tr><th>Side</th>'+
+      planDistances.map(d=>'<th scope="col">'+d+' m</th>').join('')+'</tr></thead><tbody>'+
+      Object.entries(planSides).map(([key,side])=>'<tr><th scope="row">'+side+'</th>'+
+        planDistances.map(d=>{
+          const drop=row.drops[key+d];
+          return '<td class="'+(drop<0?'more':drop===row.stress?'least':'')+'">'+db(drop)+'</td>';
+        }).join('')+'</tr>').join('')+'</tbody>';
+    const missing = row.parts.filter(k=>!w.variant.split('+').includes(k));
+    const state = [w.mode==='grid'?'grid':'generator test',missing.includes('night')?'full fans':'',missing.includes('veg')?'no trees':''].filter(Boolean);
+    $('plan-weak').textContent = 'Smallest drop · '+planSides[w.p[0]]+' '+w.p.slice(1)+' m, '+state.join(', ')+
+      ' · '+w.from.toFixed(1)+' → '+w.to.toFixed(1)+' dBA. The smallest C-weighted drop is '+db(row.c)+' dB.';
+    $('plan-grade').hidden = row.standard==null;
+    $('plan-grade').textContent = row.standard==null ? '' : 'With standard equipment instead, the modeled stress result is '+db(row.standard)+' dB. Verify the ratings first.';
+    $('plan-tasks').innerHTML = row.parts.map(k=>'<p>'+tasks[k]+'</p>').join('');
+    $('plan-margin').textContent = 'If only the modified plan incurred a 5 dB tone correction at the weakest point, the rating difference there would be '+db(row.stress-50)+' dB (original minus plan). Equal corrections cancel. This is arithmetic sensitivity only. The physical sound is unchanged by a rating correction.';
+    $('plan-open').href = '?'+new URLSearchParams({twin:data.twin,mode:'grid',variant:row.id});
+  }
+  function refresh(want) {
+    const excluded = skip();
+    const {front,count,runner,gap,tolerance} = shortlist(plans,Number(cap.value),excluded);
+    shown = front;
+    $('rule-title').textContent = excluded.length ? excluded.length+' ruled out' : 'Rule out options';
+    $('plan-detail').hidden = !count;
+    $('plan-margin').hidden = !count;
+    $('plan-lead').hidden = !runner;
+    if (runner) {
+      $('plan-lead').textContent = 'Across all allowed plans, '+name(front[0])+' and '+name(runner)+
+        ' lead on stress, separated by '+db(gap)+' dB. '+(tolerance==null
+          ? 'The gap is too small to establish a strict lead after rounding.'
+          : 'After allowing for rounding, the first stays ahead if every paired drop is off by less than '+
+            tolerance.toFixed(2)+' dB from other errors. This is a sensitivity test. Actual errors are unknown.');
+    }
+    $('plan-count').textContent = count ? front.length+' shortlisted from '+count+' plans. Select a row to inspect.' : 'All measures excluded. Allow at least one option.';
+    const scale = Math.max(1,...front.flatMap(r=>[r.grid,r.stress]));
+    const bar = n=>'<b>'+db(n)+'<i style="width:'+Math.max(0,n)*100/scale+'%"></i></b>';
+    choices.innerHTML = !count ? '' : '<div class="choice"><span>Minimum drop · dB</span><b>Grid</b><b>Stress</b></div>'+
+      front.map(r=>'<button type="button" class="choice" data-plan="'+r.id+'" aria-label="'+name(r)+', grid '+db(r.grid)+' dB, stress '+db(r.stress)+' dB"><span>'+name(r)+'</span>'+bar(r.grid)+bar(r.stress)+'</button>').join('');
+    if (count) choose(front.find(r=>r.id===want) || front[0]);
+  }
+  choices.onclick = e=>{
+    const btn = e.target.closest('button');
+    if (btn) choose(shown.find(r=>r.id===btn.dataset.plan));
+  };
+  cap.onchange = $('rules').onchange = ()=>refresh();
+  $('plan-copy').onclick = async()=>{
+    const params = new URLSearchParams({twin:data.twin,cap:cap.value,plan:selected.id});
+    if (skip().length) params.set('skip',skip().join(','));
+    const link = new URL('?'+params+'#tradeoffs',location.href);
+    try {await navigator.clipboard.writeText(link.href); $('plan-status').textContent = 'Copied.';}
+    catch { $('plan-status').textContent = link.href; }
+  };
+  refresh(Q.get('plan'));
+}
+
 // Compare like-for-like maxima over the same stored receiver list. These are
 // physical levels, independent of the user's benchmark and rating adjustment.
 function communityLevels(result, homeCount) {
@@ -1008,6 +1267,7 @@ function communityOptions(data, mode) {
 
 function main() {
   const N = evidenceView(window.NOISE), G = N.grid;
+  setupPlans(N);
   // Generic hall equipment labels do not describe these fan layouts.
   const compassOnly = N.twin === 'dowagiac-mi' || N.twin === 'great-oak-aws-manassas';
   if (compassOnly) N.receivers = N.receivers.map(r => ({...r, side:weightSides[r.id[0]]}));
@@ -1549,7 +1809,7 @@ function main() {
     ground.share(p);
     const sample = N.profile_d?.[Number($('distance-step').value)];
     if (sample > 0) p.set('profile_m', sample);
-    history.replaceState(null, '', '?' + p.toString() + location.hash);
+    history.replaceState(null, '', '?' + p.toString() + (location.hash === '#tradeoffs' ? '' : location.hash));
     try { await navigator.clipboard.writeText(location.href); $('ordmsg').textContent = 'Link copied.'; } catch { $('ordmsg').textContent = 'URL updated in address bar.'; }
   };
   $('copybrief').onclick = async () => {
