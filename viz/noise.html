@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Site noise study</title>
+<title>Community noise · Site models</title>
 <style>
   :root { color-scheme:light; --bg:#eef1f4; --panel:#fff; --ink:#17212b; --mute:#5b6875; --line:#d5dbe1; --accent:#0b6bcb;
     --field:#fff; --rule:#edf0f3; --selbg:#f1f6fc; --chip:#f1f6fc; --chipline:#cfe0f3; --bad:#b3261e; --good:#1f6b3a; }
@@ -259,16 +259,86 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #report-study summary { cursor:pointer; font-weight:600; padding:10px 0; }
   #places { margin:0; padding-left:24px; }
   #places li { padding:6px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+  main.community-home > :not(#community,.home) {display:none!important}
+  main.community-home {max-width:1080px}
+  #twin {letter-spacing:-.025em;font-size:clamp(19px,2.3vw,27px);line-height:1.18;margin:8px 0 12px}
+  #resident {display:grid;grid-template-columns:minmax(230px,2fr) minmax(0,3fr);gap:12px;align-items:start}
+  .resident-lead {grid-row:span 2;min-width:0}
+  #local-source {font-size:13px;line-height:1.35}
+  #local-source a {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+  #local-level {border-radius:16px;background:#103f43;color:#fff;padding:22px;display:grid;gap:14px;font-size:16px}
+  #resident small {display:block;font-weight:500;font-size:12px;color:var(--mute)}
+  #local-level b {display:block;font-size:15px;margin:6px 0;color:#ffe2ab}
+  #local-level strong {display:block;letter-spacing:-.04em;font:500 58px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+  #local-level strong span {font:500 18px system-ui;letter-spacing:0}
+  #local-level small {color:#daeee9;font-size:13px}
+  #alternatives {border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+  #alternatives p {padding:12px}
+  #alternatives .compare-head,.option {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
+  #alternatives .compare-head span {color:var(--mute);font-size:12px;text-align:right}
+  .option {width:100%;cursor:pointer;text-align:left;min-height:48px;background:transparent;color:inherit;border:none;border-top:1px solid var(--line);font-size:14px;line-height:1.32;font-family:inherit;font-weight:600}
+  .option:hover,.option[aria-pressed=true] {background:var(--selbg);box-shadow:inset 4px 0 var(--accent)}
+  .option:focus-visible {outline:3px solid var(--accent);outline-offset:-4px}
+  .option .delta {color:var(--good);white-space:nowrap;text-align:right;min-width:82px;font-variant-numeric:tabular-nums}
+  .option .delta i {display:block;height:4px;border-radius:2px;background:currentColor;margin:5px 0 0 auto}
+  #resident .rise {color:var(--bad)}
+  #option-info {font-size:13px;margin:0}
+  #option-info summary {cursor:pointer;color:var(--accent);padding:10px 0;min-height:44px}
+  .local-actions {display:flex;flex-wrap:wrap;align-items:center;gap:0 15px;margin:0 0 8px;font-size:13px}
+  .local-actions :is(button,a) {min-height:44px;display:inline-flex;align-items:center}
+  #copy-status:empty {display:none}
+  .local-actions button,#alternatives [data-reset] {background:#12594f;color:white;font:inherit;font-weight:600;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+  #evcard {margin:5px 0 10px}
+  #evfresh {font-size:14px;color:var(--ink)}
+  .fold,#study-editor {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:8px 0}
+  .fold > summary,#study-editor > summary {display:list-item;cursor:pointer;font-weight:600;padding:12px 0;min-height:46px}
+  .fold[open],#study-editor[open] {padding-bottom:12px}
+  @media(max-width:740px){
+    main {padding:10px}
+    #resident {display:block}
+    #local-level {display:flex;flex-wrap:wrap;padding:12px;gap:4px;margin-bottom:0;font-size:13px}
+    #local-level div {width:100%}
+    #local-level strong {font-size:40px}
+    #local-level small {font-size:12px}
+    #local-level b {font-size:13px;margin:2px 0}
+    .option,#alternatives .compare-head {padding:7px 10px}
+    .local-actions {gap:0 10px}
+    .fold .card {padding:8px}
+    .fold,#study-editor {padding-inline:8px}
+  }
 </style>
 </head>
 <body>
 <main>
   <a class="home" href="../" style="display:inline-block;font-size:13px;margin-bottom:8px;color:var(--accent);text-decoration:none">&larr; All models</a>
-  <h1>Data center noise: how far should homes be?</h1>
-  <div class="sub" id="twin"></div>
+  <div id="community" data-page="site"><a href="national.html">Find a community</a></div>
+  <h1 id="twin"></h1>
+  <section id="resident" data-primary-result tabindex="-1" aria-label="Local model and options">
+    <div class="resident-lead">
+      <div id="local-level" aria-live="polite"></div>
+      <div id="local-source"></div>
+      <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Map &amp; paths</a><span id="copy-status" role="status"></span></div>
+    </div>
+    <div id="alternatives"></div>
+    <div id="option-info">
+      <small id="option-note"></small>
+      <details><summary>What to ask before choosing an option</summary>
+        <p id="option-description"></p><p id="option-scope"></p>
+        <p>dBA weights sound by frequency to reflect hearing sensitivity. Each difference in dB compares the highest modeled level with the original layout under the same operating conditions. A minus sign means a lower maximum. Ask for results at the specific places you use.</p>
+        <p>Ask the operator for guaranteed sound power at design load. Check cooling capacity for slower fans, available land for berms and trees, and barrier height and airflow. Moving equipment can shift sound to another neighborhood. These options have not been checked for buildability.</p>
+        <a href="#sitecard">Inspect source assumptions</a> · <a href="#optsec">Mitigation evidence</a>
+      </details>
+    </div>
+  </section>
+  <div class="card wide" id="evcard" hidden>
+    <h2>Site evidence and input dates</h2>
+    <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
+    <div class="scroll"><table id="evtbl"></table></div>
+  </div>
+  <details class="fold" id="benchmarks"><summary>Benchmark, setback &amp; sound sources</summary>
+  <div class="tiles" id="ans" aria-live="polite" tabindex="-1"></div>
 
-  <div class="tiles" id="ans" aria-live="polite" data-primary-result tabindex="-1"></div>
-
+  </details>
   <details class="scenario-editor" id="study-editor" data-scenario-editor="study" open>
     <summary>Edit site &amp; scenario <span class="scenario-state" data-scenario-state></span></summary>
   <div class="controls">
@@ -299,6 +369,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </div>
     <button type="button" class="return-results" data-return-results>View updated results</button>
   </details>
+  <details id="map-study" class="fold"><summary>Site map, distance paths &amp; setback table</summary>
   <div class="grid">
     <div class="card">
       <h2>How does sound vary around the site?</h2>
@@ -365,6 +436,8 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </div>
   </div>
 
+  </details>
+  <details class="fold"><summary>Ground, frequency &amp; measurement studies</summary>
   <section class="card wide" id="ground-study" aria-labelledby="ground-title" hidden>
     <div class="ground-heading">
       <div>
@@ -449,11 +522,8 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <p>Using A alone, 54 pairs could span the 125 Hz reference and 65 could span the 250 Hz reference. Adding C narrowed the possibilities. These mathematical alternatives ignore equipment-specific spectral shapes. The counts cannot validate the model or establish a tone.</p>
     </details>
   </section>
-  <div class="card wide" id="evcard" hidden>
-    <h2>Site evidence and input dates</h2>
-    <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
-    <div class="scroll"><table id="evtbl"></table></div>
-  </div>
+  </details>
+  <details class="fold"><summary>Equipment assumptions &amp; site evidence</summary>
   <div class="card wide" id="sitecard" hidden>
     <h2>This site: what is known, what is assumed</h2>
     <div class="grid" style="margin-top:6px">
@@ -464,6 +534,8 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div class="note" id="ordnote"></div></div>
     </div>
   </div>
+  </details>
+  <details class="fold"><summary>Diesel &amp; background sound studies</summary>
   <section class="card wide" id="diesel-study" aria-labelledby="diesel-title" hidden>
     <div class="kicker">Six-site study · Modeled home proxies</div>
     <h2 id="diesel-title">When could walls beat quieter equipment?</h2>
@@ -534,6 +606,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <p>Source · Bollard Acoustical Consultants, California Energy Commission filing TN 245768 · <a href="https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=79971&amp;tn=245768#page=11">Survey method and Table 3</a> · <a href="https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=79971&amp;tn=245768#page=28">Appendix C, pp. 28–31</a></p>
     </details>
   </section>
+  </details>
   <details class="card wide" id="optsec"><summary>Other ways to cut noise, with sources</summary>
     <div class="note" style="margin:8px 0">Design, land and operating options from government filings, standards and manufacturer data. "In the model" marks the ones the mitigation boxes above compute; the rest are listed with their published effect.</div>
     <div class="scroll"><table id="opts"></table></div>
@@ -583,6 +656,8 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </aside>
 </main>
 <script src="evidence-view.js" defer></script>
+<script src="../data/noise-national.js" defer></script>
+<script src="../data/noise-cases.js" defer></script>
 <script src="results-layout.js" defer></script>
 <script src="../data/sat-overlay.js"></script>
 <script src="../data/source_options.js"></script>
@@ -598,17 +673,19 @@ s.src = '../data/noise-' + TWIN_ID + '.js';
 s.onload = main;
 s.onerror = () => {      // no results for this model yet: say so plainly and hide the empty charts
   document.getElementById('twin').innerHTML = 'No noise model for this site yet. Pick another site below, or see <a href="national.html">the national screen</a>.';
-  document.querySelectorAll('#ans, #headline, main > .grid, main > details:not(#study-editor), #sitecard').forEach(e => { e.hidden = true; e.style.display = 'none'; });
+  document.querySelectorAll('#resident, .local-actions, #ans, #headline, main > .grid, main > details:not(#study-editor), #sitecard').forEach(e => { e.hidden = true; e.style.display = 'none'; });
   document.querySelectorAll('#study-editor > .controls > :not(:first-child)').forEach(e => { e.style.display = 'none'; });
 };
-document.head.appendChild(s);
+// The community landing page does not need a multi-megabyte example payload.
+const loadStudy = Q.has('twin') || location.hash || [...Q.keys()].some(k=>k!=='area');
+if (loadStudy) document.head.appendChild(s);
 const ix = document.createElement('script');
 ix.src = '../twins/index.js';
 ix.onload = () => { const sel = document.getElementById('twinsel'); sel.innerHTML = (window.TWINS || []).map(t => '<option value="' + t.id + '"' + (t.id === TWIN_ID ? ' selected' : '') + '>' + t.title + '</option>').join('');
   sel.onchange = () => { location.search = '?twin=' + sel.value; };
   [...sel.options].forEach(o => fetch('../data/noise-' + o.value + '.js', {method: 'HEAD'})     // mark sites with no results yet
     .then(r => { if (!r.ok) { o.disabled = o.value !== TWIN_ID; o.textContent += ' (no model yet)'; } }).catch(() => {})); };
-document.head.appendChild(ix);
+if (loadStudy) document.head.appendChild(ix);
 
 const STEPS = [35, 40, 45, 50, 55, 60, 65, 70];
 const COLS = ['#f4f7fa', '#dbe8f3', '#bfdcd0', '#dbe8a2', '#f6dd7e', '#f4b265', '#e98152', '#d04a41', '#8d1d3b'];
@@ -639,6 +716,7 @@ function drawIsoContour(ctx, grid, nx, ny, level, toX, toY) {
 }
 let VIEW = 'safe', UNIT = Q.get('u') === 'ft' ? 'ft' : 'm', HOVER = null, LEGEND_BANDS = '', SNAPMSG = '';
 const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? 'above at 6,562 ft' : 'above at 2 km') : dd === 0 ? (UNIT === 'ft' ? '0 ft' : '0') : UNIT === 'ft' ? Math.round(dd * 3.28084).toLocaleString('en-US') + ' ft' : dd + ' m';
+const setbackText = d => d === 0 ? 'No samples above' : fmtDist(d);
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
 const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
@@ -899,6 +977,35 @@ function reportIndex(records, link, esc) {
     (r.twin ? ' · <a href="?twin=' + esc(r.twin) + '">Related model</a>' : '') + '</li>').join('');
 }
 
+// Compare like-for-like maxima over the same stored receiver list. These are
+// physical levels, independent of the user's benchmark and rating adjustment.
+function communityLevels(result, homeCount) {
+  if (!result) return null;
+  const values = homeCount ? result.homes : ['W','E','N','S'].map(side =>
+    result.receivers?.find(r => r.id === side+'150')?.dba);
+  if (values?.length !== (homeCount || 4) || !values.every(Number.isFinite)) return null;
+  return values.map(x => Math.round(10*x));
+}
+
+function communityOptions(data, mode) {
+  const n = data.homes.length, base = communityLevels(data.results[mode+'|base'], n);
+  if (!base) return [];
+  const layouts = new Set(data.layouts.map(l => l.id));
+  const rows = [];
+  for (const {id} of data.variants) {
+    const values = communityLevels(data.results[mode+'|'+id], n);
+    if (!values) continue;
+    const parts = id.split('+');
+    const group = id === 'base' ? 'Baseline' : parts.length > 1 ? 'Package' :
+      layouts.has(id) ? 'Layout' : 'Single change';
+    const peak = Math.max(...values);
+    rows.push({id, group, peak, change:peak - Math.max(...base),
+      higher:values.filter((x,i) => x > base[i]).length, count:parts.length});
+  }
+  // Stable variant order breaks remaining ties after fewer increases and fewer measures.
+  return rows.sort((a,b) => a.peak-b.peak || a.higher-b.higher || a.count-b.count);
+}
+
 function main() {
   const N = evidenceView(window.NOISE), G = N.grid;
   // Generic hall equipment labels do not describe these fan layouts.
@@ -910,7 +1017,7 @@ function main() {
   if (N.kinds.chiller?.name === 'Mining fan bank') sourceNames.chiller = 'mining fans';
   if (N.kinds.diesel?.name.startsWith('Gas engine')) sourceNames.diesel = 'gas engines';
   const nearest = nearestHome(N.homes, N.site.fence);
-  $('twin').textContent = N.title;
+  $('twin').textContent = N.title.replace(': a real site, estimated','');
   $('mode').innerHTML = N.modes.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
   const MIT = N.mitigations || [];
   $('basel').textContent = N.base_label || 'As modelled';
@@ -1052,13 +1159,67 @@ function main() {
       $('distance-home').textContent = message;
     }
   }
+  const plainNames = {quiet:'Quiet equipment', night:'Slower fans', wall:'Screens', berm:'Berm',
+    veg:'Tree belt', inner:'Inner yard', far:'Move equipment', courtyard:'Courtyard', base:'Original layout'};
+  const shortName = id => id.split('+').map(k=>plainNames[k] || k).join(' + ');
+  function showCommunity(m, v, result) {
+    const n = N.homes.length, values = communityLevels(result, n);
+    const label = N.modes.find(x=>x.id===m).label;
+    const region = n ? (n===1?'One estimated home location':'Highest of '+n+' modeled home locations') : 'Highest of four points 150 m from the fence · no home sample';
+    const db = x => (x/10).toFixed(1);
+    const needs = [];
+    if (v.includes('night')) needs.push('spare cooling capacity');
+    if (v.includes('berm')) needs.push('space for a 5 m berm');
+    if (v.includes('veg')) needs.push('a 30 m tree belt');
+    if (v.includes('wall')) needs.push('barrier clearance');
+    if (v.includes('quiet')) needs.push('verified equipment ratings');
+    if (N.layouts.some(l=>v.split('+').includes(l.id))) needs.push('a new site layout');
+    $('local-level').innerHTML = '<div><small>Modeled · '+escL(label)+'</small><strong>'+
+      (values ? db(Math.max(...values))+' <span>dBA</span>' : 'Unavailable')+'</strong></div>'+
+      '<div>'+region+'<b>'+escL(shortName(v))+'</b>'+(needs.length?'<small>Check for '+needs.join(', ')+'.</small>':'')+'<small>Modeled facility sound only. No measurement, background sound or rating penalty.</small></div>';
+    const output = $('alternatives');
+    $('option-info').hidden = METH !== 'iso' || !values;
+    if (METH !== 'iso') {
+      output.innerHTML = '<p>'+escL(methodLabels[METH])+'. Alternatives use the default ground method. <button type="button" data-reset>Compare on default ground</button></p>';
+      return;
+    }
+    const rows = communityOptions(N,m);
+    const options = ['Baseline','Single change','Layout','Package'].map(key=>rows.find(r=>r.group===key)).filter(Boolean);
+    const current = rows.find(r=>r.id===v);
+    if (!current) {output.textContent='No matched comparison available.';return;}
+    if (!options.includes(current)) options.push({...current,group:'Custom'});
+    const scale = Math.max(1,...options.map(r=>Math.abs(r.change)));
+    const change = r => r.change === 0 ? 'No change' : (r.change > 0 ? '+' : '−')+db(Math.abs(r.change))+' dB';
+    output.innerHTML = '<div class="compare-head"><b>What could help?</b><span>Highest vs. original</span></div>'+
+      options.map(r=>'<button class="option" type="button" aria-pressed="'+(v===r.id)+'" data-option="'+escL(r.id)+'">'+
+        '<span><small>'+r.group+(v===r.id?' · Selected':'')+'</small>'+escL(shortName(r.id))+
+        (r.higher?'<small class="rise">'+r.higher+' of '+values.length+' points get louder</small>':'')+'</span>'+
+        '<span class="delta'+(r.change>0?' rise':'')+'">'+(r.id==='base'?db(r.peak)+' dBA':change(r))+
+        '<i style="width:'+100*Math.abs(r.change)/scale+'%"></i></span></button>').join('');
+    $('option-note').textContent = 'Lowest maximum per group across '+rows.length+' saved scenarios. Select a row to preview. Feasibility is unverified.';
+    $('option-scope').textContent = current.higher+' of '+values.length+' sampled points get louder than the original layout. ' +
+      'The loudest point can change. Ties favor fewer increases, then fewer changes, then saved order. Differences use stored tenths. Small changes may be within model uncertainty.';
+    $('option-description').textContent = v==='base' ? 'Select a row to see its assumptions.' :
+      N.variants.find(x=>x.id===v).desc;
+  }
+  $('alternatives').onclick = event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const id = button.dataset.option || 'base';
+    if (!button.dataset.option) { METH='iso'; $('method').value='iso'; }
+    SNAPMSG=''; setV(id); draw(); methodsTable();
+    $('alternatives').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  };
+
   function draw() {
+    $('copy-status').textContent = '';
     if (METH !== 'iso') setV('base');
     document.querySelectorAll('#mitig input').forEach(i => { i.disabled = METH !== 'iso'; }); $('layout').disabled = METH !== 'iso';
     // real sites compute a moved layout alone and with every mitigation together: snap other choices to the nearer of the two
     if (!N.variants.some(x => x.id === curV())) { const l = $('layout').value, allm = MIT.map(x => x.id).join('+'), nOn = document.querySelectorAll('#mitig input:checked').length;
       const want = nOn * 2 >= MIT.length && allm ? allm + '+' + l : l; setV(N.variants.some(x => x.id === want) ? want : l); SNAPMSG = 'At this site a moved layout is computed on its own and with every mitigation together, so the boxes were set to the nearer of those. '; }
     const m = $('mode').value, v = curV(), R = res(m, v), geo = N.geometry[v];
+    showCommunity(m, v, R);
     weightDistance.innerHTML = offsets.map(d =>
       '<option value="' + d + '">' + fmtDist(d) + '</option>').join('');
     weightDistance.value = String(offset);
@@ -1155,7 +1316,7 @@ function main() {
     renderProfile(R, LIM, PEN);
     const LIMV = LIM, SD = ['W', 'E', 'N', 'S'], SL = { W: 'West', E: 'East', N: 'North', S: 'South' };
     const sb = r => SD.map(sd => setback(r.profiles && r.profiles[sd], LIMV)), worstOf = a => Math.max(...a.map(x => x ?? 0));
-    const fm = dd => fmtDist(dd), baseSb = sb(defaultResult(m, 'base')), baseW = worstOf(baseSb);
+    const fm = setbackText, baseSb = sb(defaultResult(m, 'base')), baseW = worstOf(baseSb);
     const ALLV = MIT.length > 1 ? MIT.map(x => x.id).join('+') : null;
     const LAYV = LAYS.map(x => x.id), ALLL = LAYV.map(l => (ALLV || MIT.map(x => x.id).join('+') || '') ? (ALLV || MIT.map(x => x.id).join('+')) + '+' + l : null).filter(id => id && N.variants.some(x => x.id === id));
     const rowsV = ['base'].concat(MIT.map(x => x.id), ALLV ? [ALLV] : [], LAYV, ALLL);
@@ -1166,16 +1327,16 @@ function main() {
     $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Modeled setback</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(defaultResult(m, id)), w = worstOf(a), dlt = w - baseW;
       return '<tr data-v="' + id + '"' + (METH === 'iso' && id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
     $('cmp').querySelectorAll('tr[data-v]').forEach(tr => { tr.onclick = () => { if (METH === 'iso') { setV(tr.dataset.v); draw(); } }; });
-    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + '. Each path uses the next sample after the last one above, or zero if none are above. The largest distance counts. ' + (METH === 'iso' ? 'Click a line to show it on the map.' : 'Switch to the default formula to preview rows on the map.');
+    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + '. Each path uses the next sample after the last one above, or “No samples above” if none exceeded it. The largest distance counts. ' + (METH === 'iso' ? 'Click a line to show it on the map.' : 'Switch to the default formula to preview rows on the map.');
     const vv = N.variants.find(x => x.id === v), cur = worstOf(sb(R)), hl = (R.homes || []), over = hl.filter(x => x > LIMV).length;
     { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(defaultResult(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(defaultResult(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = gapTenths(r150) / 10;
       $('lfsummary').innerHTML = 'C level on a side with highest A (150 m, ' + weightSides[r150.id[0]] + ') · <b>' + r150.dbc.toFixed(1) + ' dB(C)</b> (C&minus;A = ' + caGap.toFixed(1) + ' dB)' + (caGap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '');
-      const fmtm = w => fmtDist(w);
+      const fmtm = setbackText;
       $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Modeled setback</span><b>' + fmtm(cur) + '</b><span>sampled from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + ' · <a href="#distance-study">Inspect paths</a></span></div>'
         + (hl.length ? '<div class="tile ' + (over ? 'bad' : 'good') + '"><span>Included homes over ' + LIM_RAW + ' dB(A)</span><b>' + over + ' of ' + hl.length + '</b><span>on the map, in this case' + (PEN ? ' (+5 tonal)' : '') + '</span></div>'
                      : '<div class="tile"><span>Highest A at 150 m' + (PEN ? ' (+5 rating)' : '') + '</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB above benchmark' : 'at or below benchmark') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
-        + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">Default only</b><span>Switch to the default ground formula to compare mitigations</span></div>'
-           : '<div class="tile good"><span>Best single step</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'none helps' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
+        + (METH !== 'iso' ? '<div class="tile"><span>Mitigation comparison</span><b style="font-size:15px">Default only</b><span>Switch to the default ground formula to compare mitigations</span></div>'
+           : '<div class="tile good"><span>Shortest setback · one change</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'No shorter setback' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
         + '<div class="tile"><span>Top source by A · ' + weightSides[r150.id[0]] + '</span><b style="font-size:17px">' + esc((sourceNames[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + caGap.toFixed(1) + ' dB at 150 m</span><a href="#weighting">Compare sides</a></div>'; }
     { const sn = N.site_note || '', cut = sn.length > 320 ? sn.indexOf('. ', 160) : -1;    // a long note: first sentences, the rest folded
       $('headline').innerHTML = cut > 0 ? esc(sn.slice(0, cut + 1)) + ' <details class="more"><summary>More about this model</summary>' + esc(sn.slice(cut + 2)) + '</details>' : esc(sn); }
@@ -1229,7 +1390,7 @@ function main() {
   if (hasM('outage') && !N.is_site) out.push(() => 'A utility outage on diesel raises the west side to ' + f0(d('outage', 'base', 'W150')) + ' dB(A) at 150 m and ' + f0(d('outage', 'base', 'W300')) + ' at 300 m.');
   if (hasM('gas_recip') && hasM('gas_turbine') && !N.is_site) out.push(() => 'If gas plant ran the site (not part of the design), gas engines would give ' + f0(d('gas_recip', 'base', 'W150')) + ' and gas turbines ' + f0(d('gas_turbine', 'base', 'W150')) + ' dB(A) at 150 m, day and night, where diesel sets run a few hours a year.');
   const has = id => N.variants.some(x => x.id === id), ALL0 = (N.mitigations || []).map(x => x.id).join('+');
-  if (has('night')) out.push(() => 'Slowing cooling fans at night takes ' + f0(gain('grid', 'night', 'E150')) + ' dB off normal running at 150 m east, at no build cost; it needs spare cooling capacity on warm nights.');
+  if (has('night')) out.push(() => 'Slowing cooling fans at night takes ' + f0(gain('grid', 'night', 'E150')) + ' dB off normal running at 150 m east. This assumes spare cooling capacity on warm nights.');
   if (has('quiet')) out.push(() => 'With quieter equipment, the modelled A-weighted reductions at 150 m are ' + f0(gain('outage', 'quiet', 'W150')) + ' dB west during an outage and ' + f0(gain('grid', 'quiet', 'E150')) + ' dB east on grid power. The outage result depends on the assumed diesel sound power reduction. Verify the equipment and exhaust package before using that estimate.');
   if (has('courtyard')) out.push(() => 'Moving the generators into a courtyard as tall as the hall takes ' + f0(gain('outage', 'courtyard', 'W150')) + ' dB off the diesel case at 150 m west: exhaust outlets near the roofline still clear it, and sound reflects between the walls.');
   if (has('wall')) out.push(() => 'With equipment screens, the modelled A-weighted reductions at 150 m are ' + f0(gain('outage', 'wall', 'W150')) + ' dB west during an outage and ' + f0(gain('grid', 'wall', 'E150')) + ' dB east on grid power. Screening varies with source height, frequency and the paths over and around the walls.');
@@ -1263,16 +1424,16 @@ function main() {
   $('reflev').innerHTML = '<tr><th>Use</th><th>dB(A)</th><th>Basis</th></tr>' + REF.map(r => '<tr><td>' + esc(r.label) + ' <span class="tag">' + r.confidence + '</span></td><td>' + r.dba + '</td><td class="lt" style="font-size:12px">' + esc(r.basis) + ' ' + link(r.url) + '</td></tr>').join('');
   $('measnote').textContent = N.measurement_note || '';
   const setback = (prof, L) => sampleSetback(prof, N.profile_d, L);
-  const fmtD = dd => dd === 0 ? 'at the fence' : fmtDist(dd);
+  const fmtD = setbackText;
   function siting(m, v, R) {
     const L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN; $('limval').textContent = L_RAW;
     const p = REF.find(r => r.id === $('preset').value); $('presetbasis').textContent = p ? p.basis : 'Custom level.';
     if (!R.profiles) { $('setback').innerHTML = '<tr><td>Re-run tools/noise.py to add distance profiles.</td></tr>'; return; }
     const rows = Object.keys(SIDE).map(sd => ({ sd, dd: setback(R.profiles[sd], L) }));
     $('setback').innerHTML = '<tr><th>Side</th><th>Sampled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + '</th><th>150 m ' + (PEN ? 'rating' : 'level') + ' (dBA)</th></tr>' + rows.map(r => '<tr><td>' + SIDE[r.sd] + '</td><td>' + fmtD(r.dd) + '</td><td>' + (at(R, r.sd + '150').dba + PEN).toFixed(0) + '</td></tr>').join('');
-    $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. The setback is the next sample after the last one above the benchmark. At the fence means no sample was above. If the final sample is above, the distance remains unknown. Closer samples can also fall below.';
+    $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. The setback is the next sample after the last one above the benchmark. “No samples above” means every sample, including the fence sample, was at or below the benchmark. This cannot establish a safe building distance. If the final sample is above, the distance remains unknown. Closer samples can also fall below.';
     const worst = rows.reduce((a, b) => (b.dd > a.dd ? b : a)), out = [];
-    out.push('With this case and layout, the modeled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' is ' + fmtD(worst.dd) + (worst.dd ? ' on the ' + SIDE[worst.sd].toLowerCase() + ' midpoint path.' : '.'));
+    out.push('With this case and layout, the modeled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' is ' + (worst.dd === 0 ? 'zero because no samples exceeded the benchmark' : fmtD(worst.dd)) + (worst.dd ? ' on the ' + SIDE[worst.sd].toLowerCase() + ' midpoint path.' : '.'));
     for (const r of REF.filter(x => x.id !== (p && p.id)).slice(0, 7)) {
       const dd = Math.max(...Object.keys(SIDE).map(sd => setback(R.profiles[sd], r.dba - PEN)).map(x => x ?? 0));
       out.push(r.label + ' (' + r.dba + ' dB(A)): ' + fmtD(dd) + ' across the four paths.'); }
@@ -1321,7 +1482,7 @@ function main() {
     if (!LAY.points) return;
     const k = cv.width / (G.nx * G.cell); let best = null, bd = 1e9;
     for (const r of N.receivers) { const dx = (r.x - G.x0) * k - sx, dy = cv.height - (r.z - G.z0) * k - sy, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = r; } }
-    if (best && bd < 900) { $('recsel').value = best.id; draw(); $('worked').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+    if (best && bd < 900) { $('worked').closest('details').open = true; $('recsel').value = best.id; draw(); $('worked').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
   // ---------- hover: what is under the pointer, where it is, and whether homes could go there ----------
   const SIDES = ['west', 'east', 'south', 'north'];
   function whereIs(x, z) { const f = N.site.fence, dx = x < f[0] ? f[0] - x : x > f[2] ? x - f[2] : 0, dz = z < f[1] ? f[1] - z : z > f[3] ? z - f[3] : 0;
@@ -1362,7 +1523,7 @@ function main() {
     const m = $('mode').value, L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN, SD2 = ['W', 'E', 'N', 'S'];
     const live = k => { const r = N.results[m + '|base' + (k === 'iso' ? '' : '@' + k)]; if (!r) return ['', ''];
       const w = Math.max(...SD2.map(sd => setback(r.profiles?.[sd], L) ?? 0));
-      return [fmtDist(w), (r.homes || []).length ? r.homes.filter(x => x > L).length + ' of ' + r.homes.length : '&ndash;']; };
+      return [setbackText(w), (r.homes || []).length ? r.homes.filter(x => x > L).length + ' of ' + r.homes.length : '&ndash;']; };
     const rows = [
       ['iso', 'Default formula', 'Selected operating case', 'Simplified ground and separate reflection term', 'Default for all mitigation rows'],
       ['lbnl', 'Mixed ground +2 dB', 'Selected operating case', 'General formula, G = 0.5 with a uniform +2 dB', 'Parameter comparison inspired by wind research'],
@@ -1396,7 +1557,7 @@ function main() {
     const SD = ['W', 'E', 'N', 'S'], cur = Math.max(...SD.map(sd => setback(R.profiles && R.profiles[sd], limRaw - pen) ?? 0));
     const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
     const hl = R.homes || [], over = hl.filter(x => x > limRaw - pen).length;
-    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${methodLabels[METH]}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence (next sample after last above, zero if none above): ${cur === Infinity ? 'still above at final 2 km sample (6,562 ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
+    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${methodLabels[METH]}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence (next sample after last above, zero if none above): ${cur === 0 ? 'No samples above the benchmark. This does not establish a safe distance.' : cur === Infinity ? 'still above at final 2 km sample (6,562 ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
     try { await navigator.clipboard.writeText(txt); $('ordmsg').textContent = 'Brief copied.'; } catch { $('ordmsg').textContent = 'Clipboard blocked.'; }
   };
   $('playaudio').onclick = () => {
@@ -1431,6 +1592,11 @@ function main() {
           '<tr><td>' + esc(r.date) + '</td><td class="lt"><b>' + esc(r.value) + '</b> ' + (r.is_model ? '<span class="tag">model</span>' : '<span class="tag">reported claim</span>') + '</td><td class="lt" style="font-size:12px">' + esc(r.metric || '') + (r.distance_m ? ' (' + fmtDist(r.distance_m) + ')' : '') + '</td><td class="lt" style="font-size:12px">' + link(r.url, r.source || 'source') + ' <span class="tag">' + esc(r.confidence || '') + '</span></td></tr>').join('')
         : '<tr><td class="lt" style="font-size:12px">No public field acoustic readings compiled for this site yet. See the freshness note above for recent permitting and equipment updates.</td></tr>';
     } }
+  $('map-study').addEventListener('toggle', () => { if ($('map-study').open) draw(); });
+  $('local-share').onclick = async () => {
+    await $('shareurl').onclick();
+    $('copy-status').textContent = $('ordmsg').textContent;
+  };
   draw(); methodsTable();
   window.__ready = true;
 }
