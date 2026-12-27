@@ -89,6 +89,12 @@
   }
   for(const [id,name] of Object.entries(examples)) add(name,'Reference design',id,studyUrl(id),'Example',{twin:id});
   if (studying) {
+    const design = document.getElementById('plan-design');
+    if (design) {
+      design.innerHTML = Object.entries(examples).map(([id,label])=>
+        '<option value="'+safe(id)+'">'+safe(label)+'</option>').join('');
+      design.value = twin || 'gb300-nvl72-hall';
+    }
     const local = document.getElementById('local-source');
     const report = cases.find(c=>c.twin===twin);
     const source = report?.measured?.match(/https:\/\/\S+$/)?.[0] || report?.url;
@@ -175,7 +181,7 @@
     <path fill="#0c363a" d="M0 210q95-34 227-26t253-13v39"/><g fill="#278375"><path d="M218 183l23-77 23 77m166-3 22-97 24 97"/><circle cx="264" cy="163" r="18"/></g></svg>`;
   const library = '<details><summary>All '+national.modelled.length+' full models</summary><div class="cards">'+
     national.modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
-  const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall">Example model</a></div>';
+  const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
   const chosen=choices.find(r=>!r.target.startsWith('noise.html?')&&r.target===url.searchParams.get('area'));
   host.innerHTML = (studying || chosen ? '<div class="short">'+finder+'</div>' :
     '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Find your community</h1><p>Explore local reports, modeled sound and ways to reduce it.</p>'+finder+'</div>') +
