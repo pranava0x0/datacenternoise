@@ -34,14 +34,22 @@ The filing's pp. 4–5 report ambient samples at one-second intervals summarized
 
 The [model checks](../viz/national.html#s-checks) use stored model values. The ranges in the screen column come from quiet and loud equipment assumptions. The [case list](../viz/national.html#s-cases) summarizes reported actions. Neither table pairs a model result with a field reading.
 
-Both tables previously displayed text from fields named `measured`. For two site IDs, the viewer now supplies the following source context in both tables, including after filtering.
+The legacy `measured` field contains free text. PR #12 corrected two sites in the viewer. The national JSON and JavaScript records now carry the same qualifications, plus a source locator and link for direct consumers.
 
 - **Dowagiac** (`dowagiac-mi`). [Complaint ¶25, pp. 4–5](https://storage.courtlistener.com/recap/gov.uscourts.miwd.120988/gov.uscourts.miwd.120988.1.0.pdf#page=5) makes a conditional allegation about community noise without adequate mitigation. The historical entries misclassified it as a reading outside homes. The paragraph gives no measured home level or receiver location.
 - **Great Oak** (`great-oak-aws-manassas`). The [county-hosted community presentation, slide 9](https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=9) shows 25-point averages. The historical entries attributed levels to a receiver about 180 m away. The chart cannot verify that location or isolate a change from fan work at a matched receiver. See the [source audit and PDF hashes](report-evidence.md).
 
 The two case summaries also omit a personal name and a claim about violation levels. Their action tags, original reporting links and filter membership are unchanged. The presentation guard uses site IDs so similar wording in unrelated records remains intact.
 
-**Historical data.** The original wording remains in `data/noise-cases.json` and its JavaScript mirror (`measured`), and in `data/noise-national.json` and its JavaScript mirror (`checks[].measured`). The latter originates in `MEASURED` in `tools/screen_national.py`. Direct consumers of those files still receive the historical text. The page overrides only its presentation. A rebuild from that generator alone will retain the old wording.
+**Evidence projection.** The original national records are preserved at PR #12 commit `da7e79210f9cf6c15f91ac360fab379f7ab1de18` and pinned by `extraction.json`. Only text for the two IDs above changed. Select by `twin`, regardless of row order.
+
+- The authored case list is `data/noise-cases.json` in this checkout. Its `measured` and `action` fields changed for both records. The existing `url` identifies the reporting on the action. The primary acoustic source is linked in the evidence text. The action reports have not been independently reverified.
+- In `tools/screen_national.py`, `site_checks` reads the pair `MEASURED[twin]` as descriptive text and optional numeric level. Only the first element changed for each site. All 14 `checks[].measured_dba` values remain null. The fit uses only `screen_dba` and `full_model_dba`.
+- The separate site archive `research/datasets/measured-noise-readings.json` and its mirror `data/measured_evidence.js` still contain historical interpretations. Neither feeds the national projection. Use the [source audit](report-evidence.md) for those records.
+
+**Replay without a solver run.** Read `data/noise-national.json` from the pinned commit. For each check, assign only `row["measured"] = MEASURED.get(row["twin"], (None, None))[0]` from the corrected generator. Serialize with Python `json.dumps` defaults and `indent=0`. Use `indent=1` for the corrected 20-case array. Neither JSON file has a final newline. Produce each mirror with `"window." + name.upper() + " = " + json.dumps(data) + ";\n"` for `cases` and `national`. No fetch, geometry, fit or acoustic calculation enters this replay.
+
+The projection test verifies both encodings and compares against PR #12 hashes computed with just the six corrected strings replaced by null in memory. This also checks the original numeric spellings and every unrelated record. The viewer test compares both rendered columns and links to the raw records after each case filter change.
 
 ## Transformer source evidence
 
@@ -77,7 +85,7 @@ Minooka was checked from the municipal PDF text on pp. 3–4. No complete file h
 
 The original national screen entered in PR #2, the proposal handoff in #16 and evidence reconciliation in #24. The November 30 audit flagged model fit and unmatched observations. The extraction pins source `6f4b9d239a13a7c862d52456f156c84363755ca1`. All 74 manifest entries match extraction commit `16174470bd2910a2d229f9afd2cbf078074fa53e`. The subsequent proposal CSV patch `baf65e38c00eee9264db5b0ef73f645c659fbc65` accounts for both pre-existing differences at component baseline `bd937f81eca2df936f7ece6b3ec566eab685de21`.
 
-| Input | SHA-256 |
+| Historical input | SHA-256 |
 |---|---|
 | extraction.json | f66f103f18bb609df23ec8a8f554821d383becbe421d8f7a3710e962d5caf1d3 |
 | tools/screen_national.py | 7ef5ffdbd446a22be949b1476f0f45edc5b06d76ef4f6b14122751ae25b1e4b7 |
@@ -95,6 +103,8 @@ The last two hashes cover numeric transcriptions without a trailing newline. The
 For the compatibility check, the original page at `bd937f81` and revised page ran against the same unmodified data in memory. Each sort covered 955 campuses × 3 equipment settings × 3 receiver rules × 2 tonal settings at 55 dB(A). All ten original columns matched in order for the default sort and as complete rows with duplicate counts for the revised distance sort. In tagged mode, 451 distances differ from the legacy building distance and 131 other rows have probable homes but no eligible tagged home. All 582 retain the legacy value. Two combined-rule edge distances tie the rounded building distance. The recorded receiver kind resolves those ties.
 
 ```sh
-python3 -B -S -m unittest discover -s tests -p test_national_receivers.py
+python3 -B -S -m unittest discover -s tests -k national
 python3 -B -S -m unittest discover -s tests
 ```
+
+The 2023 Great Oak action is limited to the reported replacement of 424 roof exhaust fans. A later countywide complaint count is not attributed to this site or date.

@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import noise_data
+import screen_national
 import screen_proposal
 from publish_noise import publication_script
 
@@ -120,8 +121,47 @@ class SourceProvenance(unittest.TestCase):
         csv = screen.split("$('btncsv').addEventListener", 1)[1].split('\n  });', 1)[0]
         self.assertEqual(hashlib.sha256(csv.encode()).hexdigest(),
                          '9531d25fda6fb0f44ba0414f26ee3d289c8fd072771cb99945959f519b57ab9a')
-        for suffix, sha in [('js', 'b37ae5b7ac34e153607f5db3ce51b128a33b49548d6f92c7d7ba8bac68145cdb'),
-                            ('json', '6f86c1f3f6f92c15f6ae8aa07b2071150f091c1472d349c6736c6aea48395ff8')]:
+
+    def test_national_evidence_projection(self):
+        # PR12 (da7e792) snapshots hashed with just the six approved strings
+        # replaced by null. This check also runs in a shallow checkout.
+        frozen = {
+            'cases': '319ba63feea4256630e591028a0bfd7b85fed9373d25115a8a349b67cae31941',
+            'national': '1f15e7f368ecd0573790188d8bef0a225837d0b8bbcb324b5dc826dd011f7e40',
+        }
+        sites = {'dowagiac-mi', 'great-oak-aws-manassas'}
+        for name, digest in frozen.items():
+            path = ROOT / 'data' / f'noise-{name}.json'
+            data = json.loads(path.read_bytes())
+            rows = data if name == 'cases' else data['checks']
+            if name == 'national':
+                for row in rows:
+                    # Project only the authored context onto the saved results.
+                    text, level = screen_national.MEASURED.get(row['twin'], (None, None))
+                    self.assertIsNone(level)
+                    self.assertIsNone(row['measured_dba'])
+                    row['measured'] = text
+
+            indent = 1 if name == 'cases' else 0
+            expected = json.dumps(data, indent=indent).encode()
+            mirror = f'window.{name.upper()} = {json.dumps(data)};\n'.encode()
+            for file, content in [(path, expected), (path.with_suffix('.js'), mirror)]:
+                self.assertEqual(hashlib.sha256(file.read_bytes()).digest(),
+                                 hashlib.sha256(content).digest(), file.name)
+
+            corrected = [r for r in rows if r['twin'] in sites]
+            self.assertCountEqual([r['twin'] for r in corrected], sites)
+            for row in corrected:
+                self.assertEqual(row['measured'], screen_national.MEASURED[row['twin']][0])
+                row['measured'] = None
+                if name == 'cases':
+                    row['action'] = None
+            masked = json.dumps(data, indent=indent).encode()
+            self.assertEqual(hashlib.sha256(masked).hexdigest(), digest)
+
+        # Keep the complete national artifact pins as well as the PR12 invariant.
+        for suffix, sha in [('js', '1223864e635462f46fd133302a7daa4b164c492c4351c8f549177c3db0d08ad6'),
+                            ('json', 'd078496b079a6f3be1ff2f01cd6087c23180103165fd2158af828758c9ffe977')]:
             self.assertEqual(hashlib.sha256((ROOT / f'data/noise-national.{suffix}').read_bytes()).hexdigest(), sha)
 
     def test_browser_sources_and_selectors(self):
