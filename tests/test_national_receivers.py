@@ -17,7 +17,7 @@ import screen_national as national
 # Run the whole page script, including initial render and registered handlers.
 # Stub the DOM, CDN projection and download destination. Only synthetic row IDs
 # and aggregate receiver fields leave this process.
-PAGE = r"""
+PAGE_SETUP = r"""
 const fs = require('node:fs'), vm = require('node:vm');
 const read = path => fs.readFileSync(path, 'utf8');
 const nodes = {};
@@ -26,6 +26,7 @@ const element = id => nodes[id] ||= {
 };
 const buttons = ['tagged','home','max'].map(v => ({dataset:{v},setAttribute(){}}));
 const equipment = ['low','typical','high'].map(v => ({dataset:{v},setAttribute(){}}));
+const filters = ['all','formal','lawsuit','dc'].map(v => ({dataset:{v},setAttribute(){}}));
 const sort = {dataset:{s:'near'}};
 let download;
 const context = vm.createContext({
@@ -34,7 +35,7 @@ const context = vm.createContext({
   document: {
     getElementById: element, createElement: () => ({click(){}}),
     querySelectorAll: q => q === '#rx button' ? buttons : q === '#sc button' ? equipment :
-      q === '#camp th button' ? [sort] : [],
+      q === '#cf button' ? filters : q === '#camp th button' ? [sort] : [],
   },
 });
 const run = script => vm.runInContext(script, context);
@@ -46,6 +47,9 @@ const pin = data.campuses.findIndex(r => r.nearest_is_area_edge &&
 if (pin < 0) throw Error('Missing three-distance case');
 data.campuses.forEach((r,i) => Object.assign(r, {name:String(i),operator:'Test, "A"',lat:0,lon:0}));
 run(read('viz/national.html').split('<script>').pop().split('</script>')[0]);
+"""
+
+PAGE = PAGE_SETUP + r"""
 run('pick(' + pin + ', {keys:true})');
 sort.onclick();
 (async () => {
@@ -99,6 +103,57 @@ class NationalReceivers(unittest.TestCase):
             level = national.level(receiver, points, power, [(150, 20)] * 34)
             self.assertAlmostEqual(level, 10 * math.log10(energy))
             self.assertEqual(round(level, 1), expected)
+
+    def test_national_sound_context(self):
+        script = PAGE_SETUP + r"""
+const assert = require('node:assert/strict');
+const cases = context.window.CASES;
+const snapshots = JSON.parse(read('data/noise-cases.json'));
+const checks = JSON.parse(read('data/noise-national.json')).checks;
+const rows = id => element(id).innerHTML.split('<tbody>')[1].split('</tbody>')[0]
+  .split('</tr>').filter(Boolean).map(row => [...row.matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map(m => m[1]));
+const verify = (cell, record) => {
+  if (record.twin === 'dowagiac-mi') {
+    assert.match(cell, /complaint.*without adequate mitigation.*no measured home level/i);
+    assert.ok(cell.includes('120988.1.0.pdf#page=5'));
+  } else if (record.twin === 'great-oak-aws-manassas') {
+    assert.match(cell, /community.*25-point averages.*no matched receiver.*retrofit/i);
+    assert.ok(cell.includes('20250319.pdf#page=9'));
+  } else {
+    // Includes the separate Mount Pleasant allegation with similar numbers.
+    assert.equal(cell, run('esc')(record.measured));
+    return;
+  }
+  assert.doesNotMatch(cell, /48|58|180 m|dB\(A\)|dBA|overlap/i);
+};
+const models = rows('checks');
+assert.equal(models.length, 14);
+checks.forEach((r,i) => {
+  assert.equal(r.measured_dba, null);
+  verify(models[i][4], r);
+  if (r.screen_dba == null || r.full_model_dba == null) return;
+  assert.equal(Number(models[i][1]), r.full_model_dba);
+  assert.equal(parseFloat(models[i][2]), r.screen_dba);
+  assert.equal(Number(models[i][3]), +(r.screen_dba-r.full_model_dba).toFixed(1));
+});
+assert.match(element('checksub').textContent, /5 paired sites.*mean absolute difference is 6 dB.*-9 to \+11 dB.*model-to-model.*No field readings/);
+for (const button of [...filters, filters[0]]) {
+  button.onclick();
+  const key = button.dataset.v;
+  const expected = snapshots.filter(c => key === 'all' || (key === 'dc' ? !c.kind.startsWith('crypto') : c[key]));
+  const shown = rows('cases');
+  assert.equal(shown.length, expected.length);
+  expected.forEach((r,i) => {
+    verify(shown[i][3], r);
+    if (r.twin === 'dowagiac-mi') assert.doesNotMatch(shown[i][2], / v\. /);
+    if (r.twin === 'great-oak-aws-manassas') assert.doesNotMatch(shown[i][2], /violation level/i);
+  });
+  assert.deepEqual(rows('checks'), models);
+}
+assert.deepEqual(JSON.parse(JSON.stringify(cases)), snapshots);
+assert.deepEqual(JSON.parse(JSON.stringify(data.checks)), checks);
+"""
+        subprocess.run(['node', '-e', script], cwd=ROOT, check=True)
 
     def test_page_receiver_rules_and_download(self):
         data = json.loads((ROOT / 'data/noise-national.json').read_text())['campuses']

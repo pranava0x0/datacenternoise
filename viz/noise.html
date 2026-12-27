@@ -248,6 +248,17 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     #ground-matrix th { font-size:11px; }
     #ground-matrix button { font-size:13px; }
   }
+  #report-study { font-size:13px; }
+  #report-study p { margin:8px 0; }
+  #report-study h3 { margin:14px 0 4px; font-size:15px; }
+  #report-counts, .power-key { display:grid; gap:6px; font-size:12px; color:var(--mute); }
+  #report-counts { grid-template-columns:repeat(3,1fr); }
+  .power-key { grid-template-columns:repeat(2,1fr); }
+  #report-counts div, .power-key div { padding:8px; border-radius:6px; background:var(--chip); }
+  #report-counts b, .power-key b { display:block; font-size:19px; font-variant-numeric:tabular-nums; color:var(--ink); }
+  #report-study summary { cursor:pointer; font-weight:600; padding:10px 0; }
+  #places { margin:0; padding-left:24px; }
+  #places li { padding:6px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
@@ -328,11 +339,29 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div class="note" id="cmpnote"></div>
         <a class="small" href="#diesel-study">Six-site study · Walls or quieter equipment?</a>
       </div>
-      <div class="card" style="margin-top:14px">
-        <h2>Is this happening today?</h2>
-        <div class="scroll" style="max-height:420px;overflow-y:auto"><table id="places"></table></div>
-        <div class="note">Reported by news and public meetings, not official records. Real campuses with several buildings can be 10 to 15 dB louder than one modelled hall.</div>
-      </div>
+      <section class="card wide" id="report-study" aria-labelledby="report-title">
+        <h2 id="report-title">Can public reports validate the map?</h2>
+        <div id="report-counts"></div>
+        <p>A distance alone cannot locate a microphone. The records lack a consistent reference point, operating state and averaging period. The map leaves these reports unplotted.</p>
+        <details class="settings">
+          <summary>Browse report sources by county</summary>
+          <p class="note">These are source leads, including crypto mining examples. Some records share a source. A model link identifies a related site. These records have no verified receiver match.</p>
+          <ol id="places"></ol>
+        </details>
+        <h3>Great Oak · What the chart shows</h3>
+        <p>The <a href="https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=9">community presentation, slide 9</a> plots day and night sound pressure from October 2024 to March 2025. The solid curves show 25-point averages. By eye, the A-weighted curves range from the low 40s to about 50 dBA. The C-weighted curves sit in the low 60s dBC. Dashed lines mark proposed limits.</p>
+        <div class="power-key" role="group" aria-label="Great Oak model assumptions">
+          <div>One fan<b>91 dBA</b>assumed sound power</div>
+          <div>Four fans<b>97 dBA</b>modeled group power</div>
+        </div>
+        <p>The Great Oak model represents 424 fans as 106 groups. Adding the sound energy of four equal independent fans gives about 6 dB more power per group. Neither input is a level at a home.</p>
+        <details class="settings">
+          <summary>Why a retrofit effect remains uncertain</summary>
+          <p><a href="https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=8">Slide 8</a> marks fan work in August 2023 and louver baffles in October 2024. The later chart follows both. Slide 2 raises traffic masking during separate county tests.</p>
+          <p>To isolate either change, match the microphone position, running equipment, weather, background and averaging interval before and after. The chart cannot verify a 180 m receiver, isolate facility sound or establish compliance.</p>
+          <a href="?twin=great-oak-aws-manassas#sitecard">Inspect the Great Oak assumptions</a>
+        </details>
+      </section>
     </div>
   </div>
 
@@ -421,7 +450,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </details>
   </section>
   <div class="card wide" id="evcard" hidden>
-    <h2>Measured &amp; public readings vs. model · Input freshness</h2>
+    <h2>Site evidence and input dates</h2>
     <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
     <div class="scroll"><table id="evtbl"></table></div>
   </div>
@@ -538,7 +567,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="scroll"><table id="prov"></table></div>
     <h2 style="margin-top:14px">Source comparisons and assumptions</h2>
     <div class="scroll"><table id="srccmp"></table></div>
-    <h2 style="margin-top:14px">Source sound power scenarios, dB(A) per unit</h2>
+    <h2 style="margin-top:14px">Source sound power scenarios, dB(A)</h2>
     <div class="scroll"><table id="src"></table></div>
     <h2 style="margin-top:14px">Default method and limits of the model</h2>
     <ul id="model-method"></ul>
@@ -612,9 +641,12 @@ let VIEW = 'safe', UNIT = Q.get('u') === 'ft' ? 'ft' : 'm', HOVER = null, LEGEND
 const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? 'above at 6,562 ft' : 'above at 2 km') : dd === 0 ? (UNIT === 'ft' ? '0 ft' : '0') : UNIT === 'ft' ? Math.round(dd * 3.28084).toLocaleString('en-US') + ' ft' : dd + ' m';
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
-const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points'], ['places', 'Reported places']];
+const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
-if (Q.get('layers')) { const want = Q.get('layers').split(','); LAYERS.forEach(([k]) => LAY[k] = want.includes(k)); }
+if (Q.get('layers')) {
+  const want = Q.get('layers').split(',');
+  if (LAYERS.some(([k]) => want.includes(k))) LAYERS.forEach(([k]) => LAY[k] = want.includes(k));
+}
 
 // Distances are to the model's rectangular site, not to a building or legal boundary.
 // Compare before rounding. Equal distances retain the first stored point.
@@ -800,8 +832,83 @@ function groundStudy(data) {
   };
 }
 
+// Correct the presentation of legacy metadata without changing the payload or spectra.
+function evidenceView(data) {
+  const kinds = {};
+  for (const [id, raw] of Object.entries(data.kinds)) {
+    const k = kinds[id] = {...raw};
+    const group = k.basis?.match(/Modelled as \d+ clusters of .+$/);
+    k.powerUnit = group ? 'per modeled group' : 'per unit';
+    if (group && id === 'chiller' && k.name.startsWith('Roof exhaust fan')) {
+      k.name = 'Roof exhaust fans (assumed)';
+      k.basis = 'The model assumes 91 dBA per fan by analogy with Chantilly Premier. The original rating has not been independently verified here. ' + group[0];
+      k.source_urls = []; // Inherited chiller references do not document this fan.
+    }
+    if (group && data.twin === 'stargate-abilene-tx' && id === 'chiller') {
+      k.basis += ' Count unresolved. The saved grid layout has 109 cooling points. Treat the group count as uncertain.';
+    }
+  }
+  const view = {...data, kinds};
+  if (data.twin === 'dowagiac-mi') {
+    // The saved chiller key represents fan banks. Inherited chiller references
+    // and the complaint do not substantiate these source powers.
+    const fans = kinds.chiller;
+    fans.powerUnit = 'per fan bank';
+    fans.basis = 'The model scales 300 fan banks at about 250 MW in the Granbury model to 36 banks at a reported 30 MW here. Both sound power levels are estimates.';
+    fans.source_urls = [];
+    const levels = data.results['grid|base']?.homes;
+    const model = levels?.length && levels.length === data.homes.length && levels.every(Number.isFinite)
+      ? 'Modeled facility sound pressure spans ' + Math.min(...levels).toFixed(1) + '–' +
+        Math.max(...levels).toFixed(1) + ' dBA across all ' + levels.length + ' home proxies.'
+      : 'A complete set of modeled home levels is unavailable.';
+    view.site_note = 'The Dowagiac model uses an estimated fan count and approximate home locations. Fixed grid case, original layout. ' +
+      model + ' This summary is independent of the map controls.';
+    view.config = data.config.map(row => row.element.startsWith('Homes across ') ? {...row,
+      element:'Home proxies from imagery', note:'Estimated from Esri imagery where OpenStreetMap lacked outlines. This count covers only those proxies.',
+    } : row);
+  }
+  if (data.twin === 'great-oak-aws-manassas') {
+    view.site_note = 'Great Oak is modeled from external records. The fan count comes from reports and the sound power is estimated. Neighboring buildings provide screening only. See the public report study for the limits of the monitoring evidence.';
+    view.config = data.config.map(row => row.element === 'Roof exhaust fans' ? {...row,
+      note:'Reported count. The model assumes 91 dBA per fan and 85 dBA for a hypothetical quiet fan. Four fans per group give 97 and 91 dBA sound power respectively. The report cannot establish a receiver reduction.',
+    } : row);
+  }
+  if (data.twin === 'stargate-abilene-tx') {
+    // Keep both figures visible. Do not substitute inferred values in the model.
+    const conflicts = {
+      'Air-cooled chillers': '106.8 dBA per group minus the stated 7.8 dB grouping gain implies 99 dBA per unit. The basis lists 107 groups but the saved grid layout contains 109 cooling points.',
+      'Diesel generators': '113.9 dBA per group minus the stated 2.9 dB grouping gain implies 111 dBA per unit.',
+    };
+    view.config = data.config.map(row => Object.hasOwn(conflicts, row.element) ? {...row,
+      basis:'unresolved', note:'The listed unit level conflicts with the saved model. ' + conflicts[row.element],
+    } : row);
+  }
+  return view;
+}
+
+function reportIndex(records, link, esc) {
+  const withDistance = records.filter(r => Number.isFinite(r.distance_m));
+  const both = withDistance.filter(r => Array.isArray(r.measured_dba) && r.measured_dba.some(Number.isFinite));
+  $('report-counts').innerHTML = [[records.length, 'records'], [withDistance.length, 'with distance'],
+    [both.length, 'with distance and level']].map(([n, label]) =>
+      '<div><b>' + n + '</b>' + label + '</div>').join('');
+  // Use regional labels. Free text includes personal names and disputed claims.
+  $('places').innerHTML = records.slice().sort((a,b) => a.county.localeCompare(b.county)).map(r =>
+    '<li>' + link(r.url, r.county + ', ' + r.state + ' · ' + r.year) +
+    (r.crypto_analogue ? ' · crypto' : '') +
+    (r.twin ? ' · <a href="?twin=' + esc(r.twin) + '">Related model</a>' : '') + '</li>').join('');
+}
+
 function main() {
-  const N = window.NOISE, G = N.grid;
+  const N = evidenceView(window.NOISE), G = N.grid;
+  // Generic hall equipment labels do not describe these fan layouts.
+  const compassOnly = N.twin === 'dowagiac-mi' || N.twin === 'great-oak-aws-manassas';
+  if (compassOnly) N.receivers = N.receivers.map(r => ({...r, side:weightSides[r.id[0]]}));
+  const sourceNames = {...KNAME};
+  if (N.kinds.chiller?.name.startsWith('Roof exhaust fan')) sourceNames.chiller = 'roof exhaust fans';
+  if (N.twin === 'dowagiac-mi') sourceNames.chiller = 'fan banks';
+  if (N.kinds.chiller?.name === 'Mining fan bank') sourceNames.chiller = 'mining fans';
+  if (N.kinds.diesel?.name.startsWith('Gas engine')) sourceNames.diesel = 'gas engines';
   const nearest = nearestHome(N.homes, N.site.fence);
   $('twin').textContent = N.title;
   $('mode').innerHTML = N.modes.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
@@ -818,12 +925,12 @@ function main() {
   LEGEND_BANDS = COLS.map((c, i) => '<span><i style="background:' + c + '"></i>' + (i === 0 ? 'under ' + STEPS[0] : i === STEPS.length ? STEPS[i - 1] + ' and over' : STEPS[i - 1] + ' to ' + STEPS[i]) + '</span>').join('');
   $('model-method').innerHTML = N.method.map(t => '<li>' + t + '</li>').join('');
   $('src').innerHTML = '<tr><th>Source</th><th>Standard</th><th>Quiet scenario</th><th>Basis</th></tr>' + Object.values(N.kinds).map(k =>
-    '<tr><td>' + k.name + ' <span class="tag">' + k.confidence + '</span></td><td>' + k.std + '</td><td>' + k.quiet + '</td><td style="text-align:left;font-size:12px">' + k.basis + '</td></tr>').join('');
+    '<tr><td>' + k.name + ' <span class="tag">' + k.confidence + '</span><br>' + k.powerUnit + '</td><td>' + k.std + '</td><td>' + k.quiet + '</td><td style="text-align:left;font-size:12px">' + k.basis + '</td></tr>').join('');
   const lim = N.limits || [];
   $('limits').innerHTML = lim.length ? '<tr><th>Place</th><th>Day</th><th>Night</th><th>Notes</th></tr>' + lim.map(l =>
     '<tr><td>' + l.place + ' <span class="tag">' + l.confidence + '</span></td><td>' + (l.day ?? '') + '</td><td>' + (l.night ?? '') + '</td><td style="text-align:left;font-size:12px">' + (l.note || '') + '</td></tr>').join('')
     : '<tr><td>No sourced limits loaded yet.</td></tr>';
-  $('context').innerHTML = (N.context || []).map(c => '<li>' + c.text + ' <span class="tag">' + c.confidence + '</span></li>').join('');
+
   const night = Math.min(...lim.map(l => l.night).filter(v => typeof v === 'number'), 999), day = Math.min(...lim.map(l => l.day).filter(v => typeof v === 'number'), 999);
   const flag = v => night < 999 && v > night ? ' class="over"' : '';
   $('limitnote').textContent = night < 999 ? 'Red: above ' + night + ' dB(A), the lowest night limit in the table at the bottom of the page. dB(C) is shown at 150 m as a rough check on low-frequency content.' : '';
@@ -1039,27 +1146,11 @@ function main() {
       c.textAlign = 'left';
       for (const base of [f[1], f[3]]) for (let dd = 0; dd <= G.nz * G.cell; dd += step) { const zv = base + (base === f[1] ? -dd : dd); if (zv < G.z0 || zv > G.z0 + G.nz * G.cell) continue; const pz = Z(zv);
         c.beginPath(); c.moveTo(52 * UI, pz); c.lineTo(58 * UI, pz); c.stroke(); c.fillText(tick(zv, f[1], f[3], 'S', 'N') || 'fence', 2, pz + 4 * UI); } }
-    // real places at their reported distance, on this case's loudest side
-    const SDS = ['W', 'E', 'N', 'S'], prof = R.profiles || {}, idx = dd => Math.min(N.profile_d.length - 1, Math.round(dd / 20));
-    const loud = SDS.reduce((a, b) => ((prof[b] || [])[idx(150)] ?? -1) > ((prof[a] || [])[idx(150)] ?? -1) ? b : a, 'W'), fz2 = N.site.fence, cx = (fz2[0] + fz2[2]) / 2, cz = (fz2[1] + fz2[3]) / 2;
-    window.CASES = (N.places || []).map((pl, n) => { const dd = pl.distance_m; if (!dd) return { ...pl, _model: null };
-      const mdl = Math.max(...SDS.map(sd => (prof[sd] || [])[idx(dd)] ?? -99)), off = ((n % 5) - 2) * 14;
-      const pos = loud === 'W' ? [fz2[0] - dd, cz + off] : loud === 'E' ? [fz2[2] + dd, cz + off] : loud === 'N' ? [cx + off, fz2[3] + dd] : [cx + off, fz2[1] - dd];
-      return { ...pl, _model: mdl > -99 ? mdl : null, _x: pos[0], _z: pos[1] }; });
-    if (LAY.places) window.CASES.forEach(pl => { if (pl._x == null) return; const px = X(pl._x), pz = Z(pl._z); if (px < 0 || px > cv.width || pz < 0 || pz > cv.height) return;
-      c.save(); c.translate(px, pz); c.rotate(Math.PI / 4); c.fillStyle = '#6a1b9a'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fillRect(-6, -6, 12, 12); c.strokeRect(-6, -6, 12, 12); c.restore(); });
-    const LP = +$('lim').value;
-    $('places').innerHTML = '<tr><th>Place</th><th>Homes at</th><th>Reported</th><th>Model</th><th></th></tr>' + window.CASES.slice().sort((a, b) => (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9)).map(pl =>
-      '<tr><td>' + link(pl.url, pl.place + ', ' + (pl.state || '')) + (pl.crypto_analogue ? ' <span class="tag">crypto</span>' : '') + (pl.twin ? '<br><a href="?twin=' + esc(pl.twin) + '" class="small">open its model</a>' : '') + '</td>'
-      + '<td>' + (pl.distance_m ? pl.distance_m + ' m' : '&ndash;') + '</td>'
-      + '<td>' + (pl.measured_dba ? (pl.measured_dba[0] === pl.measured_dba[1] ? pl.measured_dba[0] : pl.measured_dba.join('&ndash;')) : '&ndash;') + '</td>'
-      + '<td>' + (pl._model != null ? Math.round(pl._model) : '&ndash;') + '</td>'
-      + '<td>' + (pl._model == null ? '' : pl._model <= LP ? '<span style="color:var(--good)">ok</span>' : '<span class="over">+' + Math.round(pl._model - LP) + '</span>') + '</td></tr>').join('');
     { const yb = cv.height - 34 * UI, xb = 66 * UI; c.fillStyle = '#17212b'; c.fillRect(xb, yb, 100 * k, 4 * UI); c.textAlign = 'left'; c.fillText('100 m', xb, yb - 6 * UI); c.fillText(N.rotation_deg ? 'Turned ' + Math.abs(N.rotation_deg) + '° so the buildings are square: north is ' + Math.abs(N.rotation_deg) + '° ' + (N.rotation_deg > 0 ? 'clockwise' : 'anticlockwise') + ' from up' : 'North is up. West is left.', xb + 100 * k + 14 * UI, yb + 4 * UI); }
 
     const sides = [...new Set(N.receivers.map(r => r.side))], dist = [...new Set(N.receivers.map(r => r.d))];
     $('rec').innerHTML = '<tr><th>Direction</th>' + dist.map(d => '<th>' + fmtDist(d) + '</th>').join('') + '<th>dB(C) at 150 m</th><th>C&minus;A</th><th>Loudest at 150 m</th></tr>' + sides.map(sd => { const rs = N.receivers.filter(r => r.side === sd), r150 = at(R, rs.find(r => r.d === 150).id), gap = gapTenths(r150) / 10;
-      return '<tr><td>' + sd + '</td>' + rs.map(r => { const a = at(R, r.id).dba; return '<td' + flag(a) + '>' + a.toFixed(r.d === 150 ? 1 : 0) + '</td>'; }).join('') + '<td>' + r150.dbc.toFixed(1) + '</td><td>' + gap.toFixed(1) + (gap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '') + '</td><td>' + (KNAME[r150.top] || r150.top) + '</td></tr>'; }).join('');
+      return '<tr><td>' + sd + '</td>' + rs.map(r => { const a = at(R, r.id).dba; return '<td' + flag(a) + '>' + a.toFixed(r.d === 150 ? 1 : 0) + '</td>'; }).join('') + '<td>' + r150.dbc.toFixed(1) + '</td><td>' + gap.toFixed(1) + (gap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '') + '</td><td>' + (sourceNames[r150.top] || r150.top) + '</td></tr>'; }).join('');
     siting(m, v, R); worked(R);
     renderProfile(R, LIM, PEN);
     const LIMV = LIM, SD = ['W', 'E', 'N', 'S'], SL = { W: 'West', E: 'East', N: 'North', S: 'South' };
@@ -1085,7 +1176,7 @@ function main() {
                      : '<div class="tile"><span>Highest A at 150 m' + (PEN ? ' (+5 rating)' : '') + '</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB above benchmark' : 'at or below benchmark') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
         + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">Default only</b><span>Switch to the default ground formula to compare mitigations</span></div>'
            : '<div class="tile good"><span>Best single step</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'none helps' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
-        + '<div class="tile"><span>Top source by A · ' + weightSides[r150.id[0]] + '</span><b style="font-size:17px">' + esc((KNAME[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + caGap.toFixed(1) + ' dB at 150 m</span><a href="#weighting">Compare sides</a></div>'; }
+        + '<div class="tile"><span>Top source by A · ' + weightSides[r150.id[0]] + '</span><b style="font-size:17px">' + esc((sourceNames[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + caGap.toFixed(1) + ' dB at 150 m</span><a href="#weighting">Compare sides</a></div>'; }
     { const sn = N.site_note || '', cut = sn.length > 320 ? sn.indexOf('. ', 160) : -1;    // a long note: first sentences, the rest folded
       $('headline').innerHTML = cut > 0 ? esc(sn.slice(0, cut + 1)) + ' <details class="more"><summary>More about this model</summary>' + esc(sn.slice(cut + 2)) + '</details>' : esc(sn); }
     if ((N.config || []).length || (R.home_kinds || []).length) { $('sitecard').hidden = false;
@@ -1113,7 +1204,7 @@ function main() {
           const dlt = eligible && set.targets[kk] != null ? set.targets[kk] - b.std : 0;
           if (dlt) {
             parts.push((kind.name || kk).split(',')[0] + ' ' + (dlt > 0 ? '+' : '') + dlt + ' dB');
-            if (kk === 'chiller') chillerNote = ' The selected chiller input is ' + (quiet ? kind.quiet : kind.std) + ' dB(A) per unit.';
+            if (kk === 'chiller') chillerNote = ' The selected chiller input is ' + (quiet ? kind.quiet : kind.std) + ' dB(A) ' + (kind.powerUnit || 'per unit') + '.';
           }
           tot += Math.pow(10, (level + dlt) / 10);
         }
@@ -1154,7 +1245,8 @@ function main() {
     if (MO) { $('opts').innerHTML = '<tr><th>Option</th><th>Effect</th><th>In the model</th><th>Source</th></tr>' + MO.items.map(o => '<tr><td><span class="small">' + esc(o.group) + '</span><br>' + esc(o.name) + '</td><td class="lt" style="font-size:12px">' + esc(o.effect) + '</td><td style="font-size:12px">'
         + (o.model === 'setback' ? 'distance output' : o.model ? (ML[o.model] ? esc(ML[o.model]) : 'not at this site') : '&ndash;') + '</td><td class="lt" style="font-size:12px">' + link(o.url, o.source) + ' <span class="tag">' + esc(o.type) + ', ' + esc(o.confidence) + '</span></td></tr>').join('');
       $('optgaps').innerHTML = '<li><b>Not found yet:</b></li>' + MO.gaps.map(g => '<li>' + esc(g) + '</li>').join(''); } }
-  const REF = N.reference_levels || [], SIDE = { W: 'West (generator side)', E: 'East (chiller side)', N: 'North', S: 'South' };
+  const REF = N.reference_levels || [], SIDE = compassOnly ? weightSides
+    : { W: 'West (generator side)', E: 'East (chiller side)', N: 'North', S: 'South' };
   const presetLabel = r => N.twin === 'cyrusone-chandler-az' && r.id === 'state-night-50'
     ? 'Illustrative night benchmark only' : r.label;
   $('preset').innerHTML = REF.map(r => '<option value="' + r.id + '">' + r.dba + ' dB(A): ' + esc(presetLabel(r)) + '</option>').join('') + '<option value="custom">Custom level (use the slider)</option>';
@@ -1195,7 +1287,7 @@ function main() {
     $('chainflow').hidden = !st;
     if (!st) { $('worked').innerHTML = '<tr><td>Step details are available with the default ground formula only.</td></tr>'; return; }
     const sg = x => (x > 0 ? '&minus;' : '') + Math.abs(x).toFixed(1), rows = [
-      ['Sound power of the loudest part heard here: ' + (KNAME[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source table, including engineering estimates'],
+      ['Sound power of the loudest part heard here: ' + (sourceNames[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source table, including engineering estimates'],
       ['Spreading over the ' + st.d + ' m from that part to the listener (20 log d + 11)', sg(st.spread), 'ISO 9613-2 eq. 7: sound power spread over a growing sphere'],
       ['Air absorption', sg(st.air), 'ISO 9613-2 Table 2 at 10 C and 70% humidity; mostly removes high frequencies'],
       [st.screened ? 'Barrier (a building, wall or berm blocks the line of sight)' : 'Ground effect (soft ground between source and listener)', sg(st.ground_or_barrier), st.screened ? 'ISO 9613-2 eq. 14: path over the top and around the ends' : 'ISO 9613-2 eq. 10'],
@@ -1214,16 +1306,19 @@ function main() {
     confidence: 'estimate'
   } : row);
   $('prov').innerHTML = '<tr><th>Input</th><th>Value used</th><th>Where it comes from</th></tr>' + prov.map(r => '<tr><td>' + esc(r.item) + ' <span class="tag">' + r.confidence + '</span></td><td class="lt" style="font-size:12px">' + esc(r.value) + '</td><td class="lt" style="font-size:12px">' + esc(r.source) + '</td></tr>').join('')
-    + Object.values(N.kinds).map(k => '<tr><td>' + esc(k.name) + ' <span class="tag">' + k.confidence + '</span></td><td class="lt" style="font-size:12px">' + k.std + ' dB(A) standard, ' + k.quiet + ' quiet</td><td class="lt" style="font-size:12px">' + esc(k.basis) + ' ' + (k.source_urls || []).map((u, i) => link(u, 'source ' + (i + 1))).join(' ') + '</td></tr>').join('');
+    + Object.values(N.kinds).map(k => '<tr><td>' + esc(k.name) + ' <span class="tag">' + k.confidence + '</span></td><td class="lt" style="font-size:12px">' + k.std + ' dB(A) standard, ' + k.quiet + ' quiet · ' + k.powerUnit + '</td><td class="lt" style="font-size:12px">' + esc(k.basis) + ' ' + (k.source_urls || []).map((u, i) => link(u, 'source ' + (i + 1))).join(' ') + '</td></tr>').join('');
   const dn = (d, n) => d == null && n == null ? '' : (d ?? '&ndash;') + ' / ' + (n ?? '&ndash;');
   $('limits').innerHTML = lim.length ? '<tr><th>Place</th><th>Homes day / night</th><th>Commercial</th><th>Industrial</th><th>Data-center rule</th><th>How measured, exemptions</th></tr>' + lim.map(l =>
     '<tr><td>' + esc(l.place) + ' <span class="tag">' + l.confidence + '</span></td><td>' + dn(l.res_day ?? l.day, l.res_night ?? l.night) + '</td><td>' + dn(l.com_day, l.com_night) + '</td><td>' + dn(l.ind_day, l.ind_night) + '</td><td>' + (l.dc ?? '') + '</td><td class="lt" style="font-size:12px">' + esc([l.metric, l.note].filter(Boolean).join(' ')) + ' ' + link(l.url, l.citation || 'source') + '</td></tr>').join('') : '';
-  $('context').innerHTML = (N.context || []).map(cx => '<li>' + esc(cx.text) + ' <span class="tag">' + cx.confidence + '</span> ' + link(cx.url) + '</li>').join('');
+  reportIndex(N.places || [], link, esc);
+  // The cited chart is discussed in the report study instead of asserting paired readings.
+  $('context').innerHTML = (N.context || []).filter(cx => !cx.text.startsWith('Great Oak,')).map(cx => '<li>' + esc(cx.text) + ' <span class="tag">' + cx.confidence + '</span> ' + link(cx.url) + '</li>').join('');
 
   $('preset').onchange = () => { const p = REF.find(r => r.id === $('preset').value); if (p) $('lim').value = p.dba; draw(); };
   $('lim').oninput = () => { const p = REF.find(r => r.id === $('preset').value); if (!p || p.dba !== +$('lim').value) $('preset').value = 'custom'; draw(); };
   $('recsel').onchange = draw;
   $('map').addEventListener('click', e => { const cv = $('map'), b = cv.getBoundingClientRect(), sx = (e.clientX - b.left) * cv.width / b.width, sy = (e.clientY - b.top) * cv.height / b.height;
+    if (!LAY.points) return;
     const k = cv.width / (G.nx * G.cell); let best = null, bd = 1e9;
     for (const r of N.receivers) { const dx = (r.x - G.x0) * k - sx, dy = cv.height - (r.z - G.z0) * k - sy, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = r; } }
     if (best && bd < 900) { $('recsel').value = best.id; draw(); $('worked').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
@@ -1232,7 +1327,7 @@ function main() {
   function whereIs(x, z) { const f = N.site.fence, dx = x < f[0] ? f[0] - x : x > f[2] ? x - f[2] : 0, dz = z < f[1] ? f[1] - z : z > f[3] ? z - f[3] : 0;
     if (!dx && !dz) { const b = N.site.building, inB = x > b[0] && x < b[2] && z > b[1] && z < b[3]; return { out: false, text: inB ? 'inside the hall building' : 'inside the site fence' }; }
     const d = Math.round(Math.hypot(dx, dz)), dir = (dz > dx ? (z < f[1] ? 'south' : 'north') : (x < f[0] ? 'west' : 'east'));
-    return { out: true, d, text: d + ' m (' + Math.round(d * 3.281) + ' ft) ' + dir + ' of the fence' + (dir === 'west' ? ', the generator side' : dir === 'east' ? ', the chiller side' : '') }; }
+    return { out: true, d, text: d + ' m (' + Math.round(d * 3.281) + ' ft) ' + dir + ' of the fence' + (compassOnly ? '' : dir === 'west' ? ', the generator side' : dir === 'east' ? ', the chiller side' : '') }; }
   const levelAt = (x, z) => { const S = HOVER, i = Math.floor((x - G.x0) / G.cell), j = Math.floor((z - G.z0) / G.cell); return i >= 0 && j >= 0 && i < G.nx && j < G.nz ? S.R.grid[j * G.nx + i] : null; };
   const verdict = (lv, w) => { const L = HOVER.L; if (!w.out) return ''; if (lv == null) return '';
     return lv <= L ? '<span class="ok">At or below benchmark of ' + L + ' dB(A): ' + (L - lv) + ' dB to spare.</span>' : '<span class="bad">Above benchmark of ' + L + ' dB(A): ' + (lv - L) + ' dB over.</span>'; };
@@ -1240,14 +1335,12 @@ function main() {
     if (!HOVER) return; const cv = $('map'), b = cv.getBoundingClientRect(), sx = (e.clientX - b.left) * cv.width / b.width, sy = (e.clientY - b.top) * cv.height / b.height;
     const S = HOVER, x = G.x0 + sx / S.k, z = G.z0 + (S.h - sy) / S.k, near = (px, pz) => Math.hypot(S.X(px) - sx, S.Z(pz) - sy) < 10 * cv.width / b.width;
     let html = '';
-    const r = N.receivers.find(r => near(r.x, r.z));
-    const src = !r && (S.geo.sources[S.m] || []).find(q => near(q[1], q[2]));
-    const cs = !r && !src && (window.CASES || []).find(q => near(q._x, q._z));
-    const hm = !r && !src && !cs && (window.HOMEPTS || []).find(q => near(q.x, q.z));
-    if (r) { const a = at(S.R, r.id); html = '<b>Listening point: ' + esc(r.side) + ', ' + r.d + ' m from the fence</b>' + a.dba.toFixed(0) + ' dB(A), ' + a.dbc.toFixed(0) + ' dB(C). Loudest: ' + (KNAME[a.top] || a.top) + '.<br>' + verdict(Math.round(a.dba), { out: true }) + '<br><span style="opacity:.8">Click to see how this level is worked out.</span>'; }
-    else if (src) { const k = N.kinds[src[0]] || {}, w = whereIs(src[1], src[2]); html = '<b>' + esc(k.name || src[0]) + '</b>Running in this case. ' + esc(w.text) + '.<br>Sound power ' + (k.std ?? '') + ' dB(A) standard, ' + (k.quiet ?? '') + ' quiet. <span style="opacity:.8">' + esc(k.confidence || '') + '</span>'; }
+    const r = LAY.points && N.receivers.find(r => near(r.x, r.z));
+    const src = LAY.sources && !r && (S.geo.sources[S.m] || []).find(q => near(q[1], q[2]));
+    const hm = LAY.homes && !r && !src && (window.HOMEPTS || []).find(q => near(q.x, q.z));
+    if (r) { const a = at(S.R, r.id); html = '<b>Listening point: ' + esc(r.side) + ', ' + r.d + ' m from the fence</b>' + a.dba.toFixed(0) + ' dB(A), ' + a.dbc.toFixed(0) + ' dB(C). Loudest: ' + (sourceNames[a.top] || a.top) + '.<br>' + verdict(Math.round(a.dba), { out: true }) + '<br><span style="opacity:.8">Click to see how this level is worked out.</span>'; }
+    else if (src) { const k = N.kinds[src[0]] || {}, w = whereIs(src[1], src[2]); html = '<b>' + esc(k.name || src[0]) + '</b>Running in this case. ' + esc(w.text) + '.<br>Sound power ' + (k.std ?? '') + ' dB(A) standard, ' + (k.quiet ?? '') + ' quiet · ' + k.powerUnit + '. <span style="opacity:.8">' + esc(k.confidence || '') + '</span>'; }
     else if (hm) { const w = whereIs(hm.x, hm.z); html = '<b>' + esc(hm.label) + '</b>' + esc(w.text[0].toUpperCase() + w.text.slice(1)) + '.<br>' + (hm.lv != null ? hm.lv.toFixed(0) + ' dB(A) here in this case. ' + verdict(Math.round(hm.lv), { out: true }) : ''); }
-    else if (cs) { html = '<b>' + esc(cs.place) + ', ' + esc(cs.state) + '</b>' + esc(cs.operator || '') + (cs.distance_m ? '<br>Homes about ' + cs.distance_m + ' m (' + Math.round(cs.distance_m * 3.281) + ' ft) away' + (cs.distance_basis ? ' (' + esc(cs.distance_basis) + ')' : '') : '') + (cs.measured_dba ? '<br>Measured ' + cs.measured_dba.join(' to ') + ' dB(A)' + (cs.measured_by ? ' by ' + esc(cs.measured_by) : '') : '') + '<br>This model at that distance: ' + (cs._model ?? '?') + ' dB(A) in the chosen case. <span style="opacity:.8">' + esc(cs.confidence || '') + '</span>'; }
     else { const geoHit = S.geo.barriers.find((bb, i) => { const xs = bb.pts.map(p => p[0]), zs = bb.pts.map(p => p[1]); const pad = bb.pts.length === 2 ? 4 : 0; return x > Math.min(...xs) - pad && x < Math.max(...xs) + pad && z > Math.min(...zs) - pad && z < Math.max(...zs) + pad; });
       const vegHit = S.geo.veg.find(rr => x > rr[0][0] && x < rr[2][0] && z > rr[0][1] && z < rr[2][1]);
       const lv = levelAt(x, z), w = whereIs(x, z);
@@ -1317,13 +1410,25 @@ function main() {
     else { $('ordmsg').textContent = resA.reason; }
   };
   { const evAll = window.MEASURED_EVIDENCE && window.MEASURED_EVIDENCE.sites && window.MEASURED_EVIDENCE.sites[TWIN_ID];
-    if (evAll) {
+    if (TWIN_ID === 'great-oak-aws-manassas') {
       $('evcard').hidden = false;
-      $('evfresh').innerHTML = '<b>Inputs last checked: ' + esc(evAll.inputs_checked || 'n/a') + '.</b> ' + esc(evAll.staleness_note || '');
+      $('evfresh').innerHTML = 'The county-hosted presentation reports community monitoring. The 25-point averages cannot verify an isolated fan reduction at a fixed receiver. <a href="#report-study">See the chart evidence and model assumptions</a>.';
+    } else if (TWIN_ID === 'dowagiac-mi') {
+      // The legacy reading misclassifies a conditional allegation as a receiver level.
+      const filing = 'https://storage.courtlistener.com/recap/gov.uscourts.miwd.120988/gov.uscourts.miwd.120988.1.0.pdf#page=5';
+      $('evcard').hidden = false;
+      $('evfresh').innerHTML = '<p><b>Dowagiac · Equipment noise allegation.</b> ' +
+        link(filing, 'Paragraph 25 of the May 26, 2026 complaint') +
+        ' alleges that without adequate mitigation, noise from backup generators and cooling equipment can exceed 48–60 dBA in the surrounding community.</p>' +
+        '<p>The paragraph gives no measured sound level at a home, receiver location or averaging interval. It cannot calibrate the model.</p>' +
+        (evAll?.inputs_checked ? 'Model inputs last checked ' + esc(evAll.inputs_checked) + '.' : '');
+    } else if (evAll) {
+      $('evcard').hidden = false;
+      $('evfresh').innerHTML = '<b>Inputs last checked: ' + esc(evAll.inputs_checked || 'n/a') + '.</b> ' + esc(evAll.staleness_note || '') + ' Entries are source leads without a matched model receiver.';
       const rds = evAll.readings || [];
       $('evtbl').innerHTML = rds.length
-        ? '<tr><th>Date</th><th>Reported / public reading</th><th>Metric &amp; notes</th><th>Source</th></tr>' + rds.map(r =>
-          '<tr><td>' + esc(r.date) + '</td><td class="lt"><b>' + esc(r.value) + '</b> ' + (r.is_model ? '<span class="tag">model</span>' : '<span class="tag">reading</span>') + '</td><td class="lt" style="font-size:12px">' + esc(r.metric || '') + (r.distance_m ? ' (' + fmtDist(r.distance_m) + ')' : '') + '</td><td class="lt" style="font-size:12px">' + link(r.url, r.source || 'source') + ' <span class="tag">' + esc(r.confidence || '') + '</span></td></tr>').join('')
+        ? '<tr><th>Date</th><th>Reported value</th><th>Reported metric and notes</th><th>Source</th></tr>' + rds.map(r =>
+          '<tr><td>' + esc(r.date) + '</td><td class="lt"><b>' + esc(r.value) + '</b> ' + (r.is_model ? '<span class="tag">model</span>' : '<span class="tag">reported claim</span>') + '</td><td class="lt" style="font-size:12px">' + esc(r.metric || '') + (r.distance_m ? ' (' + fmtDist(r.distance_m) + ')' : '') + '</td><td class="lt" style="font-size:12px">' + link(r.url, r.source || 'source') + ' <span class="tag">' + esc(r.confidence || '') + '</span></td></tr>').join('')
         : '<tr><td class="lt" style="font-size:12px">No public field acoustic readings compiled for this site yet. See the freshness note above for recent permitting and equipment updates.</td></tr>';
     } }
   draw(); methodsTable();
