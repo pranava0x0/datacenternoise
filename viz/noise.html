@@ -196,6 +196,27 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #octave-study details { border-top:1px solid var(--line); }
   #octave-study summary { cursor:pointer; font-size:14px; padding:12px 0; font-weight:600; }
   @media(max-width:800px) { #octave-study .lab { grid-template-columns:minmax(0,1fr); gap:16px; } }
+  #distance-study { margin:14px 0; border-top:1px solid var(--line); padding-top:14px; font-size:13px; font-variant-numeric:tabular-nums; }
+  #distance-study h2 { font-size:17px; letter-spacing:-.02em; }
+  #distance-study .distance-head { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; }
+  #distance-study button { font:inherit; font-weight:600; border:1px solid var(--chipline); border-radius:6px; padding:6px 10px; background:var(--panel); color:var(--accent); cursor:pointer; }
+  #distance-controls { background:var(--chip); border-radius:8px; padding:12px; margin:8px 0; }
+  #distance-step { width:100%; height:36px; margin:0; accent-color:var(--accent); cursor:pointer; }
+  #distance-values { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  #distance-values span { background:var(--panel); border-radius:5px; padding:6px 0; text-align:center; font-size:12px; }
+  #distance-values b { display:block; font-size:16px; }
+  #distance-controls p { margin:8px 0 0; }
+  #distance-study summary { cursor:pointer; font-weight:600; padding:10px 0; }
+  #profile { container-type:inline-size; }
+  #profile svg { display:block; }
+  @container (max-width:430px) {
+    #profile svg text { font-size:18px; }
+    #profile svg .minor { display:none; }
+  }
+  @media(max-width:640px) {
+    #distance-study button, #distance-step { min-height:44px; }
+    #distance-values { gap:3px; }
+  }
 </style>
 </head>
 <body>
@@ -238,13 +259,33 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </details>
   <div class="grid">
     <div class="card">
-      <h2>How far should homes be?</h2>
+      <h2>How does sound vary around the site?</h2>
       <div class="seg" id="mapview"><button data-v="safe" class="on">Compare with benchmark</button><button data-v="bands">Sound level</button></div>
       <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
       <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="legend" id="legend"></div>
       <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
-      <div id="profile" style="margin-top:10px"></div>
+      <section id="distance-study" aria-labelledby="distance-title">
+        <h2 id="distance-title">Does the level always fall with distance?</h2>
+        <div id="profile"></div>
+        <div id="distance-controls" hidden>
+          <div class="distance-head">
+            <label for="distance-step">From the fence · <b id="distance-label"></b></label>
+            <button type="button" id="distance-jump" hidden>Jump to rise</button>
+          </div>
+          <input id="distance-step" type="range" min="0" max="100" value="0" step="1">
+          <div id="distance-values" aria-live="polite"></div>
+          <p id="distance-result"></p>
+          <p id="distance-home"></p>
+        </div>
+        <details>
+          <summary>What this means for measurement siting</summary>
+          <p><b>Four paths sample very little of a site.</b> Each runs straight out from a modeled fence midpoint. The map axes may be rotated. A building at the same fence distance can have different source distances, ground and screening. Confirm microphone height, nearby reflections, terrain, weather and equipment state at the intended receiver.</p>
+          <p><a href="https://ilga.gov/commission/jcar/admincode/035/035009100001050R.html">Illinois § 910.105(a–b)</a> illustrates why the origin matters. Its 25 ft separation is from the noise source, which need not be on the property line. <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">Environment Agency guidance</a> calls for evidence of comparable acoustic conditions at a substitute monitoring position.</p>
+          <p><b>Fixed check at 50 dBA, without a rating adjustment.</b> Of 19,616 modeled side profiles, 791 went above after an at-or-below sample. Allowing for rounding leaves 769 clear examples, including 7 of 72 on grid power with the original layout and default method. In 286 profiles, the later above-benchmark sample was at least 100 m farther out.</p>
+          <p>Of ten grid cases with mapped home proxies, nine had a nearest point outside the fence. Four of those nine fell within the four-point 150 m range, three below and two above. Only one was outside by at least 3 dB. Only four could be assigned to one side. None of those four differed by 3 dB from that side’s 150 m point or either sample bracketing the proxy’s distance. These small samples cannot establish exposure or compliance.</p>
+        </details>
+      </section>
   <div id="headline" class="small" style="margin:6px 0 0"></div>
       <div class="note">Hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
     </div>
@@ -505,7 +546,7 @@ function drawIsoContour(ctx, grid, nx, ny, level, toX, toY) {
   return segs.length ? segs[Math.floor(segs.length / 2)] : null;
 }
 let VIEW = 'safe', UNIT = Q.get('u') === 'ft' ? 'ft' : 'm', HOVER = null, LEGEND_BANDS = '', SNAPMSG = '';
-const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? '6,500+ ft' : '2 km+') : dd === 0 ? (UNIT === 'ft' ? '0 ft' : '0') : UNIT === 'ft' ? Math.round(dd * 3.28084).toLocaleString('en-US') + ' ft' : dd + ' m';
+const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? 'above at 6,562 ft' : 'above at 2 km') : dd === 0 ? (UNIT === 'ft' ? '0 ft' : '0') : UNIT === 'ft' ? Math.round(dd * 3.28084).toLocaleString('en-US') + ' ft' : dd + ' m';
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
 const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points'], ['places', 'Reported places']];
@@ -575,6 +616,54 @@ function renderWeighting(receivers, distance) {
     names(gap) + (largest >= 150 ? ' <span class="lf-tag">Check spectrum</span>' : '') + '</p>';
 }
 
+// A setback is a sample index converted to distance, never an interpolated crossing.
+function profileScan(levels, limit) {
+  if (!Array.isArray(levels) || !levels.length || !Number.isFinite(limit)) return null;
+  let firstLow = -1, rise = -1, lastHigh = -1, largestStep = 0;
+  for (let i = 0; i < levels.length; i++) {
+    if (!Number.isFinite(levels[i])) return null;
+    if (i) largestStep = Math.max(largestStep, Math.round(levels[i]*10) - Math.round(levels[i-1]*10));
+    if (levels[i] <= limit) {
+      if (firstLow < 0) firstLow = i;
+    } else {
+      if (firstLow >= 0 && rise < 0) rise = i;
+      lastHigh = i;
+    }
+  }
+  return {firstLow, rise, lastHigh, largestStep};
+}
+
+function sampleSetback(levels, distances, limit) {
+  if (!levels || levels.length !== distances?.length) return null;
+  const scan = profileScan(levels, limit);
+  if (!scan) return null;
+  const next = scan.lastHigh + 1;
+  return next === distances.length ? Infinity : distances[next];
+}
+
+// No side assignment beyond corners. Use the stored 150 m points, never the 160 m profile sample.
+function homeScreen(nearest, data, result) {
+  if (!nearest) return null;
+  const home = result.homes?.[nearest.index];
+  const comparison = weightComparison(result.receivers, 150);
+  if (!Number.isFinite(home) || !comparison) return null;
+  const values = comparison.rows.map(r => r.a / 10);
+  const [w,s,e,n] = data.site.fence, {x,z} = data.homes[nearest.index];
+  const sides = [x<w, x>e, z>n, z<s].map((outside,i) => outside ? 'WENS'[i] : '').join('');
+  const screen = {home, low:Math.min(...values), high:Math.max(...values),
+    position:!sides ? 'inside' : sides.length > 1 ? 'corner' : 'side'};
+  if (sides.length === 1) {
+    screen.fixed = values['WENS'.indexOf(sides)];
+    const hi = data.profile_d?.findIndex(d => d >= nearest.distance) ?? -1;
+    if (hi >= 0) {
+      const lo = data.profile_d[hi] === nearest.distance ? hi : hi-1;
+      const pair = [result.profiles?.[sides]?.[lo], result.profiles?.[sides]?.[hi]];
+      if (pair.every(Number.isFinite)) screen.bracket = lo === hi ? [pair[0]] : pair;
+    }
+  }
+  return screen;
+}
+
 function main() {
   const N = window.NOISE, G = N.grid;
   const nearest = nearestHome(N.homes, N.site.fence);
@@ -628,6 +717,88 @@ function main() {
     offset = Number(weightDistance.value);
     renderWeighting(res($('mode').value, curV()).receivers, offset);
   };
+  const initialStep = N.profile_d?.indexOf(Number(Q.get('profile_m')));
+  if (initialStep > 0) $('distance-step').value = initialStep;
+  function renderProfile(R, limit, penalty) {
+    const P = R.profiles, D = N.profile_d, sides = ['W','E','N','S'];
+    const slider = $('distance-step'), jump = $('distance-jump');
+    $('distance-controls').hidden = true;
+    const scans = sides.map(s => profileScan(P?.[s], limit));
+    if (!D?.length || scans.some((scan,i) => !scan || P[sides[i]].length !== D.length)) {
+      $('profile').textContent = 'Complete distance profiles unavailable.';
+      return;
+    }
+    const returns = scans.map((scan,i) => ({...scan, side:sides[i]})).filter(s => s.rise >= 0)
+      .sort((a,b) => a.rise - b.rise);
+    const dmax = D[D.length-1], levels = sides.flatMap(s => P[s]);
+    const lo = Math.floor(Math.min(...levels, limit) / 10) * 10 - 2;
+    const hi = Math.ceil(Math.max(...levels, limit) / 10) * 10 + 2;
+    const sx = d => 34 + d/dmax * 472, sy = v => 160 - (v-lo)/(hi-lo)*148;
+    const colors = ['#2083db','#d65c18','#20945a','#9553ce'];
+    const dist = d => d === 0 ? 'fence' : fmtDist(d);
+    const text = (x,y,label,anchor='middle',minor=false) => '<text class="' + (minor ? 'minor' : '') + '" x="' + x + '" y="' + y +
+      '" text-anchor="' + anchor + '" font-size="13" fill="var(--mute)">' + label + '</text>';
+    let svg = '<svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Modeled dBA along four fence midpoint paths. Explore individual samples below.">';
+    for (let v = lo+2; v < hi; v += 10) {
+      svg += '<path stroke="var(--line)" d="M34 ' + sy(v) + 'h472"/>' + text(28,sy(v)+4,v,'end',hi-lo > 74 && v%20 !== 0);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const d = dmax*i/4;
+      svg += text(sx(d),181,dist(d),i === 4 ? 'end' : i === 0 ? 'start' : 'middle',i%2);
+    }
+    svg += '<path stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="2" d="M34 ' + sy(limit) + 'h472"/>';
+    sides.forEach((s,i) => {
+      const pts = P[s].map((v,j) => sx(D[j]).toFixed(1) + ',' + sy(v).toFixed(1));
+      svg += '<polyline fill="none" stroke="' + colors[i] + '" stroke-width="2.4" points="' + pts.join(' ') + '"/>';
+    });
+    $('profile').innerHTML = svg + '<g id="distance-cursor"></g></svg><div class="note">Modeled dBA · Dashed line at ' +
+      limit + ' dBA' + (penalty ? ' (' + (limit+penalty) + ' benchmark minus 5 dB assumed tonal adjustment)' : ' benchmark') +
+      '. Lines connect samples every ' + fmtDist(20) + '. Values between samples are unknown.</div>';
+    $('distance-controls').hidden = false;
+    slider.max = D.length-1;
+    const inspect = () => {
+      const j = Number(slider.value) || 0, x = sx(D[j]);
+      $('distance-label').textContent = dist(D[j]);
+      slider.ariaValueText = dist(D[j]);
+      $('distance-cursor').innerHTML = '<path stroke="var(--ink)" d="M' + x + ' 6v158"/>' +
+        sides.map((s,i) => '<circle cx="' + x + '" cy="' + sy(P[s][j]) + '" r="4" stroke="var(--panel)" fill="' + colors[i] + '"/>').join('');
+      $('distance-values').innerHTML = sides.map((s,i) => '<span style="border-top:3px solid ' + colors[i] +
+        '">' + weightSides[s] + '<b>' + P[s][j].toFixed(1) + '</b>dBA</span>').join('');
+    };
+    slider.oninput = inspect;
+    inspect();
+    jump.hidden = !returns.length;
+    const example = returns[0];
+    const rises = scans.filter(s => s.largestStep >= 11).length;
+    let note = 'On ' + rises + ' of 4 paths, the level rises by at least 1 dB in one step, even allowing for rounding. ';
+    if (example) {
+      const {side, rise} = example;
+      const atStep = j => P[side][j].toFixed(1) + ' dBA (' + dist(D[j]) + ')';
+      note += 'A move from at or below the line to above it occurs on ' + returns.length + ' of 4 paths. ' +
+        weightSides[side] + ' goes from ' + atStep(rise-1) + ' to ' + atStep(rise) + '.';
+      jump.onclick = () => { slider.value = rise; inspect(); slider.focus(); };
+    } else {
+      note += 'No path goes above the line after a sample at or below it.';
+      jump.onclick = null;
+    }
+    $('distance-result').textContent = note;
+    const h = homeScreen(nearest, N, R);
+    $('distance-home').hidden = !h;
+    if (h) {
+      const db = value => value.toFixed(1);
+      let message = 'Nearest mapped home proxy · ' + db(h.home) + ' dBA. Four midpoint paths at ' +
+        fmtDist(150) + ' · ' + db(h.low) + '–' + db(h.high) + ' dBA. ';
+      if (h.position === 'inside') message += 'On or inside the modeled fence. No outward path assigned. Ties use the first stored point.';
+      else if (h.position === 'corner') message += 'Beyond a corner. No single side assigned.';
+      else {
+        message += 'Same side at ' + fmtDist(150) + ' · ' + db(h.fixed) + ' dBA.';
+        if (h.bracket?.length === 1) message += ' At the same offset the midpoint path gives ' + db(h.bracket[0]) + ' dBA.';
+        else if (h.bracket) message += ' At the adjacent sample distances around the proxy offset, the midpoint path gives ' +
+          h.bracket.map(db).join(' and ') + ' dBA. These do not bound the proxy level.';
+      }
+      $('distance-home').textContent = message;
+    }
+  }
   function draw() {
     if (METH !== 'iso') setV('base');
     document.querySelectorAll('#mitig input').forEach(i => { i.disabled = METH !== 'iso'; }); $('layout').disabled = METH !== 'iso';
@@ -743,18 +914,7 @@ function main() {
     $('rec').innerHTML = '<tr><th>Direction</th>' + dist.map(d => '<th>' + fmtDist(d) + '</th>').join('') + '<th>dB(C) at 150 m</th><th>C&minus;A</th><th>Loudest at 150 m</th></tr>' + sides.map(sd => { const rs = N.receivers.filter(r => r.side === sd), r150 = at(R, rs.find(r => r.d === 150).id), gap = gapTenths(r150) / 10;
       return '<tr><td>' + sd + '</td>' + rs.map(r => { const a = at(R, r.id).dba; return '<td' + flag(a) + '>' + a.toFixed(r.d === 150 ? 1 : 0) + '</td>'; }).join('') + '<td>' + r150.dbc.toFixed(1) + '</td><td>' + gap.toFixed(1) + (gap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '') + '</td><td>' + (KNAME[r150.top] || r150.top) + '</td></tr>'; }).join('');
     siting(m, v, R); worked(R);
-    // level against distance from the fence, one line per side (a cross-section of the map)
-    { const P = R.profiles, D = N.profile_d, LV = LIM; if (!P || !D) { $('profile').innerHTML = ''; } else {
-      const W = 520, H = 190, ml = 34, mb = 24, dmax = Math.min(D[D.length - 1], 1500), vals = Object.values(P).flat().filter(x => x != null), lo = Math.max(20, Math.floor(Math.min(...vals, LV) / 5) * 5 - 5), hi = Math.ceil(Math.max(...vals.filter((x, i) => true), LV) / 5) * 5;
-      const sx = d => ml + d / dmax * (W - ml - 8), sy = v => 6 + (hi - Math.min(hi, Math.max(lo, v))) / (hi - lo) * (H - mb - 6), SCOL = { W: '#0b6bcb', E: '#c2410c', N: '#15803d', S: '#7e22ce' };
-      let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Sound level against distance from the fence on each side">';
-      for (let v = lo; v <= hi; v += 5) g += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + sy(v) + '" y2="' + sy(v) + '" stroke="var(--rule)"/><text x="' + (ml - 4) + '" y="' + (sy(v) + 4) + '" font-size="10" text-anchor="end" fill="var(--mute)">' + v + '</text>';
-      for (let d = 0; d <= dmax; d += 250) g += '<text x="' + sx(d) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="var(--mute)">' + (UNIT === 'ft' ? Math.round(d * 3.28084) + ' ft' : d + ' m') + '</text>';
-      g += '<line x1="' + ml + '" x2="' + (W - 8) + '" y1="' + sy(LV) + '" y2="' + sy(LV) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (W - 10) + '" y="' + (sy(LV) - 4) + '" font-size="10" text-anchor="end" fill="var(--ink)">limit ' + LIM_RAW + ' dB(A)' + (PEN ? ' (eff. ' + LV + ')' : '') + '</text>';
-      Object.keys(P).forEach(sd => { const pts = P[sd].map((v, i) => D[i] <= dmax && v != null ? sx(D[i]).toFixed(1) + ',' + sy(v).toFixed(1) : null).filter(Boolean); g += '<polyline fill="none" stroke="' + (SCOL[sd] || '#555') + '" stroke-width="2" points="' + pts.join(' ') + '"/>';
-        const sbk = setback(P[sd], LV); if (sbk != null && sbk !== Infinity && sbk <= dmax) g += '<circle cx="' + sx(sbk) + '" cy="' + sy(LV) + '" r="4" fill="' + (SCOL[sd] || '#555') + '"/>'; });
-      g += '</svg>';
-      $('profile').innerHTML = '<h2 style="font-size:12px;margin:0 0 4px">Level against distance from the fence</h2>' + g + '<div class="legend">' + Object.keys(P).map(sd => '<span><i style="background:' + (SCOL[sd] || '#555') + '"></i>' + sd + ' side</span>').join('') + '<span>dots: where each side drops to the limit</span></div>'; } }
+    renderProfile(R, LIM, PEN);
     const LIMV = LIM, SD = ['W', 'E', 'N', 'S'], SL = { W: 'West', E: 'East', N: 'North', S: 'South' };
     const sb = r => SD.map(sd => setback(r.profiles && r.profiles[sd], LIMV)), worstOf = a => Math.max(...a.map(x => x ?? 0));
     const fm = dd => fmtDist(dd), baseSb = sb(res(m, 'base')), baseW = worstOf(baseSb);
@@ -767,12 +927,12 @@ function main() {
     $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Modeled setback</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(res(m, id)), w = worstOf(a), dlt = w - baseW;
       return '<tr data-v="' + id + '"' + (id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
     $('cmp').querySelectorAll('tr[data-v]').forEach(tr => { tr.onclick = () => { if (METH === 'iso') { setV(tr.dataset.v); draw(); } }; });
-    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' on each side of the fence; the largest one counts. Click a line to show it on the map.';
+    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + '. Each path uses the next sample after the last one above, or zero if none are above. The largest distance counts. Click a line to show it on the map.';
     const vv = N.variants.find(x => x.id === v), cur = worstOf(sb(R)), hl = (R.homes || []), over = hl.filter(x => x > LIMV).length;
     { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(res(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(res(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = gapTenths(r150) / 10;
       $('lfsummary').innerHTML = 'C level on a side with highest A (150 m, ' + weightSides[r150.id[0]] + ') · <b>' + r150.dbc.toFixed(1) + ' dB(C)</b> (C&minus;A = ' + caGap.toFixed(1) + ' dB)' + (caGap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '');
       const fmtm = w => fmtDist(w);
-      $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Modeled setback</span><b>' + fmtm(cur) + '</b><span>from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + '</span></div>'
+      $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Modeled setback</span><b>' + fmtm(cur) + '</b><span>sampled from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + ' · <a href="#distance-study">Inspect paths</a></span></div>'
         + (hl.length ? '<div class="tile ' + (over ? 'bad' : 'good') + '"><span>Included homes over ' + LIM_RAW + ' dB(A)</span><b>' + over + ' of ' + hl.length + '</b><span>on the map, in this case' + (PEN ? ' (+5 tonal)' : '') + '</span></div>'
                      : '<div class="tile"><span>Highest A at 150 m' + (PEN ? ' (+5 rating)' : '') + '</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB above benchmark' : 'at or below benchmark') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
         + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">ISO only</b><span>Layout fixes are computed with ISO 9613-2; switch method to compare</span></div>'
@@ -862,20 +1022,20 @@ function main() {
   } else if (N.default_limit) { const m2 = REF.find(r => r.dba === N.default_limit.dba && r.id === N.default_limit.preset) || null; if (m2) $('preset').value = m2.id; else $('preset').value = 'custom'; $('lim').value = N.default_limit.dba; }
   $('reflev').innerHTML = '<tr><th>Use</th><th>dB(A)</th><th>Basis</th></tr>' + REF.map(r => '<tr><td>' + esc(r.label) + ' <span class="tag">' + r.confidence + '</span></td><td>' + r.dba + '</td><td class="lt" style="font-size:12px">' + esc(r.basis) + ' ' + link(r.url) + '</td></tr>').join('');
   $('measnote').textContent = N.measurement_note || '';
-  const setback = (prof, L) => { if (!prof) return null; let k = prof.length; while (k > 0 && prof[k - 1] <= L) k--; return k === prof.length ? Infinity : N.profile_d[k]; };
-  const fmtD = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? 'over 6,500 ft' : 'over 2 km') : dd === 0 ? 'at the fence' : fmtDist(dd);
+  const setback = (prof, L) => sampleSetback(prof, N.profile_d, L);
+  const fmtD = dd => dd === 0 ? 'at the fence' : fmtDist(dd);
   function siting(m, v, R) {
     const L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN; $('limval').textContent = L_RAW;
     const p = REF.find(r => r.id === $('preset').value); $('presetbasis').textContent = p ? p.basis : 'Custom level.';
     if (!R.profiles) { $('setback').innerHTML = '<tr><td>Re-run tools/noise.py to add distance profiles.</td></tr>'; return; }
     const rows = Object.keys(SIDE).map(sd => ({ sd, dd: setback(R.profiles[sd], L) }));
-    $('setback').innerHTML = '<tr><th>Side</th><th>Stays above ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + ' out to</th><th>Level 150 m out</th></tr>' + rows.map(r => '<tr><td>' + SIDE[r.sd] + '</td><td>' + fmtD(r.dd) + '</td><td>' + (at(R, r.sd + '150').dba + PEN).toFixed(0) + '</td></tr>').join('');
-    $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. Corners and diagonals can differ; the black line on the map shows the whole shape.';
+    $('setback').innerHTML = '<tr><th>Side</th><th>Sampled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + '</th><th>150 m ' + (PEN ? 'rating' : 'level') + ' (dBA)</th></tr>' + rows.map(r => '<tr><td>' + SIDE[r.sd] + '</td><td>' + fmtD(r.dd) + '</td><td>' + (at(R, r.sd + '150').dba + PEN).toFixed(0) + '</td></tr>').join('');
+    $('setnote').textContent = 'Distances are from the fence along the middle of each side, in 20 m steps, for "' + N.modes.find(x => x.id === m).label + '" with "' + N.variants.find(x => x.id === v).label + '"' + (PEN ? ' (including +5 dB tonal penalty)' : '') + '. The setback is the next sample after the last one above the benchmark. At the fence means no sample was above. If the final sample is above, the distance remains unknown. Closer samples can also fall below.';
     const worst = rows.reduce((a, b) => (b.dd > a.dd ? b : a)), out = [];
-    out.push('With this case and layout, the modeled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' is ' + fmtD(worst.dd) + ' from the fence on the ' + SIDE[worst.sd].toLowerCase() + ', the loudest side.');
+    out.push('With this case and layout, the modeled setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + ' is ' + fmtD(worst.dd) + (worst.dd ? ' on the ' + SIDE[worst.sd].toLowerCase() + ' midpoint path.' : '.'));
     for (const r of REF.filter(x => x.id !== (p && p.id)).slice(0, 7)) {
       const dd = Math.max(...Object.keys(SIDE).map(sd => setback(R.profiles[sd], r.dba - PEN)).map(x => x ?? 0));
-      out.push(r.label + ' (' + r.dba + ' dB(A)): ' + fmtD(dd) + ' on the loudest side.'); }
+      out.push(r.label + ' (' + r.dba + ' dB(A)): ' + fmtD(dd) + ' across the four paths.'); }
     if (m === 'outage' || m === 'test') out.push('Check local provisions for generator tests and emergency operation separately. This screen does not evaluate exemptions.');
     $('siting').innerHTML = out.map(t => '<li>' + esc(t) + '</li>').join('');
   }
@@ -959,7 +1119,7 @@ function main() {
   function methodsTable() {
     const m = $('mode').value, L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN, SD2 = ['W', 'E', 'N', 'S'];
     const live = k => { const r = N.results[m + '|base' + (k === 'iso' ? '' : '@' + k)]; if (!r) return ['', ''];
-      const w = Math.max(...SD2.map(sd => { const pr = r.profiles && r.profiles[sd]; if (!pr) return 0; let i = pr.length; while (i > 0 && pr[i - 1] <= L) i--; return i === pr.length ? Infinity : N.profile_d[i]; }));
+      const w = Math.max(...SD2.map(sd => setback(r.profiles?.[sd], L) ?? 0));
       return [fmtDist(w), (r.homes || []).length ? r.homes.filter(x => x > L).length + ' of ' + r.homes.length : '&ndash;']; };
     const rows = [
       ['iso', 'ISO 9613-2, simplified ground', 'Downwind, all units running', 'Equation 10 ground term plus D_omega; the default in this model', 'Filed data center studies (e.g. Coal City IL)'],
@@ -983,6 +1143,8 @@ function main() {
     const p = new URLSearchParams({ twin: TWIN_ID, mode: $('mode').value, variant: curV(), method: METH, lim: $('lim').value, u: UNIT });
     if ($('tonal').checked) p.set('tonal', '5');
     if (offset !== 150) p.set('weight_m', offset);
+    const sample = N.profile_d?.[Number($('distance-step').value)];
+    if (sample > 0) p.set('profile_m', sample);
     history.replaceState(null, '', '?' + p.toString() + location.hash);
     try { await navigator.clipboard.writeText(location.href); $('ordmsg').textContent = 'Link copied.'; } catch { $('ordmsg').textContent = 'URL updated in address bar.'; }
   };
@@ -991,7 +1153,7 @@ function main() {
     const SD = ['W', 'E', 'N', 'S'], cur = Math.max(...SD.map(sd => setback(R.profiles && R.profiles[sd], limRaw - pen) ?? 0));
     const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
     const hl = R.homes || [], over = hl.filter(x => x > limRaw - pen).length;
-    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence: ${cur === Infinity ? 'over 2 km (6,500+ ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
+    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence (next sample after last above, zero if none above): ${cur === Infinity ? 'still above at final 2 km sample (6,562 ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
     try { await navigator.clipboard.writeText(txt); $('ordmsg').textContent = 'Brief copied.'; } catch { $('ordmsg').textContent = 'Clipboard blocked.'; }
   };
   $('playaudio').onclick = () => {
