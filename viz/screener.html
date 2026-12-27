@@ -145,6 +145,35 @@
     .tile { padding:9px 10px; }
     .tile .v { font-size:18px; }
   }
+  #wall-study { font-variant-numeric:tabular-nums; }
+  .wall-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  @media (prefers-color-scheme:dark) { #wall-side button[aria-pressed="true"] { color:var(--bg); } }
+  .wall-head h2 { margin:0; }
+  #wall-side { max-width:100%; }
+  #wall-side button { padding:8px 14px; }
+  #wall-context { margin:8px 0; font-size:13px; color:var(--mute); }
+  #wall-output th { white-space:normal; vertical-align:middle; }
+  #wall-output table { table-layout:fixed; margin-bottom:10px; }
+  #wall-output th:first-child { width:28%; }
+  #wall-output th:last-child { width:34%; }
+  #wall-output tbody th { font-size:13px; color:var(--ink); }
+  #wall-output .active { background:var(--selbg); }
+  #wall-output small { color:var(--accent); display:block; }
+  #wall-output td { vertical-align:middle; }
+  .wall-change { display:flex; gap:8px; align-items:center; justify-content:end; }
+  .wall-change b { min-width:64px; }
+  .wall-rail { flex:1; height:9px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .wall-rail i { display:block; height:100%; background:var(--accent); }
+  #wall-study details p { font-size:13px; margin:0 0 8px; }
+  #mittbl button { color:var(--accent); font:inherit; text-align:left; padding:4px 0; background:none; border:0; cursor:pointer; }
+  @media(max-width:640px) {
+    #wall-side { width:100%; }
+    #wall-side button { min-height:44px; flex:1; padding:5px 2px; }
+    #wall-output th, #wall-output td { font-size:12px; padding:6px 2px; }
+    #wall-output th:last-child { width:27%; }
+    .wall-change { display:block; }
+    .wall-rail { display:block; margin:4px 0; height:6px; }
+  }
 </style>
 </head>
 <body>
@@ -190,7 +219,7 @@
         </div>
         <div class="legend" id="legend"></div>
         <div class="hint">Nearby map features, when loaded, use data from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>).</div>
-        <p class="hint" style="margin-top:6px">Hover anywhere to read dB(A), dB(C), and C&minus;A gap. <b>Click on the map</b> to place a custom receiver (home or property-line point); click a custom point again to remove it. Black contour = chosen night limit.</p>
+        <p class="hint" style="margin-top:6px">Hover anywhere to read dB(A), dB(C), and C&minus;A gap. <b>Click on the map</b> to place a custom receiver (home or property-line point); click a custom point again to remove it. The map includes all running sources even when the receiver check excludes diesel or applies only during the day. <span id="contour-note"></span></p>
       </section>
 
     </div>
@@ -234,9 +263,18 @@
             </select>
           </div>
           <div class="field">
-            <label for="homedist" id="homedistlbl">Nearest home distance from fence: <b id="homedistval"></b></label>
+            <label for="method">ISO 9613-2 propagation setting</label>
+            <select id="method" aria-describedby="method-note">
+              <option value="iso">Default · simplified ground</option>
+              <option value="lbnl">Mixed ground · G = 0.5, +2 dB</option>
+              <option value="hard">Hard ground · G = 0</option>
+            </select>
+            <span class="hint" id="method-note">No fixed ranking or hourly prediction. <a href="#wall-study">Compare yard walls across settings</a>.</span>
+          </div>
+          <div class="field">
+            <label for="homedist" id="homedistlbl">Sample distance from fence: <b id="homedistval"></b></label>
             <input type="range" id="homedist" min="30" max="1200" step="10" value="200">
-            <span class="hint">Used when no OSM or custom homes are placed on the map.</span>
+            <span class="hint">Both residential rules use the same four samples unless mapped or custom points replace them. The parcel rule uses the fence.</span>
           </div>
           <details class="settings" id="proposal-settings"><summary>Building geometry &amp; equipment <span id="proposal-state" class="hint"></span></summary>
           <div class="field">
@@ -245,7 +283,8 @@
           </div>
           <div class="field">
             <label for="foot" id="footlbl">Building area (sq ft)</label>
-            <input type="number" id="foot" min="5000" max="20000000" step="5000" value="180000">
+            <input type="number" id="foot" min="5000" max="20000000" step="any" value="180000">
+            <span class="hint">A blank or nonpositive entry uses 180,000 sq ft (about 16,723 m²). Links retain the input area before the model applies its 500 m² minimum.</span>
           </div>
           <div class="row2">
             <div class="field">
@@ -302,16 +341,8 @@
         </details>
 
         <details style="margin-top:4px">
-          <summary style="cursor:pointer;font-size:13px;font-weight:600">Expert overrides (unit counts, Lw, ISO method)</summary>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600">Expert overrides (unit counts, sound power, fence margin)</summary>
           <div style="margin-top:8px">
-            <div class="field">
-              <label for="method">Propagation method</label>
-              <select id="method">
-                <option value="iso">ISO 9613-2 simplified ground (default)</option>
-                <option value="lbnl">LBNL loudest hour (G = 0.5, +2 dB)</option>
-                <option value="hard">Hard-ground worst case (G = 0)</option>
-              </select>
-            </div>
             <div class="row2">
               <div class="field">
                 <label for="ex_cool">Cooling units (blank=auto)</label>
@@ -324,8 +355,9 @@
             </div>
             <div class="row2">
               <div class="field">
-                <label for="ex_lw">Cooling Lw dB(A) override</label>
+                <label for="ex_lw">Cooling sound power Lw, dB(A)</label>
                 <input type="number" id="ex_lw" min="70" max="125" step="1" placeholder="catalogue">
+                <span class="hint">Overrides standard and quiet ratings. Hybrid overrides apply to chillers only.</span>
               </div>
               <div class="field">
                 <label for="fmargin">Fence margin (m)</label>
@@ -361,13 +393,13 @@
             <input type="number" id="ord_dbc" min="45" max="90" step="1" value="65" placeholder="none">
           </div>
           <div class="field">
-            <label for="ord_ca">C&minus;A hum flag (dB)</label>
+            <label for="ord_ca">C&minus;A review flag (dB)</label>
             <input type="number" id="ord_ca" min="8" max="25" step="1" value="15">
           </div>
         </div>
         <div class="row2">
           <div class="field">
-            <label for="ord_tonal">Tonal penalty</label>
+            <label for="ord_tonal">Assumed tonal penalty</label>
             <select id="ord_tonal">
               <option value="0">None (0 dB)</option>
               <option value="5">+5 dB pure-tone penalty</option>
@@ -375,14 +407,14 @@
           </div>
           <div class="field">
             <label for="ord_sb" id="ordsblbl">Zoning setback (ft)</label>
-            <input type="number" id="ord_sb" min="0" max="5000" step="50" value="500">
+            <input type="number" id="ord_sb" min="0" max="5000" step="any" value="500">
           </div>
         </div>
         <div class="field">
-          <label for="ord_meas">Compliance measurement point</label>
+          <label for="ord_meas">Receiver rule</label>
           <select id="ord_meas">
-            <option value="property_line">Receiving residential property line</option>
-            <option value="home">Nearest residential structure facade</option>
+            <option value="property_line">Residential property line proxy</option>
+            <option value="home">Residential facade proxy</option>
             <option value="fence">Data center parcel boundary</option>
           </select>
         </div>
@@ -402,10 +434,32 @@
       <button type="button" class="btn primary return-results" data-return-results>View updated results</button>
     </details>
     <div class="stack result-detail">
+      <section class="card" id="wall-study" aria-labelledby="wall-title">
+        <div class="wall-head">
+          <h2 id="wall-title">How much do yard walls change the level?</h2>
+          <div class="seg" id="wall-side" role="group" aria-label="Model side at 150 m">
+            <button type="button" data-side="W" aria-pressed="false">West</button>
+            <button type="button" data-side="E" aria-pressed="true">East</button>
+            <button type="button" data-side="N" aria-pressed="false">North</button>
+            <button type="button" data-side="S" aria-pressed="false">South</button>
+          </div>
+        </div>
+        <p id="wall-context"></p>
+        <div id="wall-output" aria-live="polite"></div>
+        <p class="hint">Reduction equals the displayed level without walls minus the level with walls. Bars scale to the largest change on this side. Other mitigations stay as selected. Walls surround cooling and running generator groups, except generators already in a courtyard. These modeled A-weighted levels include all running sources, before rating adjustments or exemptions. The fixed point lies beyond the fence midpoint and may differ from your evaluated receivers.</p>
+        <details class="settings">
+          <summary>Why the same wall can give different reductions</summary>
+          <p>The default formula adds a separate reflection term. The general formula accounts for ground by frequency band. Where a screen intervenes, both take the larger of ground and screen losses in each band. A wall can change which term controls the loss, so hard ground can give a higher level without walls and a lower one with walls.</p>
+          <p>G is the ground factor. The <a href="https://epawebapp.epa.ie/licences/lic_eDMS/090151b2808ec433.pdf#page=176">Clonshaugh data centre filing, Appendix C</a> assumes G = 0.5 off site and receivers at 1.6 or 4 m. This screener applies one factor across each path in the general formula and uses 1.5 m receivers.</p>
+          <p>The mixed setting uses the same G = 0.5 and +2 dB as a <a href="https://eta-publications.lbl.gov/sites/default/files/lbnl_webinar_sound_modeling_-_20180302_final_with_sup_slides.pdf#page=21">Berkeley Lab wind survey</a>. <a href="https://eta-publications.lbl.gov/sites/default/files/in_the_shadow_of_wind_energy_journal_article_open_acess.pdf#page=12">Haac et al., footnote 13</a> describe a modeled maximum one-hour level at 4 m for wind turbines. This screener calculates a static scenario. The uniform offset cancels in each paired reduction. It provides no hourly observations or calibrated uncertainty range for a data center.</p>
+          <p>Check <a href="https://www.gov.uk/guidance/noise-impact-assessments-involving-calculations-or-modelling">source, screen and receiver elevations</a> before relying on a design. This comparison cannot verify installed performance or compliance.</p>
+        </details>
+      </section>
       <div class="row2" style="grid-template-columns:repeat(auto-fit, minmax(min(100%,320px), 1fr)); gap:14px">
         <section class="card" aria-labelledby="h-mit">
-          <h2 id="h-mit">Which mitigations meet the modeled limits?</h2>
-          <p class="hint" style="margin-bottom:8px">Nighttime setback needed for <b id="mitlim"></b>. Click any row to apply it.</p>
+          <h2 id="h-mit">How do the sampled distances compare?</h2>
+          <p class="hint" style="margin-bottom:8px"><b id="mitlim"></b>. Each row replaces the selected mitigations. The five combined exclude the generator courtyard. Wall and berm heights stay fixed.</p>
+          <p class="hint">Every 50 m (headline every 25 m), from each fence midpoint out to 1,500 m. The table shows the first distance from which all remaining samples meet the target on all four sides. Profiles include all running sources even for exempt or daytime runs. They cannot establish a continuous boundary or equipment setback.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-mit">
             <table id="mittbl"></table>
           </div>
@@ -433,6 +487,7 @@
           <h2 id="h-rx" style="margin:0">Evaluated receivers (homes &amp; boundary points)</h2>
           <button type="button" class="btn no-print" id="clearcustom">Clear custom points</button>
         </div>
+        <p class="hint" id="rx-note"></p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-rx">
           <table id="rxtbl"></table>
         </div>
@@ -477,6 +532,62 @@
   let CUSTOM_RX = [];  // [{x, z, label}]
   let LAST_STATE = null;
 
+  // Keep the original method IDs for solver calls and existing links.
+  const methods = {
+    iso: 'Default · simplified ground',
+    hard: 'Hard ground · G = 0',
+    lbnl: 'Mixed ground · G = 0.5, +2 dB',
+  };
+  const methodId = id => Object.hasOwn(methods, id) ? id : 'iso';
+  const wallSides = {W:'West', E:'East', N:'North', S:'South'};
+  let wallSide = 'E';
+
+  // Two builds differ only by the wall flag. Hold the same receiver and method
+  // on both sides of the subtraction, independent of the map's sampled grid.
+  function wallComparison(cfg, side) {
+    if (!Object.hasOwn(wallSides, side)) return null;
+    const sites = [false, true].map(wall => ISO.buildProposalSite({
+      ...cfg, mitigations: {...cfg.mitigations, wall}
+    }));
+    const [w,s,e,n] = sites[0].fence, x = (w+e)/2, z = (s+n)/2;
+    const [rx,rz] = {W:[w-150,z], E:[e+150,z], N:[x,n+150], S:[x,s-150]}[side];
+    if (sites.some(site => !site.srcs.length || site.fence.some((v,i) => v !== sites[0].fence[i]))) return null;
+    return Object.keys(methods).map(id => {
+      const [off,on] = sites.map(site =>
+        Math.round(10 * ISO.levelAt(rx, rz, site.srcs, site.barriers, site.veg, id).dba));
+      return {id, off, on, change:off-on};
+    });
+  }
+
+  function renderWall(cfg) {
+    for (const btn of $('wall-side').querySelectorAll('button'))
+      btn.setAttribute('aria-pressed', String(btn.dataset.side === wallSide));
+    const rows = wallComparison(cfg, wallSide);
+    $('wall-context').textContent = wallSides[wallSide] + ' · 150 m (492 ft) from fence · ' +
+      Math.max(2,cfg.mitigations.wall_height_m) + ' m walls · Currently ' + (cfg.mitigations.wall ? 'on' : 'off');
+    if (!rows || rows.some(r => !Number.isFinite(r.change))) {
+      $('wall-output').textContent = 'No matched wall comparison available.';
+      return;
+    }
+    const scale = Math.max(1, ...rows.map(r => Math.abs(r.change)));
+    const fmt = t => (t/10).toFixed(1);
+    $('wall-output').innerHTML = '<table aria-label="Modeled levels with and without yard walls"><thead><tr>' +
+      '<th scope="col">Method</th><th scope="col">Without<br>dBA</th><th scope="col">With<br>dBA</th>' +
+      '<th scope="col">Reduction</th></tr></thead><tbody>' +
+      rows.map(r => '<tr data-model="' + r.id + '"' + (r.id === cfg.method ? ' class="active"' : '') +
+        '><th scope="row">' + methods[r.id] + (r.id === cfg.method ? '<small>Selected</small>' : '') +
+        '</th><td>' + fmt(r.off) + '</td><td>' + fmt(r.on) + '</td><td><div class="wall-change">' +
+        '<span class="wall-rail" aria-hidden="true"><i style="width:' + (100*Math.abs(r.change)/scale) +
+        '%"></i></span><b>' + fmt(r.change) + ' dB</b></div></td></tr>').join('') + '</tbody></table>';
+  }
+
+  $('wall-side').addEventListener('click', event => {
+    const btn = event.target.closest('button[data-side]');
+    if (!btn) return;
+    wallSide = btn.dataset.side;
+    if (LAST_STATE) renderWall(LAST_STATE.cfg);
+  });
+
   // Populate facility presets & ordinance templates
   $('presets').innerHTML = '<option value="">Custom proposal</option>' + ISO.FACILITY_PRESETS.map(p =>
     `<option value="${p.id}">${esc(p.label)}</option>`
@@ -498,6 +609,34 @@
     `<option value="${o.id}">${esc(o.name)}</option>`
   ).join('') + '<option value="custom">Custom ordinance</option>';
 
+  const SQFT_PER_M2 = 10.7639;
+  const DEFAULT_AREA_M2 = 180000 / SQFT_PER_M2;
+  function metricField(id, perMetric) {
+    const field = $(id);
+    let metric, displayed;
+    // Only an untouched conversion may reuse its original metric value.
+    // Retyping the same digits is an edit, even before a debounced run.
+    function edited() { displayed = undefined; }
+    field.addEventListener('input', edited);
+    field.addEventListener('change', edited);
+    return {
+      read() {
+        if (field.value === displayed) return metric;
+        edited();
+        const raw = Number(field.value);
+        return Number.isFinite(raw) && raw > 0 ? raw / (UNIT === 'ft' ? perMetric : 1) : null;
+      },
+      set(value) {
+        metric = Number.isFinite(value) && value > 0 ? value : null;
+        field.value = metric == null ? '' : UNIT === 'ft'
+          ? Number((metric * perMetric).toPrecision(15)) : metric;
+        displayed = field.value;
+      },
+    };
+  }
+  const areaField = metricField('foot', SQFT_PER_M2);
+  const setbackField = metricField('ord_sb', ISO.FT_PER_M);
+
   function applyOrdinanceTemplate(id) {
     const o = ISO.ORDINANCE_TEMPLATES.find(x => x.id === id);
     if (!o) { $('ordtplnote').textContent = 'Custom ruleset.'; return; }
@@ -506,7 +645,7 @@
     $('ord_dbc').value = o.max_dbc ?? '';
     $('ord_ca').value = o.max_ca_gap ?? 15;
     $('ord_tonal').value = o.tonal_penalty ?? 0;
-    $('ord_sb').value = UNIT === 'ft' ? Math.round((o.setback_m || 0) * ISO.FT_PER_M) : (o.setback_m || 0);
+    setbackField.set(o.setback_m);
     $('ord_meas').value = o.measurement_point || 'property_line';
     $('ord_gen').value = o.gen_test_rule || 'daytime_only';
     $('ord_base').checked = !!o.baseline_required;
@@ -519,28 +658,23 @@
   function syncFootFromMw() {
     const mw = Math.max(1, Number($('itmw').value) || 50);
     const m2 = Math.round(mw * 333);
-    $('foot').value = UNIT === 'ft' ? Math.round(m2 * 10.7639 / 1000) * 1000 : m2;
+    areaField.set(UNIT === 'ft' ? Math.round(m2 * SQFT_PER_M2 / 1000) * 1000 / SQFT_PER_M2 : m2);
   }
   $('itmw').addEventListener('change', () => { $('presets').value = ''; syncFootFromMw(); run(); });
 
-  function setUnit(u) {
+  function setUnit(u, refresh = true) {
     if (u === UNIT) return;
-    const oldFoot = Number($('foot').value) || 180000;
-    const oldSb = Number($('ord_sb').value) || 0;
+    const area = areaField.read(), setback = setbackField.read();
     UNIT = u;
     document.querySelectorAll('#unitseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === u));
-    if (u === 'ft') {
-      $('footlbl').textContent = 'Building area (sq ft)';
-      $('foot').value = Math.round(oldFoot * 10.7639 / 1000) * 1000;
-      $('ordsblbl').textContent = 'Zoning setback (ft)';
-      $('ord_sb').value = Math.round(oldSb * ISO.FT_PER_M / 10) * 10;
-    } else {
-      $('footlbl').textContent = 'Building area (m²)';
-      $('foot').value = Math.round(oldFoot / 10.7639 / 100) * 100;
-      $('ordsblbl').textContent = 'Zoning setback (m)';
-      $('ord_sb').value = Math.round(oldSb / ISO.FT_PER_M);
-    }
-    run();
+    $('footlbl').textContent = UNIT === 'ft' ? 'Building area (sq ft)' : 'Building area (m²)';
+    $('ordsblbl').textContent = UNIT === 'ft' ? 'Zoning setback (ft)' : 'Zoning setback (m)';
+    const areaScale = UNIT === 'ft' ? 1 : SQFT_PER_M2;
+    $('foot').min = 5000 / areaScale;
+    $('foot').max = 20000000 / areaScale;
+    areaField.set(area);
+    setbackField.set(setback);
+    if (refresh) run();
   }
   $('unitseg').addEventListener('click', e => {
     const b = e.target.closest('button[data-u]'); if (b) setUnit(b.dataset.u);
@@ -553,8 +687,8 @@
   });
 
   function readConfig() {
-    const footRaw = Math.max(500, Number($('foot').value) || 180000);
-    const footprint_m2 = UNIT === 'ft' ? footRaw / 10.7639 : footRaw;
+    // The solver applies its own 500 m² floor. Keep the original input for sharing.
+    const footprint_m2 = areaField.read() ?? DEFAULT_AREA_M2;
     const cooling = $('cooling').value;
     const exCool = $('ex_cool').value;
     const lwVal = $('ex_lw').value;
@@ -570,7 +704,7 @@
       cooling,
       mode: $('mode').value,
       layout: $('layout').value,
-      method: $('method').value,
+      method: methodId($('method').value),
       home_dist_m: Number($('homedist').value) || 200,
       chiller_count: (cooling === 'chiller' || cooling === 'hybrid') && exCool !== '' ? Number(exCool) : null,
       drycooler_count: cooling === 'drycooler' && exCool !== '' ? Number(exCool) : null,
@@ -591,8 +725,6 @@
   }
 
   function readOrdinance() {
-    const sbRaw = Number($('ord_sb').value);
-    const sbM = Number.isFinite(sbRaw) && sbRaw > 0 ? (UNIT === 'ft' ? sbRaw / ISO.FT_PER_M : sbRaw) : null;
     const dbcRaw = $('ord_dbc').value;
     const dbcNum = dbcRaw !== '' ? Number(dbcRaw) : null;
     return {
@@ -603,7 +735,7 @@
       max_dbc: dbcNum !== null && Number.isFinite(dbcNum) ? dbcNum : null,
       max_ca_gap: Number($('ord_ca').value) || 15,
       tonal_penalty: Number($('ord_tonal').value) || 0,
-      setback_m: sbM,
+      setback_m: setbackField.read(),
       measurement_point: $('ord_meas').value,
       gen_test_rule: $('ord_gen').value,
       baseline_required: $('ord_base').checked,
@@ -822,12 +954,34 @@
     }, delayMs == null ? SLIDER_DEBOUNCE_MS : delayMs);
   }
 
+  const profileDistance = (m, unit) => m === Infinity
+    ? 'Above at ' + ISO.formatDist(1500, unit) : ISO.formatDist(m, unit);
+
+  function receiverBadge(r, evaluation) {
+    // Match the solver's checked source subset. The displayed total can include exempt diesel.
+    const ord = evaluation.ordinance;
+    const level = evaluation.gen_exempt
+      ? Math.round(10 * (r.non_exempt_dba + ord.tonal_penalty)) / 10 : r.eff_dba;
+    const flags = [
+      r.fail_day && 'Day +' + (level - ord.day_dba).toFixed(1) + ' dBA',
+      r.fail_night && 'Night +' + (level - ord.night_dba).toFixed(1) + ' dBA',
+      r.fail_dbc && 'Over dBC',
+      r.fail_setback && 'Inside setback',
+    ].filter(Boolean);
+    if (flags.length) return '<span class="badge bad">' + flags.join(' · ') + '</span>';
+    if (r.incomplete) return '<span class="badge warn">Incomplete</span>';
+    return r.lf_flag ? '<span class="badge warn">Within · C−A flag</span>' : '<span class="badge good">Within</span>';
+  }
+
   function renderAll(st) {
     const { cfg, ord, site, evalRes, mitRows } = st;
     const pen = ord.tonal_penalty || 0;
     const loudestRx = evalRes.receivers.slice().sort((a, b) => b.eff_dba - a.eff_dba)[0];
-    const bestMit = mitRows.filter(r => r.id !== 'base' && r.id !== 'all').reduce((a, b) => b.sbNight < a.sbNight ? b : a, mitRows[1]);
-    const allMit = mitRows.find(r => r.id === 'all');
+    const singles = mitRows.filter(r => r.id !== 'base' && r.id !== 'all');
+    const shortest = Math.min(...singles.map(r => r.sbNight));
+    const tied = singles.filter(r => r.sbNight === shortest);
+    const singleLabel = shortest >= mitRows[0].sbNight ? 'No shorter sample than baseline'
+      : tied.length > 1 ? tied.length + ' options tied' : tied[0].label.replace(/^\+\s*/, '');
 
     // 1. Tiles
     const verdictClass = evalRes.pass === null ? 'warn' : evalRes.pass ? (evalRes.gen_exempt || evalRes.counts.lf_flagged ? 'warn' : 'good') : 'bad';
@@ -847,24 +1001,29 @@
 
     $('tiles').innerHTML =
       `<div class="tile ${verdictClass}"><div class="k">Modeled numeric verdict</div><div class="v">${verdictText}</div><div class="s">${esc(verdictSub)}</div></div>` +
-      `<div class="tile ${ord.setback_m && evalRes.setback_night_m > ord.setback_m ? 'bad' : 'good'}"><div class="k">Night setback needed</div><div class="v">${esc(ISO.formatDist(evalRes.setback_night_m, UNIT))}</div><div class="s">for ${ord.night_dba} dB(A)${pen ? ' (incl. +' + pen + ' dB tonal)' : ''}${ord.setback_m ? '; rule: ' + ISO.formatDist(ord.setback_m, UNIT) : ''}</div></div>` +
-      `<div class="tile ${loudestRx && loudestRx.lf_flag ? 'warn' : ''}"><div class="k">Loudest receiver</div><div class="v">${loudestRx ? loudestRx.eff_dba.toFixed(1) + ' dB(A)' : 'n/a'}</div><div class="s">${loudestRx ? loudestRx.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + loudestRx.ca_gap.toFixed(1) + ' dB' + (loudestRx.lf_flag ? ' (low-freq hum risk)' : '') : ''}</div></div>` +
-      `<div class="tile good"><div class="k">Best single mitigation</div><div class="v">${esc(ISO.formatDist(bestMit.sbNight, UNIT))}</div><div class="s">${esc(bestMit.label.replace(/^\+\s*/, ''))}; all combined: ${esc(ISO.formatDist(allMit.sbNight, UNIT))}</div></div>`;
+      `<div class="tile"><div class="k">Night profile · 25 m steps</div><div class="v">${esc(profileDistance(evalRes.setback_night_m, UNIT))}</div><div class="s">${esc(methods[cfg.method])} · ${ord.night_dba} dB(A)${pen ? ' (incl. +' + pen + ' dB tonal)' : ''}</div></div>` +
+      `<div class="tile ${loudestRx && loudestRx.lf_flag ? 'warn' : ''}"><div class="k">Loudest receiver</div><div class="v">${loudestRx ? loudestRx.eff_dba.toFixed(1) + ' dB(A)' : 'n/a'}</div><div class="s">${loudestRx ? loudestRx.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + loudestRx.ca_gap.toFixed(1) + ' dB' + (loudestRx.lf_flag ? ' (C−A flag)' : '') : ''}</div></div>` +
+      `<div class="tile"><div class="k">Shortest single option · 50 m steps</div><div class="v">${esc(profileDistance(shortest, UNIT))}</div><div class="s">${esc(singleLabel)}</div></div>`;
 
     // 2. Map
     drawMap(st);
+    renderWall(cfg);
 
     // 3. Mitigation comparison table
-    $('mitlim').textContent = ord.night_dba + ' dB(A)' + (pen ? ' with +' + pen + ' dB tonal penalty' : '');
+    $('mitlim').textContent = methods[cfg.method] + ' · night target ' + ord.night_dba + ' dB(A)' + (pen ? ' with +' + pen + ' dB tonal penalty' : '');
     const baseSb = mitRows[0].sbNight;
-    $('mittbl').innerHTML = '<thead><tr><th scope="col">Mitigation</th><th scope="col">Night setback</th><th scope="col">Change</th>' + (ord.max_dbc ? '<th scope="col">dB(C) setback</th>' : '') + '</tr></thead><tbody>' +
+    // Check at render time so a pending worker cannot steal focus after Tab.
+    const focusedMit = document.activeElement?.closest('#mittbl tr[data-mit]')?.dataset.mit;
+    $('mittbl').innerHTML = '<thead><tr><th scope="col">Mitigation</th><th scope="col">Night A</th><th scope="col">Change</th>' + (ord.max_dbc ? '<th scope="col">C limit</th>' : '') + '</tr></thead><tbody>' +
       mitRows.map(r => {
         const diff = (isFinite(r.sbNight) && isFinite(baseSb)) ? r.sbNight - baseSb : null;
-        const diffTxt = r.id === 'base' ? '&mdash;' : diff == null ? '' : diff < 0 ? `<span class="ok">${ISO.formatDist(Math.abs(diff), UNIT)} less</span>` : diff > 0 ? `<span class="over">+${ISO.formatDist(diff, UNIT)}</span>` : 'no change';
-        return `<tr data-mit="${r.id}"><td>${esc(r.label)}</td><td><b>${esc(ISO.formatDist(r.sbNight, UNIT))}</b></td><td>${diffTxt}</td>` +
-          (ord.max_dbc ? `<td>${esc(ISO.formatDist(r.sbDbc, UNIT))}</td>` : '') + '</tr>';
+        const label = r.id === 'all' ? 'Five combined' : r.id === 'base' ? 'No mitigations' : r.label;
+        const diffTxt = r.id === 'base' ? '&mdash;' : diff == null ? '&mdash;' : diff < 0 ? `<span class="ok">${ISO.formatDist(Math.abs(diff), UNIT)} less</span>` : diff > 0 ? `<span class="over">+${ISO.formatDist(diff, UNIT)}</span>` : 'no change';
+        return `<tr data-mit="${r.id}"><td><button type="button">${esc(label)}</button></td><td><b>${esc(profileDistance(r.sbNight, UNIT))}</b></td><td>${diffTxt}</td>` +
+          (ord.max_dbc ? `<td>${esc(profileDistance(r.sbDbc, UNIT))}</td>` : '') + '</tr>';
       }).join('') + '</tbody>';
     $('mittbl').querySelectorAll('tr[data-mit]').forEach(tr => {
+      if (tr.dataset.mit === focusedMit) tr.querySelector('button').focus({preventScroll:true});
       tr.addEventListener('click', () => {
         const r = mitRows.find(x => x.id === tr.dataset.mit); if (!r) return;
         $('m_quiet').checked = !!r.mit.quiet;
@@ -880,7 +1039,7 @@
     // 4. Octave-band spectrum at loudest receiver
     if (loudestRx) {
       $('specsub').innerHTML = `${esc(loudestRx.label)} (${esc(ISO.formatDist(loudestRx.dist_m, UNIT))} from fence) · <b>${loudestRx.dba.toFixed(1)} dB(A)</b>, <b>${loudestRx.dbc.toFixed(1)} dB(C)</b> · C&minus;A = <b>${loudestRx.ca_gap.toFixed(1)} dB</b> ` +
-        (loudestRx.lf_flag ? '<span class="badge warn">Low-frequency hum risk</span>' : '<span class="badge good">Balanced spectrum</span>');
+        (loudestRx.lf_flag ? '<span class="badge warn">C−A flagged</span>' : '<span class="badge good">Below C−A flag</span>');
       const maxB = Math.max(70, ...loudestRx.bands);
       $('specbars').innerHTML = ISO.BANDS.map((hz, i) => {
         const v = loudestRx.bands[i];
@@ -895,13 +1054,15 @@
     }
 
     // 5. Receivers table
+    $('rx-note').textContent = 'Displayed levels include all running sources. ' +
+      (evalRes.gen_exempt ? 'The selected rule excludes diesel from the A and C checks.'
+       : evalRes.daytime_only_run ? 'This run uses the day A check only for sound.' : '') +
+      ' The C−A flag alone cannot identify a tone.';
     $('rxtbl').innerHTML = '<thead><tr><th scope="col">Receiver</th><th scope="col">Distance</th><th scope="col">dB(A)</th>' +
       (pen ? '<th scope="col">With tonal</th>' : '') +
-      '<th scope="col">dB(C)</th><th scope="col">C&minus;A</th><th scope="col">Dominant source</th><th scope="col">Night status</th></tr></thead><tbody>' +
+      '<th scope="col">dB(C)</th><th scope="col">C&minus;A</th><th scope="col">Dominant source</th><th scope="col">Numeric screen</th></tr></thead><tbody>' +
       evalRes.receivers.slice().sort((a, b) => b.eff_dba - a.eff_dba).slice(0, 40).map(r => {
-        const stBadge = (r.fail_day || r.fail_night || r.fail_dbc || r.fail_setback)
-          ? `<span class="badge bad">${(r.fail_night || r.fail_day || r.fail_dbc) ? ('Over (' + (r.fail_night ? '+' + (r.eff_dba - ord.night_dba).toFixed(1) + ' dB(A)' : r.fail_day ? '+' + (r.eff_dba - ord.day_dba).toFixed(1) + ' dB(A) day' : 'dB(C)') + ')') : 'Inside setback'}</span>`
-          : r.incomplete ? '<span class="badge warn">Incomplete</span>' : r.lf_flag ? '<span class="badge warn">OK dB(A), LF hum</span>' : '<span class="badge good">Pass</span>';
+        const stBadge = receiverBadge(r, evalRes);
         return `<tr><td>${esc(r.label)}</td><td>${esc(ISO.formatDist(r.dist_m, UNIT))}</td><td>${r.dba.toFixed(1)}</td>` +
           (pen ? `<td><b>${r.eff_dba.toFixed(1)}</b></td>` : '') +
           `<td>${r.dbc.toFixed(1)}</td><td>${r.ca_gap.toFixed(1)}</td><td>${esc(KNAME[r.top] || r.top || '')}</td><td>${stBadge}</td></tr>`;
@@ -932,10 +1093,10 @@
 
     $('brief').innerHTML =
       `<p><b>Screening summary — ${esc(cfg.name)}</b> (${cfg.it_mw} MW IT, ~${Math.round(site.summary.footprint_m2).toLocaleString('en-US')} m² across ${cfg.buildings} building${cfg.buildings > 1 ? 's' : ''}; ${esc(eqSummary)}; mitigations: ${esc(mitOn)}).</p>` +
-      `<p>Under ISO 9613-2 (${esc(cfg.method)}), the loudest evaluated point reaches <b>${loudestRx ? loudestRx.dba.toFixed(1) : 'n/a'} dB(A)</b>` +
+      `<p>Under ISO 9613-2 (${esc(methods[cfg.method])}), the loudest evaluated point reaches <b>${loudestRx ? loudestRx.dba.toFixed(1) : 'n/a'} dB(A)</b>` +
       (ord.tonal_penalty ? ` (<b>${loudestRx ? loudestRx.eff_dba.toFixed(1) : 'n/a'} dB(A)</b> after +${ord.tonal_penalty} dB tonal penalty)` : '') +
       ` and <b>${loudestRx ? loudestRx.dbc.toFixed(1) : 'n/a'} dB(C)</b> (C&minus;A = ${loudestRx ? loudestRx.ca_gap.toFixed(1) : 'n/a'} dB). ` +
-      `Meeting <b>${ord.night_dba} dB(A) at night</b> requires a minimum setback of <b>${esc(ISO.formatDist(evalRes.setback_night_m, UNIT))}</b> (${esc(ISO.formatDist(evalRes.setback_night_m, UNIT === 'ft' ? 'm' : 'ft'))}) from the site fence.</p>` +
+      `For a <b>${ord.night_dba} dB(A) night target</b>, the all-source profile gives <b>${esc(profileDistance(evalRes.setback_night_m, UNIT))}</b> from the fence (25 m steps on four axes to 1,500 m). This screen cannot establish a required setback.</p>` +
       `<h3>Suggested draft ordinance clauses (${esc(ord.name)})</h3>` +
       '<p>Illustrative drafting language. The numeric screen does not verify adopted law, testing schedules, notices, baseline studies, or post-construction audits.</p>' +
       `<ul>` +
@@ -970,6 +1131,18 @@
     return segs.length ? segs[Math.floor(segs.length / 2)] : null;
   }
 
+  function contourInfo(view, ord) {
+    if (view === 'dbc' && ord.max_dbc == null)
+      return {level:null, note:'No C-weighted benchmark selected.'};
+    if (view === 'safe' && ord.max_dbc != null)
+      return {label:'A or C', note:'Black line marks the combined night benchmark. Either A or C can control it.'};
+    const level = view === 'dbc' ? ord.max_dbc : ord.night_dba - (ord.tonal_penalty || 0);
+    const label = level + (view === 'dbc' ? ' dBC' : ' dBA');
+    const adjusted = view !== 'dbc' && ord.tonal_penalty;
+    return {level, label, note:'Black line marks ' + label +
+      (adjusted ? ' before the assumed +' + ord.tonal_penalty + ' dB adjustment.' : '.')};
+  }
+
   function drawMap(st) {
     const { cfg, ord, site, evalRes, grid } = st;
     const cv = $('map'), c = cv.getContext('2d');
@@ -977,7 +1150,7 @@
     const { nx, nz, x0, z0, cellX, cellZ, gridA, gridC } = grid;
     const X = x => ((x - x0) / (nx * cellX)) * W;
     const Z = z => H - ((z - z0) / (nz * cellZ)) * H;
-    const effLim = ord.night_dba - (ord.tonal_penalty || 0);
+    const effLim = contourInfo('dba', ord).level;
     const f = site.fence;
     const inFence = (x, z) => x > f[0] && x < f[2] && z > f[1] && z < f[3];
 
@@ -1004,7 +1177,9 @@
       }
     }
 
-    // Smooth interpolated Marching Squares contours at key 5 dB steps + compliance boundary
+    // A combined contour can be controlled by either benchmark.
+    const contour = contourInfo(MAP_VIEW, ord);
+    $('contour-note').textContent = contour.note;
     {
       const tx = gx => (gx + 0.5) * cw, ty = gy => H - (gy + 0.5) * ch;
       const placed = [];
@@ -1025,19 +1200,21 @@
         for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) exGrid[j * nx + i] = exceedDb(i, j);
         c.strokeStyle = '#111'; c.lineWidth = 2.2;
         const mp = drawIsoContour(c, exGrid, nx, nz, 0, tx, ty);
-        drawLbl(mp, ord.night_dba + ' dB', true);
+        drawLbl(mp, contour.label, true);
       } else {
-        const cLim = MAP_VIEW === 'dbc' ? (ord.max_dbc || 65) : effLim;
+        const cLim = contour.level;
         const srcGrid = MAP_VIEW === 'dbc' ? gridC : gridA;
         for (const stp of STEPS) {
-          if (Math.abs(stp - cLim) < 1.5) continue;
+          if (cLim != null && Math.abs(stp - cLim) < 1.5) continue;
           c.strokeStyle = 'rgba(23,33,43,0.32)'; c.lineWidth = 1;
           const mp = drawIsoContour(c, srcGrid, nx, nz, stp, tx, ty);
           if (stp % 10 === 5) drawLbl(mp, stp + ' dB', false);
         }
-        c.strokeStyle = '#111'; c.lineWidth = 2.2;
-        const limPt = drawIsoContour(c, srcGrid, nx, nz, cLim, tx, ty);
-        drawLbl(limPt, (MAP_VIEW === 'dbc' ? cLim : ord.night_dba) + ' dB', true);
+        if (cLim != null) {
+          c.strokeStyle = '#111'; c.lineWidth = 2.2;
+          const limPt = drawIsoContour(c, srcGrid, nx, nz, cLim, tx, ty);
+          drawLbl(limPt, contour.label, true);
+        }
       }
       c.restore();
     }
@@ -1103,7 +1280,7 @@
 
     // Legend
     $('legend').innerHTML = MAP_VIEW === 'safe'
-      ? `<span><i style="background:#bfe5c8"></i>Pass (&le; ${ord.night_dba} dB(A)${ord.tonal_penalty ? ' eff.' : ''}${ord.max_dbc != null ? ' &amp; &le; ' + ord.max_dbc + ' dB(C)' : ''})</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>Over by &gt; 5 dB</span><span><i style="background:#dfe3e8"></i>Inside fence</span>`
+      ? `<span><i style="background:#bfe5c8"></i>Within benchmark (&le; ${ord.night_dba} dB(A)${ord.tonal_penalty ? ' eff.' : ''}${ord.max_dbc != null ? ' &amp; &le; ' + ord.max_dbc + ' dB(C)' : ''})</span><span><i style="background:#f6d2a8"></i>Over by up to 5 dB</span><span><i style="background:#f2a9a2"></i>Over by &gt; 5 dB</span><span><i style="background:#dfe3e8"></i>Inside fence</span>`
       : COLS.map((col, i) => `<span><i style="background:${col}"></i>${i === 0 ? '<' + STEPS[0] : i === STEPS.length ? STEPS[i - 1] + '+' : STEPS[i - 1] + '–' + STEPS[i]}</span>`).join('');
   }
 
@@ -1237,7 +1414,7 @@
     const p = new URLSearchParams({
       name: cfg.name,
       mw: cfg.it_mw,
-      area: Math.round(cfg.footprint_m2),
+      area: cfg.footprint_m2,
       bldgs: cfg.buildings,
       bh: cfg.height_m,
       fm: cfg.fence_margin_m,
@@ -1254,13 +1431,14 @@
       dbc: ord.max_dbc == null ? '' : String(ord.max_dbc),
       ca: ord.max_ca_gap,
       tonal: ord.tonal_penalty,
-      sb: ord.setback_m == null ? '' : String(Math.round(ord.setback_m)),
+      sb: ord.setback_m == null ? '' : String(ord.setback_m),
       meas: ord.measurement_point,
       gen: ord.gen_test_rule,
       base: ord.baseline_required ? '1' : '0',
       u: UNIT,
     });
     if (Q.get('from') === 'national') p.set('from', 'national');
+    if (wallSide !== 'E') p.set('wall_side', wallSide);
     if ($('ex_cool').value !== '') p.set('ec', $('ex_cool').value);
     if ($('ex_gen').value !== '') p.set('eg', $('ex_gen').value);
     if ($('ex_lw').value !== '') p.set('elw', $('ex_lw').value);
@@ -1330,17 +1508,19 @@
   // Hydrate from URL params (including share links and handoffs from national.html!)
   const Q = new URLSearchParams(location.search);
   $('national-context').hidden = Q.get('from') !== 'national';
-  if (Q.get('u') === 'm') setUnit('m');
+  if (Q.get('u') === 'm') setUnit('m', false);
   if (Q.get('name')) $('sitename').value = Q.get('name');
   if (Q.get('mw')) { $('itmw').value = Q.get('mw'); syncFootFromMw(); }
-  if (Q.get('area')) {
-    const areaM2 = Math.max(500, parseFloat(Q.get('area')));
+  const areaM2 = Number(Q.get('area'));
+  if (Number.isFinite(areaM2) && areaM2 > 0) {
     if (!Q.get('mw')) {
       const estMw = Math.max(2, Math.round(areaM2 / 333));
       $('itmw').value = estMw;
       if (!Q.get('bldgs')) $('bldgs').value = estMw <= 25 ? 1 : estMw <= 80 ? 2 : estMw <= 200 ? 3 : 5;
     }
-    $('foot').value = UNIT === 'ft' ? Math.round(areaM2 * 10.7639) : Math.round(areaM2);
+    areaField.set(areaM2);
+  } else if (Q.has('area')) {
+    areaField.set(null);
   }
   if (Q.get('bldgs')) $('bldgs').value = Q.get('bldgs');
   if (Q.get('bh')) $('bheight').value = Q.get('bh');
@@ -1348,7 +1528,8 @@
   if (Q.get('cool')) $('cooling').value = Q.get('cool');
   if (Q.get('mode')) $('mode').value = Q.get('mode');
   if (Q.get('lay')) $('layout').value = Q.get('lay');
-  if (Q.get('method')) $('method').value = Q.get('method');
+  $('method').value = methodId(Q.get('method'));
+  if (Object.hasOwn(wallSides, Q.get('wall_side'))) wallSide = Q.get('wall_side');
   if (Q.get('home_m')) $('homedist').value = Math.max(30, Math.min(1200, Math.round(parseFloat(Q.get('home_m')))));
   if (Q.has('mit')) {
     const ms = new Set((Q.get('mit') || '').split(',').filter(Boolean));
@@ -1378,7 +1559,7 @@
   if (Q.get('tonal')) { $('ord_tonal').value = Q.get('tonal'); customOrd = true; }
   if (Q.has('sb')) {
     const sbRaw = Q.get('sb');
-    $('ord_sb').value = sbRaw === '' ? '' : (UNIT === 'ft' ? Math.round(parseFloat(sbRaw) * ISO.FT_PER_M) : Math.round(parseFloat(sbRaw)));
+    setbackField.set(sbRaw === '' ? null : Number(sbRaw));
     customOrd = true;
   }
   if (Q.get('meas')) { $('ord_meas').value = Q.get('meas'); customOrd = true; }
