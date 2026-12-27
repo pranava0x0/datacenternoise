@@ -237,13 +237,13 @@ def fetch(worker=0, workers=1, reverse=0):
 
 MEASURED = {   # Legacy reports/studies retained as context, not calibrated field validation.
     # Numeric comparison requires matched receptor/state/metric and calibration metadata; none qualify yet.
-    "great-oak-aws-manassas": ("about 50 dB(A) at about 180 m after the 2023 fan retrofit (residents, reported); exact receptor, metric and calibration are unverified; not a comparable measurement", None),
+    "great-oak-aws-manassas": ("Community monitoring chart shows 25-point averages. It provides no matched receiver comparison to isolate a retrofit effect. Facility sound is not isolated, so these averages are not compared with the model. Great Oak community presentation hosted by Prince William County, March 19, 2025, slide 9. https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=9", None),
     "cyrusone-aurora-il": ("residents' phone readings 63 to 85 dB (unofficial); not compared", None),
     "cyrusone-chandler-az": ("none published", None),
     "aws-new-carlisle-in": ("46.4 dB(A) at 540 m (independent model for residents, reported); not compared with the screen, which has no campus at this site; the full model gives 51.6 at its home 543 m away", None),
     "aws-wilmington-oh": ("no measurement; AWS's own CadnaA study (2026-01-06) is another model, gives only 55 and 60 dB(A) contours and says homes meet 55 at night; not compared", None),
     "related-oracle-saline-mi": ("none; the consent judgment sets 55 dB at all property lines, and the nearest mapped probable homes are 1.75 km away; not compared", None),
-    "dowagiac-mi": ("48 to 60 dB(A) outside homes (class action complaint, reported); a range, not compared", None),
+    "dowagiac-mi": ("Complaint ¶25 alleges that without adequate mitigation, generators and cooling equipment can cause high community noise levels. It gives no measured home level or receiver location. Allegation only, not compared with the model. W.D. Mich. 1:26-cv-01694, ECF 1, May 26, 2026, pp. 4-5. https://storage.courtlistener.com/recap/gov.uscourts.miwd.120988/gov.uscourts.miwd.120988.1.0.pdf#page=5", None),
     "vantage-va2": ("60 dB(A) at a property line during a generator run (resident, reported); not normal running", None),
     "dataone-vineland": ("over 50 dB(A) at night about 1.6 km away, generators running (county inspection); not compared", None),
 }
