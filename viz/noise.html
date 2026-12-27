@@ -96,6 +96,38 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     .tile { min-width:0; padding:9px 10px; }
     .tile b { font-size:20px; }
   }
+  #ambient { --daily:#1765ac; --hourly:#9d4813; font-variant-numeric:tabular-nums; }
+  #ambient h2 { margin:4px 0 8px; font-size:20px; letter-spacing:-.02em; }
+  #ambient .eyebrow { font-size:11px; font-weight:650; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); }
+  #ambient .comparison { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); align-items:center; gap:26px; margin:14px 0; }
+  #ambient .example { background:var(--chip); border-radius:8px; padding:16px; }
+  #ambient .example b { display:block; font-size:17px; line-height:1.35; margin:6px 0; }
+  #ambient .example p { margin:0; font-size:13px; }
+  #ambient figure { margin:0; min-width:0; }
+  #ambient figcaption { font-size:13px; font-weight:600; }
+  #ambient .row { display:grid; grid-template-columns:100px 1fr 54px 68px; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--rule); font-size:13px; }
+  #ambient .row > :nth-last-child(-n+2) { text-align:right; font-weight:650; }
+  #ambient .head { font-size:12px; color:var(--mute); padding-bottom:6px; }
+  #ambient .axis { display:flex; justify-content:space-between; }
+  #ambient .track { position:relative; height:18px; background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0 / 25% 100%; border-right:1px solid var(--line); }
+  #ambient .track::before { content:""; position:absolute; inset:8px 0; background:var(--rule); }
+  #ambient .track i { position:absolute; top:7px; height:4px; background:var(--mute); left:calc(var(--dnl) * 12.5%); width:calc((var(--max-rise) - var(--dnl)) * 12.5%); }
+  #ambient .track i::before, #ambient .track i::after { content:""; position:absolute; top:-3px; width:10px; height:10px; box-shadow:0 0 0 1px var(--panel); }
+  #ambient .track i::before { left:-5px; background:var(--daily); border-radius:50%; }
+  #ambient .track i::after { right:-5px; background:var(--hourly); transform:rotate(45deg) scale(.85); }
+  #ambient .daily { color:var(--daily); }
+  #ambient .hourly { color:var(--hourly); }
+  #ambient details { border-top:1px solid var(--line); }
+  #ambient summary { padding:12px 0 4px; font-size:13px; font-weight:600; cursor:pointer; }
+  #ambient details p { margin:8px 0; }
+  @media (max-width:930px) { #ambient .comparison { grid-template-columns:minmax(0,1fr); gap:14px; } }
+  @media (max-width:600px) {
+    #ambient .row { grid-template-columns:1fr 60px 68px; gap:6px; }
+    #ambient .track, #ambient .axis { grid-area:2 / 1 / 3 / -1; margin:0 4px; }
+    #ambient .head { padding-bottom:0; }
+  }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) #ambient { --daily:#8dc9ff; --hourly:#ffb57d; } }
+  :root[data-theme=dark] #ambient { --daily:#8dc9ff; --hourly:#ffb57d; }
 </style>
 </head>
 <body>
@@ -177,6 +209,55 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div class="note" id="ordnote"></div></div>
     </div>
   </div>
+  <section class="card wide" id="ambient" aria-labelledby="ambient-title">
+    <div class="eyebrow">Fixed scenario · Walsh-Bowers survey · Santa Clara, California</div>
+    <h2 id="ambient-title">What can a daily average hide?</h2>
+    <p>Imagine a facility contributing a steady <strong>50 dB(A) at the receiver for 24 hours</strong>. We added that hypothetical sound to two days of measured ambient noise at each of two monitors. This example is independent of the site and controls above.</p>
+    <div class="comparison">
+      <div class="example">
+        <div class="eyebrow">LT-2 · June 30, 2022</div>
+        <b><span class="daily">+0.5 dB</span> over the day and night<br><span class="hourly">+7.0 dB</span> in the quietest hour</b>
+        <p>A steady source adds a larger share of the sound energy when the surroundings are quiet. A loud hour contributes more energy to the daily total than a quiet one.</p>
+      </div>
+      <figure>
+        <figcaption>Hypothetical increase over measured ambient (dB)</figcaption>
+        <div class="row head">
+          <span>June 2022</span>
+          <span class="axis" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></span>
+          <span class="daily">● DNL</span><span class="hourly">◆ Max rise</span>
+        </div>
+        <div class="row">
+          <span>LT-1 · Jun 29</span>
+          <span class="track" aria-hidden="true" style="--dnl:0.5;--max-rise:1.2"><i></i></span>
+          <span class="daily">+0.5</span><span class="hourly">+1.2</span>
+        </div>
+        <div class="row">
+          <span>LT-1 · Jun 30</span>
+          <span class="track" aria-hidden="true" style="--dnl:0.7;--max-rise:1.2"><i></i></span>
+          <span class="daily">+0.7</span><span class="hourly">+1.2</span>
+        </div>
+        <div class="row">
+          <span>LT-2 · Jun 29</span>
+          <span class="track" aria-hidden="true" style="--dnl:0.4;--max-rise:4.1"><i></i></span>
+          <span class="daily">+0.4</span><span class="hourly">+4.1</span>
+        </div>
+        <div class="row">
+          <span>LT-2 · Jun 30</span>
+          <span class="track" aria-hidden="true" style="--dnl:0.5;--max-rise:7.0"><i></i></span>
+          <span class="daily">+0.5</span><span class="hourly">+7.0</span>
+        </div>
+        <div class="note">DNL is the day-night average. Max rise is the largest increase in hourly A-weighted equivalent level (LAeq), distinct from an instantaneous peak.</div>
+      </figure>
+    </div>
+    <p class="note">The survey measured existing ambient sound before the proposed project. These calculations cannot establish actual facility effects, propagation accuracy, audibility or compliance.</p>
+    <details>
+      <summary>How the comparison works and what rounding changes</summary>
+      <p>LT-1 was on the project parcel. LT-2, south of the site, represented residential surroundings. Both monitors recorded June 29–30, 2022. Existing traffic and industrial sound contribute to the ambient levels.</p>
+      <p>We added independent sound energies and compared the resulting levels with ambient alone. For DNL, daytime runs from 07:00 to 22:00 local time. Each of the nine night hours gets a 10 dB adjustment before averaging energy over 24 hours. The hourly comparison has no such adjustment.</p>
+      <p>Allowing ±0.5 dB for rounding each ambient input while holding the added source fixed gives about <strong>0.4–0.6 dB for DNL</strong> and <strong>6.5–7.4 dB for the largest hourly rise</strong> at LT-2 on June 30. Bounds round outward to tenths. They cover rounding alone. No C-weighted, spectral or tonal result follows.</p>
+      <p>Source · Bollard Acoustical Consultants, California Energy Commission filing TN 245768 · <a href="https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=79971&amp;tn=245768#page=11">Survey method and Table 3</a> · <a href="https://efiling.energy.ca.gov/GetDocument.aspx?DocumentContentId=79971&amp;tn=245768#page=28">Appendix C, pp. 28–31</a></p>
+    </details>
+  </section>
   <details class="card wide" id="optsec"><summary>Other ways to cut noise, with sources</summary>
     <div class="note" style="margin:8px 0">Design, land and operating options from government filings, standards and manufacturer data. "In the model" marks the ones the mitigation boxes above compute; the rest are listed with their published effect.</div>
     <div class="scroll"><table id="opts"></table></div>
