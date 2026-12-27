@@ -44,6 +44,7 @@
   .wide { margin-top:14px; }
   .scroll { overflow-x:auto; }
   input[type=range] { width:100%; margin-inline:0; }
+  .chain[hidden] { display:none; }
   .chain { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; font-size:12px; }
   .chain span { background:var(--chip); border:1px solid var(--chipline); border-radius:14px; padding:3px 10px; }
   .chain b { color:var(--mute); font-weight:400; }
@@ -73,6 +74,7 @@
   #mitig { display:flex; flex-wrap:wrap; gap:6px 14px; }
   #mitig label { flex-direction:row; align-items:center; gap:5px; font-size:13px; color:var(--ink, #17212b); cursor:pointer; }
   #cmp tr[data-v] { cursor:pointer; }
+  #cmp.readonly tr[data-v] { cursor:default; }
 details.more{display:inline}details.more summary{display:inline;cursor:pointer;text-decoration:underline;font-weight:600}details.more[open]{display:block;margin-top:6px}
   .ordbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 6px; padding:9px 12px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font-size:13px; }
   .ordbar .grp { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
@@ -217,6 +219,35 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     #distance-study button, #distance-step { min-height:44px; }
     #distance-values { gap:3px; }
   }
+  #ground-study { font-variant-numeric:tabular-nums; }
+  #ground-study h2 { margin:0; font-size:19px; letter-spacing:-.02em; }
+  #ground-study .ground-heading { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  #ground-study label { color:var(--mute); font-size:12px; max-width:100%; }
+  #ground-study select { display:block; font-size:14px; margin-top:4px; }
+  #ground-study .ground-body { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:22px; margin:12px 0; }
+  #ground-matrix { table-layout:fixed; border-collapse:separate; border-spacing:4px; }
+  #ground-matrix th, #ground-matrix td { padding:0; border:0; text-align:center; vertical-align:middle; font-size:12px; }
+  #ground-matrix th:first-child { width:15%; text-align:left; }
+  #ground-matrix button { color:var(--ink); background:var(--rule); border:0; width:100%; min-height:44px; padding:0; border-radius:6px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  #ground-matrix .higher { background:#924019; color:#fff; }
+  #ground-matrix .lower { background:#125b85; color:#fff; }
+  #ground-matrix [aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--panel); }
+  #ground-study .ground-detail { padding:16px; background:var(--chip); border-radius:8px; }
+  #ground-detail strong { font-size:16px; }
+  #ground-detail div { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--chipline); font-size:13px; }
+  #ground-detail b { white-space:nowrap; }
+  #ground-detail .chosen { color:var(--accent); font-weight:600; }
+  #ground-detail p { margin:12px 0 0; }
+  #ground-study details { border-top:1px solid var(--line); }
+  #ground-study summary { padding:12px 0 5px; font-size:13px; font-weight:600; cursor:pointer; }
+  #ground-study details p { margin:8px 0; }
+  @media(max-width:760px) {
+    #ground-study .ground-body { grid-template-columns:minmax(0,1fr); gap:14px; }
+    #ground-study label, #ground-study select { width:100%; }
+    #ground-study select { font-size:16px; min-height:44px; }
+    #ground-matrix th { font-size:11px; }
+    #ground-matrix button { font-size:13px; }
+  }
 </style>
 </head>
 <body>
@@ -292,6 +323,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div>
       <div class="card">
         <h2>What makes it quieter?</h2>
+        <div class="small">Default formula for all rows · <a href="#ground-study">Compare ground assumptions</a></div>
         <div class="scroll"><table id="cmp"></table></div>
         <div class="note" id="cmpnote"></div>
         <a class="small" href="#diesel-study">Six-site study · Walls or quieter equipment?</a>
@@ -304,6 +336,36 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </div>
   </div>
 
+  <section class="card wide" id="ground-study" aria-labelledby="ground-title" hidden>
+    <div class="ground-heading">
+      <div>
+        <h2 id="ground-title">Does hard ground always give a higher level?</h2>
+        <div class="note" id="ground-context"></div>
+      </div>
+      <label>Compare with hard ground
+        <select id="ground-compare">
+          <option value="iso">Default formula</option>
+          <option value="lbnl">Mixed ground with +2 dB</option>
+          <option value="control">Mixed ground without +2 dB</option>
+        </select>
+      </label>
+    </div>
+    <div class="ground-body">
+      <div>
+        <table id="ground-matrix" aria-label="Difference from hard ground in dB by model side and distance from fence"></table>
+        <div class="note">Select a cell to see the levels. Positive means higher than hard ground, negative means lower. Shading marks differences of at least 1 dB after allowing for rounding.</div>
+      </div>
+      <div class="ground-detail" id="ground-detail" aria-live="polite"></div>
+    </div>
+    <p class="note">Each comparison uses the selected operating case and original layout at the same receiver. Map mitigations and the optional tonal adjustment stay out of this comparison. These modeled differences cannot establish measured levels or compliance.</p>
+    <details>
+      <summary>What changes when we remove the 2 dB adjustment?</summary>
+      <p><b>Ground alone.</b> The general formula uses a ground factor G. At G = 0 the model assumes hard ground. At G = 0.5 it assumes mixed ground. The saved mixed setting also adds 2 dB to every source band. Subtracting 2 dB from the total isolates the ground change because every energy term carries the same multiplier.</p>
+      <p><b>A different formula.</b> The default uses a separate reflection term and a different ground calculation. Switching to hard ground changes both. Hard ground can give a lower result, especially where a barrier controls the path loss. The saved totals alone cannot identify the cause at a particular point.</p>
+      <p><b>Grid power check.</b> Across 18 models, the default exceeded hard ground by at least 1 dB at 127 of 288 fixed points, allowing for rounding. The saved mixed setting did so at 194. Removing its 2 dB adjustment brought that count to zero. The three saved settings spanned both sides of 50 dBA at 39 points. The same happened at 49 of 1,216 mapped home proxies across ten models. These are separate samples. The 50 dBA reference is for this study only.</p>
+      <p><b>Where the assumptions come from.</b> The <a href="https://epawebapp.epa.ie/licences/lic_eDMS/090151b2808ec433.pdf#page=176">Clonshaugh data centre filing, Appendix C</a> uses G = 0.5 off site with 1.6 m and 4 m receivers. A <a href="https://eta-publications.lbl.gov/sites/default/files/in_the_shadow_of_wind_energy_journal_article_open_acess.pdf#page=12">wind study, footnote 13</a> uses G = 0.5, 4 m receivers and a 2 dB uncertainty allowance. This viewer uses 1.5 m receivers. The adjustment supplies neither an hourly measurement nor a calibrated uncertainty interval for data centers.</p>
+    </details>
+  </section>
   <section class="card wide" id="weighting" aria-labelledby="weight-title" hidden>
     <div class="weight-head">
       <h2 id="weight-title">Which side has the highest modeled level?</h2>
@@ -460,9 +522,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="scroll"><table id="limits"></table></div>
     <ul id="context" class="note" style="padding-left:18px"></ul>
   </details>
-  <details class="card wide" id="methodsec"><summary>Which method? ISO 9613-2, LBNL's loudest hour, and others</summary>
+  <details class="card wide" id="methodsec"><summary>How do the propagation settings compare?</summary>
     <div class="scroll" style="margin-top:8px"><table id="methods"></table></div>
-    <div class="note">ISO 9613-2 is the engineering method behind filed data center studies and LBNL's wind neighbour research. The other methods are listed for comparison and are not computed here.</div>
+    <div class="note">The three computed settings use ISO 9613-2 equations with different ground assumptions. The table holds the original layout and operating case fixed. <a href="#ground-study">Compare matched receivers</a>.</div>
   </details>
   <details class="card wide"><summary>How is a level worked out?</summary>
     <div class="chain" id="chainflow"></div>
@@ -478,10 +540,11 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="scroll"><table id="srccmp"></table></div>
     <h2 style="margin-top:14px">Source sound power scenarios, dB(A) per unit</h2>
     <div class="scroll"><table id="src"></table></div>
-    <h2 style="margin-top:14px">Method and limits of the model</h2>
+    <h2 style="margin-top:14px">Default method and limits of the model</h2>
     <ul id="model-method"></ul>
   </details>
   <details class="card wide"><summary>What else does the model show?</summary>
+    <div class="note">These comparisons use the default ground formula throughout.</div>
     <ul id="findings" style="margin-top:10px"></ul>
   </details>
   <p class="sub" style="margin:4px 0 10px">Across the whole country: <a href="national.html">how many US data centers are loud at the neighbors</a> · Have a new proposal? <a href="screener.html"><b>Screen any proposal or location &amp; draft an ordinance &rarr;</b></a></p>
@@ -664,6 +727,79 @@ function homeScreen(nearest, data, result) {
   return screen;
 }
 
+// Only baseline layouts have all three methods. Match receiver IDs, never array positions.
+const groundDistances = [50,150,300,600];
+function groundPairs(results, mode) {
+  const pairs = {};
+  for (const [method, suffix] of [['iso',''], ['hard','@hard'], ['lbnl','@lbnl']]) {
+    const receivers = results[mode + '|base' + suffix]?.receivers;
+    if (!Array.isArray(receivers)) return null;
+    for (const side of Object.keys(weightSides)) for (const d of groundDistances) {
+      const id = side + d, found = receivers.filter(p => p?.id === id);
+      if (found.length !== 1 || found[0].top === 'none' || !Number.isFinite(found[0].dba)) return null;
+      (pairs[id] ||= {})[method] = Math.round(found[0].dba * 10);
+    }
+  }
+  // The mixed method adds 2 dB uniformly before summation. Undo that offset in tenths.
+  for (const p of Object.values(pairs)) p.control = p.lbnl - 20;
+  return pairs;
+}
+
+function groundStudy(data) {
+  const choice = $('ground-compare'), matrix = $('ground-matrix'), detail = $('ground-detail');
+  const labels = {iso:'Default formula', lbnl:'Mixed ground +2 dB', control:'Mixed, offset removed (derived)'};
+  choice.value = Object.hasOwn(labels, Q.get('ground_compare')) ? Q.get('ground_compare') : 'iso';
+  let point = Q.get('ground_at') || 'W150';
+  let pairs;
+  const location = id => weightSides[id[0]] + ' · ' + fmtDist(Number(id.slice(1))) + ' from fence';
+  function inspect() {
+    for (const b of matrix.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.point === point));
+    const p = pairs[point], key = choice.value, diff = p[key] - p.hard;
+    const line = (k, name) => '<div' + (key === k ? ' class="chosen"' : '') + '><span>' +
+      name + '</span><b>' + (p[k]/10).toFixed(1) + ' dBA</b></div>';
+    detail.innerHTML = '<strong>' + location(point) + '</strong>' + line('hard','Hard ground') +
+      Object.entries(labels).map(([k,name]) => line(k,name)).join('') +
+      '<p>' + labels[key] + (diff ? ' is <b>' + (Math.abs(diff)/10).toFixed(1) + ' dB ' +
+      (diff > 0 ? 'higher' : 'lower') + '</b> than hard ground.' : ' matches hard ground at the stored precision.') + '</p>';
+  }
+  function paint() {
+    if (!pairs) return;
+    const cell = id => {
+      const delta = pairs[id][choice.value] - pairs[id].hard;
+      const value = (delta > 0 ? '+' : '') + (delta/10).toFixed(1);
+      const shade = delta >= 11 ? 'higher' : delta <= -11 ? 'lower' : '';
+      return '<td><button type="button" data-point="' + id + '" class="' + shade + '" aria-label="' +
+        location(id) + ', ' + value + ' dB relative to hard ground">' + value + '</button></td>';
+    };
+    matrix.innerHTML = '<thead><tr><th scope="col">Δ dB</th>' +
+      groundDistances.map(d => '<th scope="col">' + fmtDist(d) + '</th>').join('') +
+      '</tr></thead><tbody>' + Object.entries(weightSides).map(([s,name]) =>
+        '<tr><th scope="row">' + name + '</th>' + groundDistances.map(d => cell(s+d)).join('') +
+        '</tr>').join('') + '</tbody>';
+    inspect();
+  }
+  matrix.onclick = e => {
+    const button = e.target.closest('button[data-point]');
+    if (button && pairs) { point = button.dataset.point; inspect(); }
+  };
+  choice.onchange = paint;
+  return {
+    render(mode) {
+      pairs = groundPairs(data.results, mode);
+      $('ground-study').hidden = !pairs;
+      if (!pairs) return;
+      if (!Object.hasOwn(pairs, point)) point = 'W150';
+      $('ground-context').textContent = data.modes.find(m => m.id === mode).label + ' · Original layout · Modeled A-weighted levels';
+      paint();
+    },
+    share(params) {
+      if (!pairs) return;
+      if (point !== 'W150') params.set('ground_at', point);
+      if (choice.value !== 'iso') params.set('ground_compare', choice.value);
+    }
+  };
+}
+
 function main() {
   const N = window.NOISE, G = N.grid;
   const nearest = nearestHome(N.homes, N.site.fence);
@@ -691,12 +827,21 @@ function main() {
   const night = Math.min(...lim.map(l => l.night).filter(v => typeof v === 'number'), 999), day = Math.min(...lim.map(l => l.day).filter(v => typeof v === 'number'), 999);
   const flag = v => night < 999 && v > night ? ' class="over"' : '';
   $('limitnote').textContent = night < 999 ? 'Red: above ' + night + ' dB(A), the lowest night limit in the table at the bottom of the page. dB(C) is shown at 150 m as a rough check on low-frequency content.' : '';
-  let METH = Q.get('method') || 'iso';
+  const methodLabels = {iso:'Default · simplified ground', lbnl:'Mixed ground · G = 0.5, +2 dB', hard:'Hard ground · G = 0'};
+  const methodNotes = {
+    iso:'ISO 9613-2 simplified ground with a separate reflection term.',
+    lbnl:'General ground formula with a uniform 2 dB offset from a wind study. No hourly time series.',
+    hard:'General ground formula with no offset. Other settings can give higher levels.'
+  };
+  const MLIST = N.methods || {iso:methodLabels.iso};
+  let METH = Object.hasOwn(MLIST, Q.get('method')) ? Q.get('method') : 'iso';
   const GLUT = {}; if (G.chars) for (let i = 0; i < G.chars.length; i++) GLUT[G.chars[i]] = G.lo + i;
   const unpack = r => { if (r && typeof r.grid === 'string') { const g = r.grid, a = new Array(g.length); for (let i = 0; i < g.length; i++) a[i] = GLUT[g[i]]; r.grid = a; } return r; };
   const res = (m, v) => unpack((METH !== 'iso' && v === 'base' && N.results[m + '|base@' + METH]) || N.results[m + '|' + v]), at = (r, id) => r.receivers.find(x => x.id === id);
-  const MLIST = N.methods || { iso: 'ISO 9613-2' };
-  $('method').innerHTML = Object.entries(MLIST).map(([k, l]) => '<option value="' + k + '"' + (k === METH ? ' selected' : '') + '>' + (k === 'iso' ? 'ISO 9613-2 (default)' : k === 'lbnl' ? 'LBNL loudest hour (G = 0.5, +2 dB)' : 'Hard ground worst case (G = 0)') + '</option>').join('');
+  // Mitigations exist only for the default formula. Keep both sides of every change on it.
+  const defaultResult = (mode, variant) => N.results[mode + '|' + variant];
+  $('method').innerHTML = Object.keys(MLIST).map(k => '<option value="' + k + '"' +
+    (k === METH ? ' selected' : '') + '>' + methodLabels[k] + '</option>').join('');
 
   // a mitigation can move equipment as well as screen it (the courtyard moves generators into one yard), so say where
   // a ticked one makes a receiver or a home louder than the same combination without it
@@ -710,6 +855,7 @@ function main() {
     return out.join('');
   }
 
+  const ground = groundStudy(N);
   const weightDistance = $('weight-distance');
   const offsets = [...new Set(N.receivers.map(r => r.d))];
   let offset = offsets.find(d => String(d) === Q.get('weight_m')) ?? 150;
@@ -810,16 +956,17 @@ function main() {
       '<option value="' + d + '">' + fmtDist(d) + '</option>').join('');
     weightDistance.value = String(offset);
     renderWeighting(R.receivers, offset);
+    ground.render(m);
     $('modedesc').textContent = N.modes.find(x => x.id === m).desc;
-    $('methoddesc').textContent = (MLIST[METH] || '') + (METH !== 'iso' ? '. Computed for the as-modelled layout; the layout table uses ISO.' : '');
-    $('vardesc').textContent = METH !== 'iso' ? 'Mitigations are computed with ISO 9613-2 only; switch the method back to add them.' : SNAPMSG + (v === 'base' ? 'Nothing added. Tick any combination; every combination is computed.' : N.variants.find(x => x.id === v).desc) + raises(m, v);
+    $('methoddesc').textContent = methodNotes[METH] + (METH === 'iso' ? '' : ' Original layout only.');
+    $('vardesc').textContent = METH !== 'iso' ? 'Switch to the default formula to add mitigations.' : SNAPMSG + (v === 'base' ? 'Nothing added. Tick any combination; every combination is computed.' : N.variants.find(x => x.id === v).desc) + raises(m, v);
     const cv = $('map'), c = cv.getContext('2d'), k = cv.width / (G.nx * G.cell), X = x => (x - G.x0) * k, Z = z => cv.height - (z - G.z0) * k;
     cv.height = Math.round(G.nz * G.cell * k);
     const LIM_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, LIM = LIM_RAW - PEN, fz = N.site.fence, SAFE = VIEW === 'safe';
     $('custom-limit').classList.toggle('active', $('preset').value === 'custom');
     $('preset').querySelector('[value="custom"]').textContent = 'Custom: ' + LIM_RAW + ' dB(A)';
     const changed = [...document.querySelectorAll('#mitig input:checked')].length + ($('layout').value ? 1 : 0);
-    const methodLabel = {iso:'ISO 9613-2',lbnl:'LBNL loudest hour',hard:'Hard ground'}[METH] || MLIST[METH] || METH;
+    const methodLabel = methodLabels[METH];
     $('weight-context').textContent = [N.modes.find(x => x.id === m).label,
       N.variants.find(x => x.id === v).label, methodLabel].join(' · ');
     $('settings-state').textContent = '· ' + methodLabel + (changed ? ' · ' + changed + (changed === 1 ? ' change' : ' changes') : ' · as modelled') + (PEN ? ' · +5 dB tonal' : '') + (UNIT === 'ft' ? ' · feet' : ' · metres');
@@ -917,25 +1064,26 @@ function main() {
     renderProfile(R, LIM, PEN);
     const LIMV = LIM, SD = ['W', 'E', 'N', 'S'], SL = { W: 'West', E: 'East', N: 'North', S: 'South' };
     const sb = r => SD.map(sd => setback(r.profiles && r.profiles[sd], LIMV)), worstOf = a => Math.max(...a.map(x => x ?? 0));
-    const fm = dd => fmtDist(dd), baseSb = sb(res(m, 'base')), baseW = worstOf(baseSb);
+    const fm = dd => fmtDist(dd), baseSb = sb(defaultResult(m, 'base')), baseW = worstOf(baseSb);
     const ALLV = MIT.length > 1 ? MIT.map(x => x.id).join('+') : null;
     const LAYV = LAYS.map(x => x.id), ALLL = LAYV.map(l => (ALLV || MIT.map(x => x.id).join('+') || '') ? (ALLV || MIT.map(x => x.id).join('+')) + '+' + l : null).filter(id => id && N.variants.some(x => x.id === id));
     const rowsV = ['base'].concat(MIT.map(x => x.id), ALLV ? [ALLV] : [], LAYV, ALLL);
     if (v !== 'base' && !rowsV.includes(v)) rowsV.push(v);
     const lname = id => (LAYS.find(x => x.id === id) || {}).label;
     const rlabel = id => id === 'base' ? (N.base_label || 'As modelled') : id === ALLV ? 'All of them together' : LAYV.includes(id) ? 'Layout: ' + lname(id) : ALLL.includes(id) ? 'Layout: ' + lname(id.split('+').pop()) + ', with all of them' : id.includes('+') ? 'Your selection: ' + N.variants.find(x => x.id === id).label : '+ ' + N.variants.find(x => x.id === id).label;
-    $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Modeled setback</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(res(m, id)), w = worstOf(a), dlt = w - baseW;
-      return '<tr data-v="' + id + '"' + (id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
+    $('cmp').classList.toggle('readonly', METH !== 'iso');
+    $('cmp').innerHTML = '<tr><th>Mitigation</th>' + SD.map(sd => '<th>' + SL[sd] + '</th>').join('') + '<th>Modeled setback</th><th>Change</th></tr>' + rowsV.map(id => { const a = sb(defaultResult(m, id)), w = worstOf(a), dlt = w - baseW;
+      return '<tr data-v="' + id + '"' + (METH === 'iso' && id === v ? ' class="sel"' : '') + '><td>' + esc(rlabel(id)) + '</td>' + a.map(x => '<td>' + fm(x) + '</td>').join('') + '<td><b>' + fm(w) + '</b></td><td>' + (id === 'base' ? '' : !isFinite(dlt) ? '' : dlt < 0 ? '<span style="color:var(--good)">&minus;' + fmtDistDelta(dlt) + '</span>' : dlt > 0 ? '<span class="over">+' + fmtDistDelta(dlt) + '</span>' : 'none') + '</td></tr>'; }).join('');
     $('cmp').querySelectorAll('tr[data-v]').forEach(tr => { tr.onclick = () => { if (METH === 'iso') { setV(tr.dataset.v); draw(); } }; });
-    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + '. Each path uses the next sample after the last one above, or zero if none are above. The largest distance counts. Click a line to show it on the map.';
+    $('cmpnote').textContent = 'Setback for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (with +5 dB tonal penalty)' : '') + '. Each path uses the next sample after the last one above, or zero if none are above. The largest distance counts. ' + (METH === 'iso' ? 'Click a line to show it on the map.' : 'Switch to the default formula to preview rows on the map.');
     const vv = N.variants.find(x => x.id === v), cur = worstOf(sb(R)), hl = (R.homes || []), over = hl.filter(x => x > LIMV).length;
-    { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(res(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(res(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = gapTenths(r150) / 10;
+    { const rows = N.variants.filter(x => x.id === 'base' || !x.id.includes('+')).map(x => ({ x, w: worstOf(sb(defaultResult(m, x.id))) })), best = rows.reduce((a, b2) => b2.w < a.w ? b2 : a), allW = ALLV ? worstOf(sb(defaultResult(m, ALLV))) : null, r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a), caGap = gapTenths(r150) / 10;
       $('lfsummary').innerHTML = 'C level on a side with highest A (150 m, ' + weightSides[r150.id[0]] + ') · <b>' + r150.dbc.toFixed(1) + ' dB(C)</b> (C&minus;A = ' + caGap.toFixed(1) + ' dB)' + (caGap >= 15 ? ' <span class="lf-tag">Check spectrum</span>' : '');
       const fmtm = w => fmtDist(w);
       $('ans').innerHTML = '<div class="tile ' + (cur > 150 ? 'bad' : 'good') + '"><span>Modeled setback</span><b>' + fmtm(cur) + '</b><span>sampled from the fence for ' + LIM_RAW + ' dB(A)' + (PEN ? ' (w/ +5 tonal)' : '') + ' · <a href="#distance-study">Inspect paths</a></span></div>'
         + (hl.length ? '<div class="tile ' + (over ? 'bad' : 'good') + '"><span>Included homes over ' + LIM_RAW + ' dB(A)</span><b>' + over + ' of ' + hl.length + '</b><span>on the map, in this case' + (PEN ? ' (+5 tonal)' : '') + '</span></div>'
                      : '<div class="tile"><span>Highest A at 150 m' + (PEN ? ' (+5 rating)' : '') + '</span><b>' + (r150.dba + PEN).toFixed(0) + ' dB(A)</b><span>' + (r150.dba > LIMV ? (r150.dba - LIMV).toFixed(0) + ' dB above benchmark' : 'at or below benchmark') + ' · ' + r150.dbc.toFixed(0) + ' dB(C)</span></div>')
-        + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">ISO only</b><span>Layout fixes are computed with ISO 9613-2; switch method to compare</span></div>'
+        + (METH !== 'iso' ? '<div class="tile"><span>Best fix</span><b style="font-size:15px">Default only</b><span>Switch to the default ground formula to compare mitigations</span></div>'
            : '<div class="tile good"><span>Best single step</span><b>' + (best.x.id === 'base' || best.w >= worstOf(baseSb) ? 'none helps' : fmtm(best.w)) + '</b><span>' + (best.x.id === 'base' ? '' : esc(best.x.label)) + (allW != null ? '; all together ' + fmtm(allW) : '') + '</span></div>')
         + '<div class="tile"><span>Top source by A · ' + weightSides[r150.id[0]] + '</span><b style="font-size:17px">' + esc((KNAME[r150.top] || r150.top || '').replace(/^./, ch => ch.toUpperCase())) + '</b><span>' + r150.dbc.toFixed(1) + ' dB(C) · C&minus;A ' + caGap.toFixed(1) + ' dB at 150 m</span><a href="#weighting">Compare sides</a></div>'; }
     { const sn = N.site_note || '', cut = sn.length > 320 ? sn.indexOf('. ', 160) : -1;    // a long note: first sentences, the rest folded
@@ -982,7 +1130,7 @@ function main() {
   }
 
   // findings are computed from the results, so they stay true when the inputs change
-  const d = (m, v, id) => at(res(m, v), id).dba, gain = (m, v, id) => d(m, 'base', id) - d(m, v, id), f0 = x => x.toFixed(0);
+  const d = (m, v, id) => at(defaultResult(m, v), id).dba, gain = (m, v, id) => d(m, 'base', id) - d(m, v, id), f0 = x => x.toFixed(0);
   const out = [], _push = Array.prototype.push;
   out.push = (...a) => { try { return _push.apply(out, a.map(x => typeof x === 'function' ? x() : x)); } catch (e) { return out.length; } };
   if (!N.is_site) out.push(() => 'On the grid the chillers set the level: ' + f0(d('grid', 'base', 'E150')) + ' dB(A) at 150 m east of the fence and ' + f0(d('grid', 'base', 'W150')) + ' on the west side, where the hall building screens them.');
@@ -1044,7 +1192,8 @@ function main() {
   $('chainflow').innerHTML = ['Sound power of the part', 'minus spreading', 'minus air absorption', 'minus ground effect or barrier', 'minus tree belt', 'plus ground reflection', 'add all parts'].map((t, i) => (i ? '<b>&rarr;</b>' : '') + '<span>' + t + '</span>').join('');
   function worked(R) {
     const st = R.steps && R.steps[$('recsel').value];
-    if (!st) { $('worked').innerHTML = '<tr><td>Re-run tools/noise.py to add the worked example.</td></tr>'; return; }
+    $('chainflow').hidden = !st;
+    if (!st) { $('worked').innerHTML = '<tr><td>Step details are available with the default ground formula only.</td></tr>'; return; }
     const sg = x => (x > 0 ? '&minus;' : '') + Math.abs(x).toFixed(1), rows = [
       ['Sound power of the loudest part heard here: ' + (KNAME[st.kind] || st.kind) + ', ' + st.h + ' m above ground', st.lwa.toFixed(1), 'Source table, including engineering estimates'],
       ['Spreading over the ' + st.d + ' m from that part to the listener (20 log d + 11)', sg(st.spread), 'ISO 9613-2 eq. 7: sound power spread over a growing sphere'],
@@ -1122,15 +1271,15 @@ function main() {
       const w = Math.max(...SD2.map(sd => setback(r.profiles?.[sd], L) ?? 0));
       return [fmtDist(w), (r.homes || []).length ? r.homes.filter(x => x > L).length + ' of ' + r.homes.length : '&ndash;']; };
     const rows = [
-      ['iso', 'ISO 9613-2, simplified ground', 'Downwind, all units running', 'Equation 10 ground term plus D_omega; the default in this model', 'Filed data center studies (e.g. Coal City IL)'],
-      ['lbnl', 'LBNL wind-study settings', 'Loudest hour (L1h-max)', 'ISO general ground method, mixed ground G = 0.5, +2 dB margin', 'Haac, Hoen et al. 2019, national survey of wind neighbours'],
-      ['hard', 'Hard-ground worst case', 'Downwind, all units running', 'ISO general ground method, G = 0 (paving, water, frozen ground)', 'A bounding case'],
+      ['iso', 'Default formula', 'Selected operating case', 'Simplified ground and separate reflection term', 'Default for all mitigation rows'],
+      ['lbnl', 'Mixed ground +2 dB', 'Selected operating case', 'General formula, G = 0.5 with a uniform +2 dB', 'Parameter comparison inspired by wind research'],
+      ['hard', 'Hard ground', 'Selected operating case', 'General formula, G = 0 without offset', 'Hard surface sensitivity'],
       [null, 'CNOSSOS-EU / Nord2000', 'Long-term Lden', 'Weights downwind and neutral weather by how often they occur; terrain', 'EU strategic noise maps'],
       [null, 'CONCAWE', 'By weather category', 'Meteorological classes, so upwind and calm cases too', 'Older refinery and industrial studies'],
       [null, 'FHWA TNM', 'Traffic Leq', 'Line sources; validated for roads', 'US highway noise'],
       [null, 'Parabolic equation / ray tracing', 'Any', 'Wind and temperature profiles, terrain; best for low frequency and long range', 'Research, turbines'],
     ];
-    $('methods').innerHTML = '<tr><th>Method</th><th>Metric</th><th>How it differs</th><th>Used by</th><th>Setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + '</th><th>Homes over</th></tr>' + rows.map(r => { const v = r[0] ? live(r[0]) : ['not computed', ''];
+    $('methods').innerHTML = '<tr><th>Method</th><th>Metric</th><th>How it differs</th><th>Context</th><th>Setback for ' + L_RAW + ' dB(A)' + (PEN ? ' (+5 tonal)' : '') + '</th><th>Homes over</th></tr>' + rows.map(r => { const v = r[0] ? live(r[0]) : ['not computed', ''];
       return '<tr' + (r[0] === METH ? ' class="sel"' : '') + '><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="lt" style="font-size:12px">' + r[3] + '</td><td class="lt" style="font-size:12px">' + r[4] + '</td><td>' + v[0] + '</td><td>' + v[1] + '</td></tr>'; }).join(''); }
   $('method').onchange = () => { METH = $('method').value; draw(); methodsTable(); };
   $('lim').addEventListener('input', methodsTable); $('preset').addEventListener('change', methodsTable); $('mode').addEventListener('change', methodsTable);
@@ -1143,6 +1292,7 @@ function main() {
     const p = new URLSearchParams({ twin: TWIN_ID, mode: $('mode').value, variant: curV(), method: METH, lim: $('lim').value, u: UNIT });
     if ($('tonal').checked) p.set('tonal', '5');
     if (offset !== 150) p.set('weight_m', offset);
+    ground.share(p);
     const sample = N.profile_d?.[Number($('distance-step').value)];
     if (sample > 0) p.set('profile_m', sample);
     history.replaceState(null, '', '?' + p.toString() + location.hash);
@@ -1153,7 +1303,7 @@ function main() {
     const SD = ['W', 'E', 'N', 'S'], cur = Math.max(...SD.map(sd => setback(R.profiles && R.profiles[sd], limRaw - pen) ?? 0));
     const r150 = SD.map(sd => at(R, sd + '150')).reduce((a, b2) => b2.dba > a.dba ? b2 : a);
     const hl = R.homes || [], over = hl.filter(x => x > limRaw - pen).length;
-    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${METH}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence (next sample after last above, zero if none above): ${cur === Infinity ? 'still above at final 2 km sample (6,562 ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
+    const txt = `Noise screening brief: ${N.title}\nCase: ${N.modes.find(x => x.id === m).label} | Layout: ${(N.variants.find(x => x.id === v) || { label: v }).label} | Method: ${methodLabels[METH]}\nScreening benchmark (no enforcement determination): ${limRaw} dB(A)${pen ? ' (with +5 dB tonal penalty)' : ''}\nModeled setback from fence (next sample after last above, zero if none above): ${cur === Infinity ? 'still above at final 2 km sample (6,562 ft)' : cur + ' m (' + Math.round(cur * 3.28084).toLocaleString('en-US') + ' ft)'}\nAt 150 m (highest A, ${weightSides[r150.id[0]]}): ${r150.dba.toFixed(1)} dB(A), ${r150.dbc.toFixed(1)} dB(C) (C-A = ${(r150.dbc - r150.dba).toFixed(1)} dB)\n` + (hl.length ? `Included home proxies above benchmark: ${over} of ${hl.length}\n` : '') + `Note: ISO 9613-2 screening model; does not replace a stamped acoustical study.`;
     try { await navigator.clipboard.writeText(txt); $('ordmsg').textContent = 'Brief copied.'; } catch { $('ordmsg').textContent = 'Clipboard blocked.'; }
   };
   $('playaudio').onclick = () => {
