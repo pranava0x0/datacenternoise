@@ -124,6 +124,13 @@ const verify = (cell, record) => {
     assert.equal(cell, run('esc')(record.measured));
     return;
   }
+  // The viewer has its own guard for legacy snapshots. Check the raw text too.
+  const plain = cell.replace(/<[^>]+>/g, '');
+  const href = cell.match(/href="([^"]+)"/)[1];
+  assert.ok(record.measured.startsWith(plain + ' '));
+  assert.ok(record.measured.endsWith(href));
+  assert.ok(record.measured.includes('not compared'));
+  assert.doesNotMatch(record.measured, /48 to 60|58 to 65|180 m|dB\(A\)|dBA|overlap/i);
   assert.doesNotMatch(cell, /48|58|180 m|dB\(A\)|dBA|overlap/i);
 };
 const models = rows('checks');
@@ -145,6 +152,7 @@ for (const button of [...filters, filters[0]]) {
   assert.equal(shown.length, expected.length);
   expected.forEach((r,i) => {
     verify(shown[i][3], r);
+    assert.ok(shown[i][2].includes(run('esc')(r.action)));
     if (r.twin === 'dowagiac-mi') assert.doesNotMatch(shown[i][2], / v\. /);
     if (r.twin === 'great-oak-aws-manassas') assert.doesNotMatch(shown[i][2], /violation level/i);
   });
