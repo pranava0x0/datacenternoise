@@ -36,6 +36,154 @@
 (() => {
   const host = document.getElementById('community');
   if (!host) return;
+
+  // Fictional meter records. Each column represents a three-minute LAeq.
+  // The source split is a separate possible explanation, not inferred from the trace.
+  function readingExample() {
+    const flat = Array(10).fill(46);
+    const burst = [...Array(9).fill(36),55.6];
+    const sum = levels=>levels.reduce((s,x)=>s+10**(x/10),0);
+    const leq = levels=>10*Math.log10(sum(levels)/levels.length);
+    return {flat,burst,steady:leq(flat),varying:leq(burst),
+      fraction:sum(burst.slice(-1))/sum(burst),combined:10*Math.log10(sum([43,43]))};
+  }
+
+  // A native modal keeps the underlying community, edits and scroll position intact.
+  function openReadingGuide(context) {
+    const demo = readingExample();
+    const mass = 'https://www.mass.gov/doc/massdep-noise-policy/download#page=1';
+    const dk = 'https://eng.mst.dk/industry/noise/recommended-noise-limits';
+    const glossary = 'https://www.epa.nsw.gov.au/sites/default/files/22p4215-noise-guide-for-local-government.pdf#page=184';
+    const link = (href,title)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+title+' ↗</a>';
+    const questions = [
+      context==='model' ? 'Which equipment and loads did you model? What field test will check the prediction?' :
+      context==='screen' ? 'Who verified the equipment and receiver locations in the screen?' :
+      context==='report' ? 'Can we see the original survey and its method, separate from the reported claim?' :
+        'Is the number a prediction, a meter reading or an adjusted rating?',
+      'Which rules apply by day, at night and during generator tests?',
+      'Where and how high must the microphone be? Is an indoor test needed?',
+      'Which time window and settings? Can we see calibration, weather and load logs?',
+      'How was background sound separated? Which bands were checked for tones and low frequencies?',
+      'Who will retest under matched conditions and publish the results?'
+    ];
+    const plot = (levels, color) => levels.map((v,i)=>
+      '<path d="M'+(29+i*27)+' '+(83-3.1*(v-36))+'h21" stroke="'+color+'" stroke-width="5" stroke-linecap="round"/>').join('');
+    const guide = document.createElement('dialog');
+    guide.id = 'reading-guide';
+    guide.setAttribute('aria-labelledby','reading-title');
+    guide.innerHTML = `
+      <div class="rg-head"><h2 id="reading-title">Read a noise report</h2>
+        <button type="button" aria-label="Close reader" autofocus>×</button></div>
+      <div class="rg-nav" role="group" aria-label="Explore a noise number">
+        <button type="button" data-page="time">Time</button>
+        <button type="button" data-page="place">Place</button>
+        <button type="button" data-page="rules">Criteria</button>
+        <button type="button" data-page="ask">Ask</button>
+      </div>
+      <div class="rg-body">
+        <section data-view="time">
+          <div class="rg-kicker">Fictional meter readings · 30 min each</div>
+          <h3>Two samples, ${demo.steady.toFixed(1)} dBA each</h3>
+          <svg class="rg-plot" viewBox="0 0 316 112" role="img" aria-label="A averages 46 dBA in each three-minute interval. B averages 36 dBA for 27 minutes and 55.6 for the last three.">
+            <g stroke="#497074"><path d="M26 21H302M26 52H302M26 83H302"/></g>
+            <g fill="#e9f6f4" font-size="12"><text x="4" y="25">56</text><text x="4" y="56">46</text><text x="4" y="87">36</text>
+            <text x="26" y="104">0</text><text x="132" y="104">15 min</text><text x="259" y="104">30 min</text>
+            <text x="27" y="14" fill="#ffce8a">B · Last 3 min at 55.6</text><text x="27" y="45" fill="#9ee8d6">A · Every 3 min at 46</text>
+            <text x="27" y="76" fill="#ffce8a">B · First 27 min at 36</text></g>
+            ${plot(demo.flat,'#9ee8d6')}${plot(demo.burst,'#ffce8a')}
+          </svg>
+          <p>Each dash covers three minutes. In B, the last three minutes carry <b>${Math.round(100*demo.fraction)}% of the sound energy</b>. Both half-hour averages round to ${demo.varying.toFixed(1)} dBA.</p>
+          <p><b>Leq</b> averages energy over time. <b>LAeq</b> does this in <b>dBA</b>, decibels weighted for hearing sensitivity. Deep bass counts less.</p>
+          <p><b>Lmax</b> is the highest meter level. Ask for the settings (LAFmax uses A-weighting and fast response). Neither trace tells you that maximum.</p>
+          ${link(glossary,'NSW EPA · Table 25 and §6.6.3')}
+        </section>
+        <section data-view="place">
+          <div class="rg-kicker">Fictional example · No site data</div>
+          <h3>Do the two numbers agree?</h3>
+          <svg class="rg-plot" viewBox="0 0 316 105" aria-hidden="true">
+            <path fill="#35706a" d="M0 75Q140 50 316 71V105H0Z"/>
+            <path fill="#9ee8d6" d="M8 74V42H19V34H37V42H48V34H66V42H77V74Z"/>
+            <path d="M15 50H70M15 58H70" stroke="#1b5051" stroke-width="4"/>
+            <path d="M120 34V80" stroke="#9ee8d6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M165 60Q185 40 205 60M171 66Q185 52 199 66" stroke="#b8d8d0" fill="none"/>
+            <path fill="#ffdda4" d="M246 76V47L274 25L302 47V76Z"/>
+            <path stroke="#103f43" stroke-width="7" d="M258 53V63M275 55V76M290 53V63"/>
+            <g fill="#9ee8d6"><circle cx="120" cy="44" r="5"/><text x="120" y="24" text-anchor="middle" font-size="17">46 dBA</text></g>
+            <g fill="#ffce8a"><circle cx="224" cy="44" r="5"/><text x="224" y="24" text-anchor="middle" font-size="17">46 dBA</text></g>
+            <path d="M224 50V73" stroke="#ffce8a" stroke-width="2"/>
+            <g fill="white" font-size="12"><text x="12" y="94">Plant</text><text x="86" y="94">Property line</text><text x="203" y="94">Meter by home</text></g>
+          </svg>
+          <p><b>At the line</b> the model predicts 46 dBA from the plant. <b>By the home</b> the fictional meter gives 46 dBA for all sources together (LAeq, 30 min).</p>
+          <p>At one point, two independent 43 dBA sources over the same interval would combine to ${demo.combined.toFixed(1)} dBA, rounded. Many other mixes give that total.</p>
+          <p>Match the receptor (listening point), load and metric to the model. Ask for on/off tests in similar weather. Equal numbers alone cannot verify a model or establish compliance.</p>
+          ${link(mass,'Massachusetts policy · both locations')}
+        </section>
+        <section data-view="rules">
+          <div class="rg-kicker">Examples only · Check your local permit</div>
+          <h3>What does the rule count?</h3>
+          <div class="rg-switch" role="group" aria-label="Criteria examples">
+            <button type="button" data-rule="hours">Hours</button>
+            <button type="button" data-rule="tone">Tone</button>
+            <button type="button" data-rule="bass">Low bass</button>
+          </div>
+          <div data-topic="hours">
+            <p>Danish EPA outdoor industrial guidance for low-rise housing on a non-holiday Monday.</p>
+            <div class="rg-hours">
+              <div>07–18<b>45 dB</b>8 hours</div><div>18–22<b>40 dB</b>1 hour</div><div>22–07<b>35 dB</b>30 min</div>
+            </div>
+            <p>These are <b>rating levels (Lr)</b>. The top row gives clock hours and the bottom gives the averaging interval. Weekend and holiday schedules differ.</p>
+            <p>The separate nighttime maximum here is <b>50 dB</b>. A half-hour average cannot answer that check.</p>
+            ${link(dk,'Danish EPA · Noise from industry')}
+          </div>
+          <div data-topic="tone">
+            <p><b>Massachusetts · Policy 90-001 (1990)</b> checks the property line and nearest inhabited residence. Its pure-tone test asks whether one octave level is at least 3 dB above <b>each</b> adjacent octave.</p>
+            <p>Fictional octave levels of <b>40, 44, 42 dB</b> miss that pattern. The middle band is only 2 dB above the right one. A single dBA number hides this detail.</p>
+            <p><b>Denmark · Industrial guidance</b> adds 5 dB to the A-weighted equivalent level for clearly audible tones or impulses. This changes the rating only. Keep these methods separate.</p>
+            ${link(mass,'Massachusetts policy')} · ${link(dk,'Danish EPA')}
+          </div>
+          <div data-topic="bass">
+            <p>Danish EPA guidance for homes covers <b>10–160 Hz indoors</b>, in the most exposed habitable room.</p>
+            <div class="rg-hours"><div>07–18<b>25 dB</b>Day</div><div>18–07<b>20 dB</b>Evening &amp; night</div></div>
+            <p>Average this band over 10 minutes with A-weighting. The evening starts at 18:00 here, four hours before the outdoor night period.</p>
+            <p>Ask for indoor band measurements. An outdoor dBA total cannot supply them.</p>
+            ${link(dk,'Danish EPA · Low frequency noise')}
+          </div>
+        </section>
+        <section data-view="ask">
+          <div class="rg-kicker">For your community meeting</div>
+          <h3>Questions for the applicant</h3>
+          <ol>${questions.map(q=>'<li>'+q+'</li>').join('')}</ol>
+          <button type="button" class="rg-copy">Copy questions</button>
+          <span role="status"></span>
+        </section>
+      </div>`;
+    document.body.appendChild(guide);
+    const body = guide.querySelector('.rg-body');
+    function pick(key, panel, value) {
+      for (const b of guide.querySelectorAll('[data-'+key+']')) b.setAttribute('aria-pressed',String(b.dataset[key]===value));
+      for (const p of guide.querySelectorAll('[data-'+panel+']')) p.hidden = p.dataset[panel]!==value;
+      body.scrollTop = 0;
+    }
+    guide.querySelector('.rg-head button').onclick = ()=>guide.close();
+    guide.onclose = ()=>guide.remove();
+    guide.querySelector('.rg-nav').onclick = e=>{if(e.target.dataset.page) pick('page','view',e.target.dataset.page)};
+    guide.querySelector('.rg-switch').onclick = e=>{if(e.target.dataset.rule) pick('rule','topic',e.target.dataset.rule)};
+    guide.querySelector('.rg-copy').onclick = async()=>{
+      const status = guide.querySelector('[role="status"]');
+      try {
+        await navigator.clipboard.writeText(questions.map((q,i)=>(i+1)+'. '+q).join('\n'));
+        status.textContent = 'Copied.';
+      } catch { status.textContent = 'Select the questions above to copy.'; }
+    };
+    pick('page','view',context==='model' || context==='screen'?'place':'time');
+    pick('rule','topic','hours');
+    guide.showModal();
+  }
+
+  document.addEventListener('click', e=>{
+    const opener = e.target.closest('button[data-reading]');
+    if (opener) openReadingGuide(opener.dataset.reading);
+  });
   // Restore deep links even when a study lives inside a closed disclosure.
   function reveal() {
     if (!location.hash) return;
@@ -119,6 +267,47 @@
   }
   const style = document.createElement('style');
   style.textContent = `
+  html:has(#reading-guide[open]) {overflow:hidden}
+  #reading-guide {background:var(--panel,var(--surface));color:var(--ink,var(--text));padding:0;
+    font:14px/1.4 system-ui,sans-serif;width:min(470px,96vw);height:min(614px,96dvh);
+    max-width:96vw;max-height:96dvh;border:none;border-radius:16px;overflow:hidden}
+  #reading-guide[open] {display:flex;flex-direction:column}
+  #reading-guide::backdrop {background:#041a23aa}
+  #reading-guide .rg-head,#reading-guide .rg-nav,#reading-guide .rg-switch,#reading-guide .rg-hours {display:flex;align-items:center}
+  #reading-guide .rg-head {justify-content:space-between;padding:4px 6px 4px 16px}
+  #reading-guide h2 {font:650 15px system-ui;color:inherit;letter-spacing:0;text-transform:none;margin:0}
+  #reading-guide button {color:inherit;padding:0 6px;border:none;background:transparent;min-width:44px;min-height:44px;
+    font:600 14px system-ui;cursor:pointer}
+  #reading-guide .rg-head button {font-size:25px;font-weight:400}
+  #reading-guide .rg-nav {border-bottom:1px solid var(--line)}
+  #reading-guide [aria-pressed] {flex:1}
+  #reading-guide .rg-nav [aria-pressed=true] {box-shadow:inset 0 -3px var(--good,var(--accent));background:var(--chip,var(--page))}
+  #reading-guide .rg-body {padding:14px 18px;overflow:auto;overscroll-behavior:contain}
+  #reading-guide h3 {font:500 28px/1.08 Georgia,serif;letter-spacing:-.035em;margin:6px 0 12px;color:inherit}
+  #reading-guide .rg-kicker {text-transform:uppercase;letter-spacing:.065em;font-size:11px;font-weight:650;color:var(--mute,var(--text2))}
+  #reading-guide .rg-plot {display:block;background:#103f43;border-radius:10px;width:100%;max-height:146px}
+  #reading-guide section {margin:0;padding:0;border:0;background:none}
+  #reading-guide p {font:inherit;margin:10px 0}
+  #reading-guide a {color:var(--good,var(--accent));font-weight:600;font-size:13px;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:40px}
+  #reading-guide .rg-hours {padding:12px 0;border-radius:9px;color:white;background:#103f43}
+  #reading-guide .rg-hours div {text-align:center;flex:1;font-variant-numeric:tabular-nums;font-size:13px}
+  #reading-guide .rg-hours div+div {border-left:1px solid #57918d}
+  #reading-guide .rg-hours b {display:block;color:#ffcf91;font-size:18px}
+  #reading-guide .rg-switch {border:1px solid var(--line);border-radius:9px}
+  #reading-guide .rg-switch [aria-pressed=true],#reading-guide .rg-copy {background:#12594f;color:#fff;border-radius:8px}
+  #reading-guide .rg-copy {padding:0 14px}
+  #reading-guide ol {padding-left:22px;margin:10px 0}
+  #reading-guide li {margin-bottom:6px}
+  #reading-guide li::marker {font-weight:bold;color:var(--good,var(--accent))}
+  #reading-guide button:focus-visible {outline:3px solid var(--accent);outline-offset:-3px}
+  #reading-guide [aria-pressed=true]:focus-visible,#reading-guide .rg-copy:focus-visible {outline-color:#d29539}
+  @media(max-width:365px),(max-height:640px) {
+    #reading-guide .rg-body {padding:12px}
+    #reading-guide h3 {font-size:23px;margin:3px 0 9px}
+    #reading-guide .rg-kicker {letter-spacing:.025em}
+    #reading-guide section {margin:0;padding:0;border:0;background:none}
+  #reading-guide p {margin:8px 0}
+  }
   #community { --cink:var(--ink,var(--text));--csub:var(--mute,var(--text2));--paper:var(--panel,var(--surface));
     --green:var(--good,var(--accent));order:-2; min-width:0; color:var(--cink); margin:0 0 12px; font-size:14px;line-height:1.42; }
   #community [hidden] {display:none}
@@ -203,7 +392,7 @@
         Number(norm(b.title).includes(q))-Number(norm(a.title).includes(q))) :
       ['great-oak-aws-manassas','dowagiac-mi','cyrusone-chandler-az'].map(id=>choices.find(r=>r.item.twin===id)).filter(Boolean);
     const label=!q?'Explore a local model':list.length+' result'+(list.length===1?'':'s');
-    output.innerHTML='<div class="shelf"><strong role="status">'+label+'</strong>'+(q?'<button id="clear-place">Clear</button>':'')+'</div>'+
+    output.innerHTML='<div class="shelf"><strong role="status">'+label+'</strong>'+(q?'<button id="clear-place">Clear</button>':'<button type="button" data-reading="general" aria-haspopup="dialog">Read a dBA value</button>')+'</div>'+
       '<div class="cards">'+list.slice(0,limit).map(r=>'<a class="place" href="'+safe(r.target.startsWith('noise.html?')?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
       (list.length>limit?'<button id="more-places">Show more matches</button>':list.length?'':'<p>Nothing matched. Try a county or operator, or <a href="screener.html">test a proposal</a>. Missing coverage says nothing about noise.</p>');
   }
@@ -244,7 +433,7 @@
     output.innerHTML='<article class="local"><h2>'+safe(r.title)+'</h2>'+safe(r.subtitle)+summary+
       '<div class="tools"><a class="primary" href="'+safe(dest.href)+'">Test a layout</a>'+
       (screen?'<a href="#s-map">Map</a><a href="https://www.openstreetmap.org/'+safe(r.target)+'">OSM footprint</a>':'<a href="'+safe(a.url)+'">Read source</a>')+
-      '<button id="copy-place">Copy link</button></div><small role="status"></small></article>';
+      '<button id="copy-place">Copy link</button><button type="button" data-reading="'+(screen?'screen':'report')+'" aria-haspopup="dialog">Read a dBA value</button></div><small role="status"></small></article>';
     output.querySelector('#copy-place').onclick=async()=>{
       const status=output.querySelector('[role=status]');
       try{await navigator.clipboard.writeText(location.href);status.textContent='Link copied.'}
