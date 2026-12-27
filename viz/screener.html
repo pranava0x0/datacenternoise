@@ -158,6 +158,7 @@
       </nav>
       <h1>Screen a data center proposal</h1>
       <p class="sub">Estimate noise at nearby homes and compare a proposal with selected limits.</p>
+      <p class="hint" id="national-context" hidden>This proposal uses a new layout. The national screen measures from building outlines. Here the default receivers are 200 m from a hypothetical fence. Mapped homes or custom points can replace them. Check the footprint, receiver locations and rules before using results.</p>
     </div>
     <div class="no-print" style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
       <span class="hint">Distance units</span>
@@ -1258,6 +1259,7 @@
       base: ord.baseline_required ? '1' : '0',
       u: UNIT,
     });
+    if (Q.get('from') === 'national') p.set('from', 'national');
     if ($('ex_cool').value !== '') p.set('ec', $('ex_cool').value);
     if ($('ex_gen').value !== '') p.set('eg', $('ex_gen').value);
     if ($('ex_lw').value !== '') p.set('elw', $('ex_lw').value);
@@ -1326,6 +1328,7 @@
 
   // Hydrate from URL params (including share links and handoffs from national.html!)
   const Q = new URLSearchParams(location.search);
+  $('national-context').hidden = Q.get('from') !== 'national';
   if (Q.get('u') === 'm') setUnit('m');
   if (Q.get('name')) $('sitename').value = Q.get('name');
   if (Q.get('mw')) { $('itmw').value = Q.get('mw'); syncFootFromMw(); }

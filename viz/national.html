@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>US data centers loud enough to bother neighbors</title>
+<title>US data center noise screening</title>
 <style>
   :root {
     color-scheme: light;
@@ -113,7 +113,7 @@
 </head>
 <body>
 <main>
-<h1>US data centers loud enough to bother neighbors</h1>
+<h1>US data center noise screening</h1>
 <p class="lede" id="lede" aria-live="polite"></p>
 <p class="key">dB(A) is sound level weighted the way the ear hears it. 40 dB(A) is about a quiet library and 60 a normal conversation; 10 dB more sounds about twice as loud. Levels here are modelled from each building's outline, not measured. Have a new site or proposal? <a href="screener.html"><b>Screen any proposal or location &amp; draft an ordinance &rarr;</b></a></p>
 
@@ -125,23 +125,23 @@
     <button data-v="typical" aria-pressed="true">Fitted</button>
     <button data-v="high" aria-pressed="false">No screening</button>
   </span><span class="hint">Fitted to five full site models; quiet gear is 6 dB lower; no screening drops the credit for walls and roof screens</span></div>
-  <div class="ctl"><span>Count a home as</span>
+  <div class="ctl"><span>Include receivers</span>
   <span class="seg" id="rx">
-    <button data-v="tagged" aria-pressed="false">Mapped as a home</button>
-    <button data-v="home" aria-pressed="true">Any house-sized building</button>
-    <button data-v="max" aria-pressed="false">Edge of a residential zone</button>
-  </span><span class="hint">Fewest homes to most: the middle rule is the central estimate</span></div>
+    <button data-v="tagged" aria-pressed="false">Tagged homes</button>
+    <button data-v="home" aria-pressed="true">Add probable homes</button>
+    <button data-v="max" aria-pressed="false">Add residential edges</button>
+  </span><span class="hint">Each rule samples its own nearest points. Adding eligible groups can displace other points and change the highest level in either direction.</span></div>
 </div>
 
 <div class="ord-tester" role="region" aria-label="Test a proposed municipal ordinance">
   <div class="og">
-    <b>Test an ordinance limit:</b>
+    <b>Illustrative threshold</b>
     <label for="ordlim" style="display:inline-flex;align-items:center;gap:6px"><input type="range" id="ordlim" min="40" max="65" step="1" value="55" style="width:130px"> <b id="ordlimv">55</b> dB(A)</label>
-    <button type="button" class="pill" data-lim="45" aria-pressed="false">45 (Phoenix night)</button>
-    <button type="button" class="pill" data-lim="50" aria-pressed="false">50 (WA/MN/NJ)</button>
-    <button type="button" class="pill" data-lim="55" aria-pressed="true">55 (Loudoun)</button>
-    <button type="button" class="pill" data-lim="60" aria-pressed="false">60 (Day)</button>
-    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="ordtonal"> +5 dB tonal penalty</label>
+    <button type="button" class="pill" data-lim="45" aria-pressed="false">45</button>
+    <button type="button" class="pill" data-lim="50" aria-pressed="false">50</button>
+    <button type="button" class="pill" data-lim="55" aria-pressed="true">55</button>
+    <button type="button" class="pill" data-lim="60" aria-pressed="false">60</button>
+    <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="ordtonal"> Assume a +5 dB tonal penalty</label>
   </div>
 </div>
 </details>
@@ -153,8 +153,9 @@
 
 <section id="s-map">
   <h2>Map of screened campuses</h2>
-  <p class="sub">Each dot is a campus mapped in OpenStreetMap, colored by the modelled level at its loudest nearby home with cooling at full load. A hollow dot means there is no home in the map data within 1.5 km. Tap or click a dot to see the campuses there; with a keyboard, focus the map and use the arrow keys to step through them, loudest first.</p>
+  <p class="sub">Each dot is a campus mapped in OpenStreetMap, colored by the highest modelled level among sampled receivers with cooling at full load, before any tonal adjustment. Hollow dots lack a result for the selected rule. The nearest eligible point may differ from the loudest. Tap or click a dot to see the campuses there; with a keyboard, focus the map and use the arrow keys to step through them, loudest first.</p>
   <svg id="map" viewBox="0 0 975 610" tabindex="0" role="group" aria-label="Map of screened US data center campuses. Use the arrow keys to step through them, loudest first; the same data is in the campus table below."></svg>
+  <p class="settings">Map data <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a></p>
   <div id="pick" hidden aria-live="polite"></div>
   <div class="legend" id="legend"></div>
 </section>
@@ -182,7 +183,7 @@
 
 <section id="s-camps">
   <h2>Campuses, loudest first</h2>
-  <p class="sub">Modelled levels at the nearest homes for the settings above, with the quiet-to-loud range. Search by the name or operator as tagged in OpenStreetMap. Some entries tagged as data centers are office or mixed-use buildings with a server room; the OSM link shows what is mapped.</p>
+  <p class="sub">Distance runs from a building outline to the nearest eligible point. The highest modelled level and equipment range can come from another point. The screen samples up to 30 candidates per campus, or 60 when residential edges are included. The CSV lists the selected distance in <code>nearest_receiver_m</code> and keeps <code>nearest_home_m</code> fixed at the nearest tagged or probable home across all rules. Search by the name or operator as tagged in OpenStreetMap. Some entries tagged as data centers are office or mixed-use buildings with a server room; the OSM link shows what is mapped.</p>
   <div class="controls"><input type="search" id="q" placeholder="Search name or operator" aria-label="Search campuses"><button type="button" class="btn-exp" id="expcsv">Export filtered CSV</button></div>
   <p class="scrollhint">Scroll the table sideways for more columns.</p>
   <div class="tablewrap"><table id="camp"></table></div>
@@ -190,7 +191,7 @@
 </section>
 
 <aside class="fitness" aria-label="Fitness for purpose and uncertainty">
-  <b>Fitness for purpose &amp; uncertainty:</b> This national screen is a first-pass triage across OpenStreetMap footprints. Because K is fitted on 5 full site models, a single campus carries a &plusmn;18 dB 90% interval. Click <b>Screen &rarr;</b> on any campus to run an interactive ISO 9613-2 site layout with walls, berms, quiet gear, dB(C), and draft ordinance clauses.
+  <b>Screening limits.</b> This national screen is a first-pass triage across OpenStreetMap footprints. The interval describes agreement with other models. These steady cooling estimates exclude background sound. They establish neither a measured time average nor the presence of tones. The threshold comparison alone cannot establish compliance. Click <b>Screen &rarr;</b> on any campus to run an interactive ISO 9613-2 site layout with walls, berms, quiet gear, dB(C), and draft ordinance clauses.
 </aside>
 
 <section id="s-method">
@@ -208,23 +209,28 @@
 const N = window.NATIONAL, CASES = window.CASES || [];
 const S = N.summary, C = N.campuses;
 let sc = 'typical', rx = 'home', cf = 'all', shown = innerWidth <= 640 ? 20 : 50, selected = null, query = '', ordLim = 55, ordTonal = 0;
-const BINS = [[55, 'var(--b3)', 'over 55'], [50, 'var(--b2)', '50 to 55'], [45, 'var(--b1)', '45 to 50'], [-1, 'var(--b0)', 'under 45']];
+const BINS = [[55, 'var(--b3)', 'over 55'], [50, 'var(--b2)', 'over 50 to 55'], [45, 'var(--b1)', 'over 45 to 50'], [-1, 'var(--b0)', '45 or lower']];
 const fmt = n => n.toLocaleString('en-US');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const key = (r, s = sc) => ({tagged: 'tagged_dba_', home: 'home_dba_', max: 'max_dba_'}[rx] + s);
-const lvl = (r, s) => r[key(r, s)];
+// Same three candidate sets as tools/screen_national.py. The distance to
+// the loudest receiver is unknown. An area edge need not contain a building.
+const distanceField = {tagged: 'nearest_tagged_home_m', home: 'nearest_building_home_m', max: 'nearest_home_m'};
+const nearest = r => r[distanceField[rx]] ?? null;
+const nearestKind = r => nearest(r) == null ? '' : rx === 'max' ? (r.nearest_kind || 'receiver') :
+  rx === 'tagged' ? 'tagged home' : 'home candidate';
+const lvl = (r, s = sc) => r[rx + '_dba_' + s];
 const effLvl = (r, s) => { const v = lvl(r, s); return v == null ? null : v + ordTonal; };
 const color = v => v == null ? 'var(--unk)' : BINS.find(b => v > b[0])[1];
 const count = (L, s = sc) => C.filter(r => (effLvl(r, s) ?? -1) > L).length;
-const withHome = () => C.filter(r => lvl(r) != null).length;
 const screenUrl = r => {
   const p = new URLSearchParams({
     name: r.name || r.operator || 'OSM Data Center',
     lat: r.lat.toFixed(5), lon: r.lon.toFixed(5),
-    area: Math.round(r.footprint_m2 || 15000),
-    home_m: Math.round(r.nearest_building_home_m ?? r.nearest_home_m ?? 200),
+    // Outline distances cannot supply a distance from a hypothetical fence.
+    from: 'national',
     night: ordLim, tonal: ordTonal,
   });
+  if (!r.parcel_only && r.footprint_m2 > 0) p.set('area', Math.round(r.footprint_m2));
   return 'screener.html?' + p.toString();
 };
 
@@ -236,32 +242,32 @@ function seg(id, set) {
 }
 seg('sc', v => sc = v); seg('rx', v => rx = v); seg('cf', v => cf = v);
 
-const RXNAME = {tagged: 'only buildings mapped as homes', home: 'any house-sized building as a home', max: 'the edge of a residential zone as a home'};
+const RXNAME = {tagged: 'tagged homes', home: 'tagged and probable homes', max: 'tagged homes, probable homes and residential edges'};
 function lede() {
   const n = (L, s) => C.filter(r => (r['home_dba_' + s] ?? -1) > L).length;      // central home rule, whatever the toggles show
   const f = S.fit;
   document.getElementById('lede').innerHTML =
     `OpenStreetMap shows ${fmt(S.campuses - (S.parcel_only_campuses || 0))} US data center campuses with a building outline. ` +
-    `With cooling at full load and typical equipment, about <b>${fmt(n(55, 'typical'))}</b> of them are modelled at over 55 dB(A) at a nearby home, a common residential limit, ` +
-    `and about <b>${fmt(n(45, 'typical'))}</b> at over 45 dB(A), the night limit reported for data centers in Phoenix and a few counties. ` +
-    (f ? `These are rough: the screen is set from ${f.sites} full site models, and against them a single campus can be off by up to ${Math.round(f.one_campus_90pct_db)} dB, so the over-55 count could be anywhere from ${fmt(f.home_over_55[0])} to ${fmt(f.home_over_55[1])}. ` : '') +
+    `With cooling at full load and typical equipment, about <b>${fmt(n(55, 'typical'))}</b> of them are modelled at over 55 dB(A) among sampled home candidates, ` +
+    `and about <b>${fmt(n(45, 'typical'))}</b> at over 45 dB(A). ` +
+    (f ? `Against ${f.sites} full site models the mean difference is ${f.mean_gap_db} dB. The estimated 90% prediction interval for one campus extends ±${f.one_campus_90pct_db} dB around that mean. Moving the mean across its 90% interval changes the over-55 count from ${fmt(f.home_over_55[0])} to ${fmt(f.home_over_55[1])}. ` : '') +
     `Records show ${CASES.filter(c => c.formal && !/^crypto/.test(c.kind) && !['Ireland','Australia'].includes(c.state)).length} US data centers ` +
     `with a noise citation, fine or order on record (some contested), and ${CASES.filter(c => c.lawsuit && !['Ireland','Australia'].includes(c.state)).length} US noise lawsuits (crypto mines included).`;
 }
 
 function tiles() {
   const rng = L => `quiet gear to no screening: ${fmt(count(L, 'low'))} to ${fmt(count(L, 'high'))}`;
-  const ovCustom = count(ordLim), wh = withHome();
+  const ovCustom = count(ordLim), wh = C.filter(r => lvl(r) != null).length;
   document.getElementById('ordlimv').textContent = ordLim;
-  document.getElementById('ordstat').innerHTML = `${fmt(ovCustom)} of ${fmt(wh)} campuses with homes (${wh ? Math.round(100 * ovCustom / wh) : 0}%) exceed ${ordLim} dB(A)${ordTonal ? ' (+5 tonal)' : ''}`;
+  document.getElementById('ordstat').innerHTML = `${fmt(ovCustom)} of ${fmt(wh)} campuses with sampled receivers (${wh ? Math.round(100 * ovCustom / wh) : 0}%) exceed ${ordLim} dB(A)${ordTonal ? ' (+5 tonal)' : ''}`;
   const T = [
     [fmt(S.campuses - (S.parcel_only_campuses || 0)), 'campuses screened', `not screened: ${fmt(S.with_footprint_points_only)} mapped only as points, ${fmt(S.parcel_only_campuses || 0)} only as a property line`],
-    [fmt(withHome()), 'with a home within 1.5 km', 'by the home rule chosen above'],
+    [fmt(wh), 'with a sampled receiver within 1.5 km', 'under the selected rule'],
     [fmt(ovCustom), `over your ${ordLim} dB(A) rule`, rng(ordLim) + (ordTonal ? ' (incl. +5 tonal)' : ''), 'var(--b3)'],
-    [fmt(count(50)), 'modelled over 50 dB(A)', rng(50), 'var(--b2)'],
-    [fmt(count(45)), 'modelled over 45 dB(A)', rng(45), 'var(--b1)'],
+    [fmt(count(50)), `${ordTonal ? 'adjusted' : 'modelled'} over 50 dB(A)`, rng(50), 'var(--b2)'],
+    [fmt(count(45)), `${ordTonal ? 'adjusted' : 'modelled'} over 45 dB(A)`, rng(45), 'var(--b1)'],
   ];
-  document.getElementById('settings').textContent = `Showing the ${{low: 'quiet gear', typical: 'fitted', high: 'no screening'}[sc]} setting, counting ${RXNAME[rx]}${ordTonal ? ', with +5 dB tonal penalty' : ''}.`;
+  document.getElementById('settings').textContent = `Showing the ${{low: 'quiet gear', typical: 'fitted', high: 'no screening'}[sc]} setting, counting ${RXNAME[rx]}${ordTonal ? ', with an assumed +5 dB for threshold comparisons' : ''}.`;
   document.getElementById('tiles').innerHTML = T.map(([v, k, r, c]) =>
     `<div class="tile${c ? ' sw' : ''}" ${c ? `style="--c:${c}"` : ''}><div class="v">${v}</div><div class="k">${k}</div><div class="r">${r}</div></div>`).join('');
 }
@@ -290,7 +296,7 @@ function map() {
     return `<circle data-i="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rad.toFixed(1)}" fill="${color(lvl(r))}"${cls ? ` class="${cls}"` : ''}/>`;
   }).join('');
   document.getElementById('legend').innerHTML = BINS.map(b => `<span><i style="background:${b[1]}"></i>${b[2]} dB(A)</span>`).join('') +
-    `<span><i class="none"></i>no home in the map data</span>` +
+    `<span><i class="none"></i>no result for this rule</span>` +
     `<span>Dot size, building footprint: <i class="sz" style="width:6px;height:6px"></i>under 25,000 m² <i class="sz" style="width:16px;height:16px;vertical-align:-4px"></i>240,000 m² or more</span>`;
 }
 const tip = document.getElementById('tip');
@@ -307,9 +313,7 @@ function dotsAt(e) {     // campuses within 14 screen pixels, nearest first
 const dotAt = e => { const h = dotsAt(e); return h.length ? h[0] : null; };
 function showTip(e, i) {
   if (i == null) { tip.style.display = 'none'; return; }
-  const r = C[+i], v = lvl(r);
-  tip.innerHTML = `<b>${esc(r.name || r.operator || 'Unnamed data center')}</b><br>${fmt(r.footprint_m2)} m² · ` +
-    (r.parcel_only ? 'mapped only as a property line: not screened' : v == null ? 'no home within 1.5 km in the map data' : `${v} dB(A) at the nearest home (${lvl(r, 'low')} to ${lvl(r, 'high')})<br>nearest home ${r.nearest_building_home_m ?? r.nearest_home_m} m`);
+  tip.innerHTML = describe(C[+i]);
   tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(e.clientX + 12, innerWidth - 290)) + 'px';
   tip.style.top = (e.clientY + 12 + tip.offsetHeight > innerHeight ? e.clientY - 12 - tip.offsetHeight : e.clientY + 12) + 'px';
 }
@@ -318,20 +322,30 @@ document.getElementById('map').addEventListener('mouseleave', () => tip.style.di
 addEventListener('scroll', () => tip.style.display = 'none', {passive: true});
 const short = r => { const n = (r.name || r.operator || 'Unnamed').split('; '); return n.length > 1 ? `${n[0]} and ${n.length - 1} more` : n[0]; };
 function describe(r) {
+  const title = `<b>${esc(r.name ? short(r) : r.operator || 'Unnamed data center')}</b>`;
+  if (r.parcel_only) return title + ' · Property line only, no building screen';
   const v = lvl(r);
-  return `<b>${esc(r.name ? short(r) : r.operator || 'Unnamed data center')}</b>, ${fmt(r.footprint_m2)} m²: ` +
-    (r.parcel_only ? 'mapped only as a property line, not screened' : v == null ? 'no home within 1.5 km in the map data' : `${v} dB(A) at the nearest home, ${r.nearest_building_home_m ?? r.nearest_home_m} m away (${lvl(r, 'low')} to ${lvl(r, 'high')} from quiet gear to no screening)`);
+  const close = r.homes_within_40m ? `<br>Tagged homes excluded under 40 m: ${r.homes_within_40m}` : '';
+  const head = `${title} · ${fmt(r.footprint_m2)} m²${close}<br>`;
+  if (v == null) return head + 'No eligible receiver sampled within 1.5 km for this rule.';
+  const distance = nearest(r) == null ? 'Nearest distance unknown' :
+    `Nearest ${esc(nearestKind(r))} · ${nearest(r)} m from outline`;
+  return head + distance + `<br>Highest modelled level · ${v} dB(A) (${lvl(r, 'low')} to ${lvl(r, 'high')})` +
+    (ordTonal ? `<br>With assumed +5 dB · ${effLvl(r)} dB(A)` : '');
 }
 // a tap or click pins a card under the map: the nearest campus, and any others within reach of the tap
 let near = [];
-function pick(i, opt = {}) {
-  selected = i; tip.style.display = 'none';
+function drawPick(i, opt = {}) {
   const others = near.filter(j => j !== i);
   const box = document.getElementById('pick'); box.hidden = false;
   box.innerHTML = (opt.pos ? `<span class="hint">${opt.pos}</span>` : '') + describe(C[i]) + ` <button data-act="table">Show in table</button> <a href="${screenUrl(C[i])}" style="display:inline-block;margin-left:6px;font-weight:600">Screen site in detail &rarr;</a>` +
     (others.length ? `<br><span class="hint">${others.length} more campus${others.length > 1 ? 'es' : ''} near this spot${others.length > 6 ? '; the 6 loudest' : ''} (search the table for the rest):</span>` +
       others.slice().sort((a, b) => (lvl(C[b]) ?? -99) - (lvl(C[a]) ?? -99)).slice(0, 6).map(j => `<button data-j="${j}">${esc(short(C[j]))}${lvl(C[j]) != null ? ', ' + lvl(C[j]) + ' dB(A)' : ''}</button>`).join('') : '');
-  if (!opt.keys) box.scrollIntoView({block: 'nearest', behavior: 'smooth'});     // arrow keys keep the map in view
+}
+function pick(i, opt = {}) {
+  selected = i; tip.style.display = 'none';
+  drawPick(i, opt);
+  if (!opt.keys) document.getElementById('pick').scrollIntoView({block: 'nearest', behavior: 'smooth'});     // arrow keys keep the map in view
   map();
 }
 document.getElementById('pick').addEventListener('click', e => {
@@ -376,26 +390,29 @@ function checks() {
 function cases() {
   const us = c => !['Ireland', 'Australia'].includes(c.state);
   const L = CASES.filter(c => cf === 'all' || (cf === 'formal' && c.formal) || (cf === 'lawsuit' && c.lawsuit) || (cf === 'dc' && !/^crypto/.test(c.kind)));
-  document.getElementById('casesub').textContent = `${CASES.length} cases from news, court and county records, ${CASES.filter(us).length} of them in the US. No agency counts noise violations nationally, so this list is the record. Crypto mines are included because their fan walls are the same kind of source.`;
-  document.getElementById('cases').innerHTML = '<thead><tr><th>Place</th><th>Operator</th><th>What happened</th><th>Measured</th><th>Limit</th></tr></thead><tbody>' +
+  document.getElementById('casesub').textContent = `${CASES.length} cases from news, court and county records, ${CASES.filter(us).length} of them in the US. This collection includes crypto mines. Reports vary in method and operating conditions.`;
+  document.getElementById('cases').innerHTML = '<thead><tr><th>Place</th><th>Operator</th><th>What happened</th><th>Reported sound</th><th>Limit</th></tr></thead><tbody>' +
     L.map(c => `<tr><td>${esc(c.place)}, ${esc(c.state)} <span class="tag">${c.year}</span>${c.twin && (N.modelled || []).includes(c.twin) ? ` <a href="noise.html?twin=${encodeURIComponent(c.twin)}">site model</a>` : ''}</td><td data-l="Operator">${esc(c.operator)} <span class="tag">${esc(c.kind)}</span></td>` +
       `<td>${c.formal ? '<span class="tag f">formal action</span> ' : ''}${c.lawsuit ? '<span class="tag l">lawsuit</span> ' : ''}${esc(c.action)}${c.url ? ` <a href="${esc(c.url)}" rel="noopener">source</a>` : ''} <span class="tag">${esc(c.confidence)}</span></td>` +
-      `<td data-l="Measured">${esc(c.measured)}</td><td data-l="Limit">${esc(c.limit)}</td></tr>`).join('') + '</tbody>';
+      `<td data-l="Reported sound">${esc(c.measured)}</td><td data-l="Limit">${esc(c.limit)}</td></tr>`).join('') + '</tbody>';
 }
 
 let sortBy = 'lvl';
 function sortedCamps() {
   const q = query.toLowerCase();
   return C.filter(r => !q || ((r.name || '') + ' ' + (r.operator || '')).toLowerCase().includes(q))
-    .sort((a, b) => sortBy === 'lvl' ? (lvl(b) ?? -99) - (lvl(a) ?? -99) : sortBy === 'area' ? b.footprint_m2 - a.footprint_m2 : (a.nearest_building_home_m ?? 1e9) - (b.nearest_building_home_m ?? 1e9));
+    .sort((a, b) => sortBy === 'lvl' ? (lvl(b) ?? -99) - (lvl(a) ?? -99) : sortBy === 'area' ? b.footprint_m2 - a.footprint_m2 : (nearest(a) ?? Infinity) - (nearest(b) ?? Infinity));
 }
 function camps() {
   const L = sortedCamps();
   const th = (k, t) => `<th class="n"${sortBy === k ? ` aria-sort="${k === 'near' ? 'ascending' : 'descending'}"` : ''}><button data-s="${k}">${t}${sortBy === k ? (k === 'near' ? ' ▴' : ' ▾') : ''}</button></th>`;
-  document.getElementById('camp').innerHTML = `<thead><tr><th>Campus</th><th>Operator</th>${th('area', 'Footprint m²')}${th('near', 'Nearest home m')}${th('lvl', 'dB(A) at home')}<th class="n">Range</th><th>Actions</th></tr></thead><tbody>` +
-    L.slice(0, shown).map(r => { const i = C.indexOf(r), v = effLvl(r);
+  document.getElementById('camp').innerHTML = `<thead><tr><th>Campus</th><th>Operator</th>${th('area', 'Footprint m²')}${th('near', 'Nearest point (m)')}${th('lvl', 'Highest dB(A)')}<th class="n">Model range</th><th class="n">${ordTonal ? 'With +5 dB' : 'Rule'} vs ${ordLim}</th><th>Actions</th></tr></thead><tbody>` +
+    L.slice(0, shown).map(r => { const i = C.indexOf(r), v = lvl(r);
       return `<tr${i === selected ? ' class="sel"' : ''}><td><span class="dot" style="background:${color(v)}"></span>${esc(r.name || 'Unnamed')}</td><td>${esc(r.operator || '')}</td>` +
-      `<td class="n">${r.parcel_only ? '<span class="tag" title="mapped only as a property line, so the building footprint is unknown">parcel</span>' : fmt(r.footprint_m2)}</td><td class="n">${r.homes_within_40m ? `<span class="tag" title="a home closer than 40 m is too close for this screen; the next home is scored">${r.homes_within_40m} under 40 m</span> ` : ''}${r.nearest_building_home_m ?? ''}</td><td class="n">${v ?? ''}${v != null && v > ordLim ? ' <span class="tag f">over</span>' : ''}</td><td class="n">${v == null ? '' : (lvl(r, 'low') + ordTonal) + ' to ' + (lvl(r, 'high') + ordTonal)}</td>` +
+      `<td class="n">${r.parcel_only ? '<span class="tag" title="mapped only as a property line, so the building footprint is unknown">parcel</span>' : fmt(r.footprint_m2)}</td><td class="n">${nearest(r) ?? '—'} <span class="hint">${esc(nearestKind(r))}</span>` +
+      `${r.homes_within_40m ? `<span class="tag">Excluded &lt;40 m: ${r.homes_within_40m}</span>` : ''}</td>` +
+      `<td class="n">${v ?? '—'}</td><td class="n">${v == null ? '—' : lvl(r, 'low') + ' to ' + lvl(r, 'high')}</td>` +
+      `<td class="n">${v == null ? '—' : (ordTonal ? effLvl(r) + ' ' : '') + (effLvl(r) > ordLim ? '<span class="tag f">over</span>' : '≤ limit')}</td>` +
       `<td style="white-space:nowrap"><a href="${screenUrl(r)}">Screen &rarr;</a> · <a href="https://www.openstreetmap.org/${r.osm[0]}" rel="noopener">OSM</a></td></tr>`; }).join('') + '</tbody>';
   document.querySelectorAll('#camp th button').forEach(b => b.onclick = () => { sortBy = b.dataset.s; render(); });
   const mb = document.getElementById('more');
@@ -409,18 +426,39 @@ document.querySelectorAll('.ord-tester button.pill').forEach(b => b.onclick = ()
 document.getElementById('ordtonal').onchange = e => { ordTonal = e.target.checked ? 5 : 0; render(); };
 document.getElementById('expcsv').onclick = () => {
   const L = sortedCamps();
-  const hdr = 'name,operator,lat,lon,footprint_m2,nearest_home_m,dba_effective,dba_low,dba_high,over_limit\n';
-  const rows = L.map(r => { const v = effLvl(r); return `"${(r.name || '').replace(/"/g, '""')}","${(r.operator || '').replace(/"/g, '""')}",${r.lat},${r.lon},${r.footprint_m2},${r.nearest_building_home_m ?? ''},${v ?? ''},${v != null ? lvl(r, 'low') + ordTonal : ''},${v != null ? lvl(r, 'high') + ordTonal : ''},${v != null ? v > ordLim : ''}`; }).join('\n');
+  const hdr = 'name,operator,lat,lon,footprint_m2,nearest_home_m,dba_effective,dba_low,dba_high,over_limit,receiver_rule,nearest_receiver_m,nearest_receiver_kind,equipment,highest_modeled_dba,tonal_penalty_db,limit_dba,tagged_excluded_under_40m,osm_attribution,osm_license\n';
+  const rows = L.map(r => {
+    const v = effLvl(r);
+    // Legacy CSV distance always uses the combined building set, regardless of rx.
+    return `"${(r.name || '').replace(/"/g, '""')}","${(r.operator || '').replace(/"/g, '""')}",${r.lat},${r.lon},${r.footprint_m2},${r.nearest_building_home_m ?? ''},${v ?? ''},${v != null ? lvl(r, 'low') + ordTonal : ''},${v != null ? lvl(r, 'high') + ordTonal : ''},${v != null ? v > ordLim : ''},` +
+      `${rx},${nearest(r) ?? ''},${nearestKind(r)},${sc},${lvl(r) ?? ''},${ordTonal},${ordLim},${r.homes_within_40m ?? 0},` +
+      '© OpenStreetMap contributors https://www.openstreetmap.org/copyright,ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/';
+  }).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([hdr + rows + '\n'], {type: 'text/csv'})); a.download = 'us-datacenter-noise-screen.csv'; a.click();
 };
 
+// The archived snapshot predates the receiver clarification. Keep its other
+// numbered sections and describe the generator's independent sample caps here.
+const receiverMethod = '5. Each rule selects its nearest eligible points separately within 1.5 km. ' +
+  'The tagged rule takes up to 30 mapped homes. The building rule takes up to 30 tagged or probable homes. ' +
+  'Probable homes are unclassified buildings of 40–500 m² outside mapped industrial and commercial zones, at least 100 m from the campus. Occupancy is unknown. ' +
+  'The combined rule takes up to 60 candidates, including sampled residential edges as proxies. ' +
+  'Points closer than 40 m are excluded. Tagged exclusions are counted separately. ' +
+  'The samples can differ even for the same campus, so the maxima have no guaranteed ordering. ' +
+  'A missing result gives no indication of sound level.';
+const methodSections = N.method.split(/\n\s*(?=\d+\. )/).map(section =>
+  section.startsWith('5. ') ? receiverMethod : section);
 document.getElementById('method').innerHTML =
-  '<p>The screen estimates how much sound each campus gives off from the size of its buildings, spreads it from the building walls, and works out the level at the nearest homes with the standard outdoor sound method (ISO 9613-2). It leaves out walls, berms, hills and trees, which lower real levels, and generator tests, which raise them.</p>' +
-  '<details><summary>For engineers: the full method</summary><p>' + esc(N.method).replace(/\n\s*(\d\.)/g, '</p><p>$1') + '</p>' +
+  '<p>The screen estimates steady cooling sound power from each campus’s building area, spreads it from the building walls, and works out levels at sampled receivers using a simplified ISO 9613-2 calculation. It omits explicit barriers, terrain, vegetation, generator tests and outages.</p>' +
+  '<details><summary>For engineers: the full method</summary><p>' + methodSections.map(esc).join('</p><p>') + '</p>' +
   `<p>Data: ${esc(N.generated_from)}. Thresholds compared: ${N.limits.join(', ')} dB(A). Typical, quiet and loud equipment set the sound power per square meter of building at K = ${N.K.typical}, ${N.K.low} and ${N.K.high} dB(A).</p></details>` +
-  '<p>OpenStreetMap maps only a part of US data centers with an outline (industry counts run from about 1,400 to 5,400 operating), and in some places it maps houses only as unlabeled buildings, so the counts above cover mapped sites only, not a census. Levels are at the home, while most limits apply at the property line, which is closer. Generator tests and outages are louder and are not in the screen; see each site model for those.</p>';
+  '<p>Counts cover mapped campuses only. A sampled receiver may be a home candidate or a residential edge. Its distance from a building outline cannot establish a property-line level or equipment setback. The proposal tool starts a separate layout with its own receivers and rules.</p>';
 
-function render() { lede(); tiles(); map(); checks(); cases(); camps(); }
+function render() {
+  tip.style.display = 'none';
+  if (selected != null && !document.getElementById('pick').hidden) drawPick(selected);
+  lede(); tiles(); map(); checks(); cases(); camps();
+}
 render();
 </script>
 </body>
