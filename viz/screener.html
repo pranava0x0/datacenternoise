@@ -179,7 +179,7 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
           <h2 id="h-map" style="margin:0">Site noise contour map</h2>
           <div class="seg no-print" id="mapview" role="group" aria-label="Map display mode">
-            <button type="button" data-v="safe" aria-pressed="true">Ordinance zones</button>
+            <button type="button" data-v="safe" aria-pressed="true">Night benchmark</button>
             <button type="button" data-v="dba" aria-pressed="false">dB(A) bands</button>
             <button type="button" data-v="dbc" aria-pressed="false">dB(C) low-freq</button>
           </div>
@@ -189,6 +189,7 @@
           <div id="tip" class="tip" hidden></div>
         </div>
         <div class="legend" id="legend"></div>
+        <div class="hint">Nearby map features, when loaded, use data from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>).</div>
         <p class="hint" style="margin-top:6px">Hover anywhere to read dB(A), dB(C), and C&minus;A gap. <b>Click on the map</b> to place a custom receiver (home or property-line point); click a custom point again to remove it. Black contour = chosen night limit.</p>
       </section>
 
@@ -280,7 +281,7 @@
         <fieldset>
           <legend>Noise mitigations (stackable)</legend>
           <div class="chklist">
-            <label class="chk"><input type="checkbox" id="m_quiet"> Quieter catalogue equipment (-6 to -10 dB)</label>
+            <label class="chk"><input type="checkbox" id="m_quiet"> Quiet equipment scenario (assumed reductions vary by source)</label>
             <label class="chk"><input type="checkbox" id="m_night"> Night fan-speed setback (-4 dB on cooling)</label>
             <label class="chk"><input type="checkbox" id="m_wall"> Acoustic walls around equipment yards</label>
             <label class="chk"><input type="checkbox" id="m_berm"> Perimeter earth berm on fence line</label>
@@ -451,7 +452,7 @@
       </section>
 
       <aside class="fitness" aria-label="Fitness for purpose and model limits">
-        <b>Fitness for purpose &amp; screening limits:</b> This tool implements ISO 9613-2 octave-band outdoor propagation (63 Hz&ndash;8 kHz) for early zoning, setback, and ordinance screening. It does <b>not</b> replace a stamped pre-construction acoustical study. Not modelled: local terrain/hills, wind and temperature inversions beyond ISO downwind assumptions, single-facade reflections, or measured pure-tone spectra. Source sound powers come from published manufacturer catalogues and filed data center studies (`data/noise_sources.json`); real multi-building campuses can vary by &plusmn;5 to 10 dB depending on final equipment selection and layout.
+        <b>Fitness for purpose &amp; screening limits:</b> This tool implements ISO 9613-2 octave-band outdoor propagation (63 Hz&ndash;8 kHz) for early zoning, setback, and ordinance screening. It does <b>not</b> replace a stamped pre-construction acoustical study. Not modelled: local terrain/hills, wind and temperature inversions beyond ISO downwind assumptions, single-facade reflections, or measured pure-tone spectra. Chiller sound powers of 99 and 93 dB(A) use <a href="https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf#page=7">Trane RTAF range averages (p. 7)</a>. The transformer model assumes 79 and 75 dB(A) broadband. The <a href="https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9">Coal City study (Table 7)</a> instead models 79 dB linear at 125 Hz, or 63 dB(A). Verify equipment selections before relying on a quiet scenario.
       </aside>
     </div>
   </div>
@@ -1121,7 +1122,7 @@
     t.innerHTML = `<b>${d === 0 ? 'Inside site fence' : ISO.formatDist(d, UNIT) + ' from fence'}</b>` +
       `<div>${lv.dba.toFixed(1)} dB(A)${ord.tonal_penalty ? ' (' + eff.toFixed(1) + ' w/ tonal)' : ''} · ${lv.dbc.toFixed(1)} dB(C)</div>` +
       `<div>C&minus;A: ${lv.ca_gap.toFixed(1)} dB · Top: ${esc(KNAME[lv.top] || lv.top || '')}</div>` +
-      `<div style="color:${ok ? '#8fe3a4' : '#ffaaa3'}">${ok ? 'Within night ordinance' : 'Exceeds night ordinance'}</div>`;
+      `<div style="color:${ok ? '#8fe3a4' : '#ffaaa3'}">${ok ? 'At or below night benchmark' : 'Above night benchmark'}</div>`;
     t.hidden = false;
     t.style.left = Math.min(e.clientX - b.left + 14, b.width - 260) + 'px';
     t.style.top = Math.max(8, e.clientY - b.top - 10) + 'px';

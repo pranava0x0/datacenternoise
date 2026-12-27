@@ -52,14 +52,14 @@
   {
    "element": "Trim coolers and FIZ chillers",
    "count": 8,
-   "level": "99 dB(A) Lw each (Trane RTAF standard)",
+   "level": "99 dB(A) Lw each (assumed Trane RTAF range average)",
    "basis": "assumed",
    "note": "Types from the brochure (5 CoolLoop Trim Coolers, 3 Liebert FIZ chillers); counts and sizes estimated."
   },
   {
    "element": "MV skids with transformers",
    "count": 8,
-   "level": "79 dB(A) Lw each (Coal City filing)",
+   "level": "79 dB(A) Lw each (assumed broadband hum)",
    "basis": "assumed",
    "note": "Vertiv MV skids, 24 kV / 480 V, 2.5 MVA each, estimated."
   },

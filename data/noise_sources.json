@@ -84,8 +84,8 @@
     0.0
    ]
   ],
-  "basis": "Trane RTAF air-cooled chiller datasheet: average sound power Lw 99 dB(A) standard, 96 low noise, 93 extra low noise (confirmed). Spectrum shape from the Coal City IL data center noise study (Munters 2 MW chiller discharge, octave-band Lw 97-104 dB, filed with the city, confirmed). Larger 2 MW chillers there reach about 105 dB(A) from the discharge alone. Vertiv Liebert AFC: 79-83 dB(A) sound pressure at 1 m (confirmed).",
-  "confidence": "confirmed",
+  "basis": "Trane RTAF range averages (p. 7) are 99 dB(A) standard, 96 low and 93 extra-low sound power. We use 99 and 93 as screening estimates. The XE 280 at 1,002 kW lists 100 standard, 97 low and 94 extra-low EC (pp. 16-17). The 6 dB difference is not universal. The model borrows the octave shape of the Munters 2 MW discharge from Coal City Table 6. This does not establish the spectrum of a particular Trane or installed unit.",
+  "confidence": "estimate",
   "source_urls": [
    "https://www.trane.com/Resources/Partners/a41a3b61-a631-48b1-a8d8-3f25d0783c05/documents/RTAF-SLB001-GB_0620.pdf",
    "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf",
@@ -103,10 +103,12 @@
     0.0
    ]
   ],
-  "basis": "Coal City IL data center noise study (filed with the city): pad-mounted power transformer specified at 75 dB, up to about 79 dB observed in the field, modelled as low-frequency hum (confirmed). Earlier trade-article value (68 dB at 0.3 m, 85 dB(A) Lw) replaced.",
-  "confidence": "confirmed",
+  "basis": "The model assumes 79 dB(A) sound power with a generic broadband hum spectrum. The quiet scenario assumes 75 dB(A). Coal City, July Table 6 and October Table 7, instead assign 79 dB linear sound power to the 125 Hz octave only (63 dB(A) overall). The original field report of about 79 dB has an uncertain measurement basis. July equipment Table 1 leaves weighting and distance open, and October describes dBA ratings. The 75 dB specification does not verify a quiet option.",
+  "confidence": "estimate",
   "source_urls": [
-   "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf"
+   "https://coalcity-il.gov/wp-content/uploads/2026/07/44a.2026-0720-ADC-Coal-City-IL_Environmental-Noise-Study.pdf#page=8",
+   "https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9",
+   "https://coalcity-il.gov/wp-content/uploads/2026/07/44b.2026-0720-ADC-Coal-City-IL_Sound-Modeling-Conditions.pdf#page=2"
   ]
  },
  "drycooler": {
