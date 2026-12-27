@@ -177,6 +177,25 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   }
   @media(prefers-color-scheme:dark) { :root:not([data-theme=light]) #diesel-study { --equipment:#45cbbb; --wall:#d7a4ff; --unclear:#394351; } }
   :root[data-theme=dark] #diesel-study { --equipment:#45cbbb; --wall:#d7a4ff; --unclear:#394351; }
+  #octave-study { font-variant-numeric:tabular-nums; }
+  #octave-study h2 { font-size:19px; letter-spacing:-.02em; margin:4px 0 8px; }
+  #octave-study .lab { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:24px; align-items:center; margin:16px 0; }
+  #octave-study .tune { padding:16px; background:var(--chip); border-radius:8px; }
+  #octave-study label { font-weight:600; }
+  #octave-study input { width:100%; height:44px; margin:0; accent-color:var(--accent); cursor:pointer; }
+  #octave-study .ticks { display:flex; justify-content:space-between; color:var(--mute); font-size:12px; }
+  #octave-study output { display:block; margin-top:10px; font-size:13px; }
+  #octave-study output b { display:block; font-size:20px; color:var(--accent); }
+  #octave-study .row { display:grid; grid-template-columns:60px minmax(0,1fr) 64px; align-items:center; gap:10px; font-size:13px; margin:16px 0; }
+  #octave-study .row b { text-align:right; }
+  #octave-study .rail { position:relative; height:5px; background:var(--line); border-radius:4px; }
+  #octave-study .rail i { position:absolute; top:50%; transform:translate(-50%,-50%); width:13px; height:13px; border-radius:50%; background:var(--accent); }
+  #octave-study .rail em { position:absolute; left:81.25%; bottom:-11px; height:27px; border-left:2px dashed var(--ink); }
+  #octave-study .scale { margin:0 74px 0 70px; }
+  #octave-study .short { font-size:12px; color:var(--mute); font-weight:600; }
+  #octave-study details { border-top:1px solid var(--line); }
+  #octave-study summary { cursor:pointer; font-size:14px; padding:12px 0; font-weight:600; }
+  @media(max-width:800px) { #octave-study .lab { grid-template-columns:minmax(0,1fr); gap:16px; } }
 </style>
 </head>
 <body>
@@ -257,13 +276,45 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       </div>
       <div class="reading" id="weight-result" aria-live="polite"></div>
     </div>
-    <p class="note">C weighting gives low frequencies more weight than A. A large C−A gap can prompt a closer look at the spectrum. It cannot identify a tone or tell you whether a hum is audible.</p>
+    <p class="note">C weighting gives low frequencies more weight than A. A large C−A gap can prompt a closer look at the spectrum. It cannot identify a tone or tell you whether a hum is audible. <a href="#octave-study">Try two spectra with the same A and C</a>.</p>
     <details>
       <summary>How to read the gap and the 15 dB marker</summary>
       <p>Subtract the A level from the C level in the same row. The two column maxima may come from different points. Levels use the selected scenario’s assumed octave bands from 63 Hz to 8 kHz, before the optional +5 dB adjustment. Rounding each level to 0.1 dB can shift a gap by up to 0.1 dB.</p>
       <p>As a check, put the same sound energy entirely in one model octave. At 1 kHz the gap is 0 dB. At 125 Hz it is 15.9 dB even if the sound fills the band. The octave total cannot distinguish a narrow tone from energy spread through that band.</p>
       <p>The 15 dB marker is a screening prompt only. For example, <a href="https://www.epa.nsw.gov.au/sites/default/files/17p0524-noise-policy-for-industry.pdf#page=62">NSW EPA, Table C1</a> pairs same-period source levels with one-third-octave evidence for low frequencies and evaluates tones separately. This viewer has no such field measurements and makes no determination under that policy.</p>
       <p>The listening illustration uses a synthetic spectrum and may add a 120 Hz tone. The tonal checkbox assumes a rating adjustment. Neither establishes a tone at the site. See <a href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5">OSHA’s explanation of weighting networks</a>.</p>
+    </details>
+  </section>
+  <section class="card wide" id="octave-study" aria-labelledby="octave-title" hidden>
+    <div class="short">Fixed example · New Carlisle model · Grid power · Original layout · West, 150 m from fence</div>
+    <h2 id="octave-title">Same A and C levels, different octave bands</h2>
+    <p>The model saved <b>47.6 dBA</b> and <b>54.7 dBC</b> at this point. Can the 250 Hz octave sit on either side of 53 dB? Move the slider to change one band. Two others adjust to keep both totals fixed.</p>
+    <div class="lab">
+      <div class="tune">
+        <label for="octave-level">Try a 250 Hz level</label>
+        <input type="range" id="octave-level" min="52" max="54" step="0.1" value="52">
+        <div class="ticks" aria-hidden="true"><span>52 dB</span><span>53 dB</span><span>54 dB</span></div>
+        <output for="octave-level" id="octave-readout"></output>
+      </div>
+      <div>
+        <strong>Constructed spectrum · Unweighted sound pressure levels</strong>
+        <div id="octave-plot"></div>
+        <div class="ticks scale" aria-hidden="true"><span>40</span><span>48</span><span>56 dB</span></div>
+        <p class="note">The dashed line marks 53 dB at 250 Hz. We put all energy in three octaves for this demonstration. The actual band levels are unknown.</p>
+      </div>
+    </div>
+    <p><b>What could the totals rule out?</b> On grid power, 159 of 288 fixed points across 18 models fell below 50 dBA. At 125 Hz, all 159 pairs of totals kept the band below 61 dB. At 250 Hz, <b>27 of 159</b> allowed band levels both above and below 53 dB, including 18 with at least 1 dB to spare on each side. All 27 had C−A below 15 dB.</p>
+    <p class="note">This fixed study uses modeled fence offsets and is independent of the map settings. The references come from the residential outdoor night column (10 pm to 7 am) in <a href="https://www.wantagetwp.com/municipal/2021/ordinances/ord_21-02.pdf#page=6">Wantage’s published text, Tables I and III</a>. These values illustrate a measurement question. They imply no local applicability or compliance finding.</p>
+    <details>
+      <summary>What would a field check need?</summary>
+      <p><b>Match the receiver and operating state.</b> Equipment sound power describes emission. A microphone measures sound pressure after propagation. Verify the receiving property line, microphone height, equipment load and time window. Separate the source from residual sound. Model fence offsets cannot locate a legal boundary.</p>
+      <p><b>Measure the bands.</b> Wantage’s text refers to <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_29.pdf#page=15">New Jersey’s measurement procedure, § 7:29-2.7</a>. Record calibration and wind, use A/slow for continuous sound and flat, linear or Z settings for octaves. Record band minima and maxima. Stop the octave measurement if variation exceeds ±2 dB in the principal source bands. Use a representative test of at least ten minutes unless the source duration or duty cycle is shorter.</p>
+      <p><b>Test tone separately.</b> A whole octave can contain a narrow peak or spread-out noise. Document audibility, masking and persistence. For an engineering check, retain time-matched one-third-octave or finer spectra and narrowband FFT data for suspected lines. <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">England’s Environment Agency, §§ 9.2–9.3</a> discusses these methods and their limits. This is separate guidance. The viewer’s optional +5 dB rating supplies no spectral evidence.</p>
+    </details>
+    <details>
+      <summary>How the 159 pairs were tested</summary>
+      <p>We used every available grid/base case with the default ISO method, at four distances on each of four sides. For each pair below 50 dBA we varied the energy in eight octaves while preserving both weighted totals. We required the result to hold across ±0.05 dB rounding of each total. The 125 Hz test came first. We added 250 Hz after the negative result.</p>
+      <p>Using A alone, 54 pairs could span the 125 Hz reference and 65 could span the 250 Hz reference. Adding C narrowed the possibilities. These mathematical alternatives ignore equipment-specific spectral shapes. The counts cannot validate the model or establish a tone.</p>
     </details>
   </section>
   <div class="card wide" id="evcard" hidden>
@@ -966,6 +1017,36 @@ function main() {
   draw(); methodsTable();
   window.__ready = true;
 }
+</script>
+<script id="octave-example">
+(() => {
+  // Fixed grid|base W150 example. Solve for 125 Hz and 1 kHz in linear
+  // pressure-squared units. At 1 kHz the two weighting corrections are zero.
+  const energy = db => 10 ** (db / 10);
+  const db = e => 10 * Math.log10(e);
+  const slider = document.getElementById('octave-level');
+  function showBands() {
+    const level = Number(slider.value);
+    const mid = energy(level);
+    const restA = energy(47.6) - mid * energy(-8.6);
+    const restC = energy(54.7) - mid;
+    const low = (restC - restA) / (energy(-0.2) - energy(-16.1));
+    const high = restA - low * energy(-16.1);
+    const a = db(low * energy(-16.1) + mid * energy(-8.6) + high);
+    const c = db(low * energy(-0.2) + mid + high);
+    const relation = level < 53 ? 'below' : level > 53 ? 'above' : 'at';
+    slider.setAttribute('aria-valuetext', level.toFixed(1) + ' dB');
+    document.getElementById('octave-readout').innerHTML = '<b>' + a.toFixed(1) + ' dBA · ' + c.toFixed(1) +
+      ' dBC</b>250 Hz is ' + relation + ' the 53 dB reference.';
+    document.getElementById('octave-plot').innerHTML = [db(low), level, db(high)].map((value, i) =>
+      '<div class="row"><span>' + ['125 Hz','250 Hz','1 kHz'][i] + '</span><span class="rail" aria-hidden="true">' +
+      (i === 1 ? '<em></em>' : '') + '<i style="left:' + ((value - 40) / 16 * 100) +
+      '%"></i></span><b>' + value.toFixed(1) + ' dB</b></div>').join('');
+  }
+  slider.oninput = showBands;
+  showBands();
+  document.getElementById('octave-study').hidden = false;
+})();
 </script>
 <script id="diesel-comparison">
 (() => {
