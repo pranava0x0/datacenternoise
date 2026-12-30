@@ -68,7 +68,7 @@ class WeightingTest(unittest.TestCase):
             self.assertAlmostEqual(values['CW'][i] - values['AW'][i], gap)
 
     def test_every_point_and_leader_set(self):
-        ids = noise_data.twins(ROOT)
+        ids = noise_data.studied(ROOT)
         sides = ['West', 'East', 'North', 'South']
         digest = hashlib.sha256()
         counts = Counter()

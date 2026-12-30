@@ -111,7 +111,7 @@
     "local",
     "agreement"
    ],
-   "why": "In our models, quieter machines cut noise at homes far more than walls do.",
+   "why": "In our models, quieter machines cut noise at homes at every site. Walls help a lot at some sites and barely at others.",
    "ask": "Write guaranteed maximum sound power for coolers, transformers and generators into the approval, along with a night fan-speed setting.",
    "model": "At the loudest home on grid power, quieter equipment lowers the level {cut_quiet_min} to {cut_quiet_max} dB and slower night fans {cut_night_min} dB. Walls around equipment yards give {cut_wall_min} to {cut_wall_max} dB. Based on {cut_quiet_n} sites.",
    "rules": [
