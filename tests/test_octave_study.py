@@ -108,10 +108,10 @@ class OctaveTest(unittest.TestCase):
                     else:
                         self.assertLess(cap, energy(ref))  # no unresolved rounding cases
         self.assertEqual(missing, {'dataone-vineland', 'xai-southaven-colonial-hills'})
-        self.assertEqual((counts['cases'], counts['eligible'], counts['example']), (18, 159, 1))
-        for k, expected in [(1, (54, 0, 0)), (2, (65, 27, 18))]:
+        self.assertEqual((counts['cases'], counts['eligible'], counts['example']), (18, 163, 1))
+        for k, expected in [(1, (56, 0, 0)), (2, (65, 26, 18))]:
             self.assertEqual(tuple(counts[k, key] for key in ('A alone', 'both', 'margin')), expected)
-        for phrase in ['159 of 288', '27 of 159', 'including 18', '54 pairs', '65 could']:
+        for phrase in ['163 of 288', '26 of 163', 'including 18', '56 pairs', '65 could']:
             self.assertIn(phrase, PAGE)
 
     def test_viewer_sweep(self):

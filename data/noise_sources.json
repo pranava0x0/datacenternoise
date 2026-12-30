@@ -125,5 +125,22 @@
   "basis": "std 96 dB(A) Lw per ~1 MW unit: Kelvion Select RT printout, 516 kW, 6 x 800 mm fans, LwA 94 dB(A) and Lp 61 dB(A) at 10 m (confirmed; read as the unit total since per-fan would give ~69 dB(A) at 10 m), scaled to ~1 MW (+3 dB, about 97); a DR-Z adiabatic dry cooler range of 250-1250 kW lists Lw up to 95 dB(A) (reported); a Sydney data centre noise memo (51 Huntingwood Dr, Nov 2025) caps each hybrid dry cooler at 91 dB(A) day and night (confirmed design limit). quiet 90: low-speed EC-fan selection, derived (about -6 dB), no measured night-speed value found. Spectrum shape borrowed from the air-cooled chiller.",
   "confidence": "estimate",
   "source_urls": []
+ },
+ "tower": {
+  "name": "Water-cooled cooling tower cell (~2 MW)",
+  "std": 94,
+  "quiet": 88,
+  "parts": [
+   [
+    4.0,
+    "fan",
+    0.0
+   ]
+  ],
+  "basis": "Screening estimate for a ~2 MW evaporative cooling tower cell with fan spectrum. DoD UFC 3-450-01 gives propeller-fan cooling tower Lw = 95 + 10 log10(fan hp) dB; quiet 88 dB(A) assumes low-noise fan/attenuation package (unverified).",
+  "confidence": "estimate",
+  "source_urls": [
+   "https://www.wbdg.org/ffc/dod/unified-facilities-criteria-ufc/ufc-3-450-01"
+  ]
  }
 }

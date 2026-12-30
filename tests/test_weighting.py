@@ -104,8 +104,8 @@ class WeightingTest(unittest.TestCase):
                                                   max(v[1] for v in values) - best_c_on_a >= 10)
                         counts['a_ties'] += len(a) > 1
                         counts['c_ties'] += len(c) > 1
-        self.assertEqual(counts, dict(cases=4904, split=661, three=257, first_misses_c=807,
-                                      any_marker=774, missed_marker=524, max_loss=50,
-                                      one_db_both=57, a_ties=283, c_ties=335))
+        self.assertEqual(counts, dict(cases=4904, split=657, three=251, first_misses_c=785,
+                                      any_marker=798, missed_marker=535, max_loss=50,
+                                      one_db_both=41, a_ties=273, c_ties=346))
         js = subprocess.check_output(['node', '-e', JS], cwd=ROOT, input=json.dumps(ids), text=True)
         self.assertEqual(js.strip(), digest.hexdigest())

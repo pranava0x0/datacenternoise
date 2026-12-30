@@ -23,6 +23,7 @@
  "height_offset": {
   "chiller": 18.0
  },
+ "real_site": true,
  "pad": 600.0,
  "cell": 14.0,
  "diesel_desc": "Turbines off; all 51 permitted diesel sets running, as in the July 2026 power failure when the backup generators ran for almost 24 hours. Roof units running.",
@@ -69,7 +70,7 @@
   "veg"
  ],
  "ordinance": {
-  "text": "Loudoun County: 55 dB(A) at a residential property line, day and night; a pre-construction noise study at site plan and a post-construction study 1 to 12 months after first occupancy. No tonal or low-frequency rule yet (confirmed on the county's page).",
+  "text": "Loudoun County: 55 dB(A) at a residential property line at night (county summary page does not state a separate daytime limit, so 55 is shown for both as an assumption); a pre-construction noise study at site plan and a post-construction study 1 to 12 months after first occupancy. No tonal or low-frequency rule yet (confirmed on the county's page).",
   "url": "https://www.loudoun.gov/6183/Noise-from-Data-Centers",
   "citation": "Loudoun County noise rules (county page)"
  },

@@ -7,7 +7,9 @@
    "mgen"
   ],
   "chiller": [
-   "chiller",
+   "chiller"
+  ],
+  "drycooler": [
    "drycooler"
   ],
   "xfmr": [

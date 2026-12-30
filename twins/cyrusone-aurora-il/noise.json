@@ -5335,7 +5335,7 @@
   {
    "element": "Air-cooled chillers",
    "count": 104,
-   "level": "97 dB(A) Lw each (catalogue air-cooled chiller)",
+   "level": "99 dB(A) Lw each (93 quiet; assumed Trane RTAF range average)",
    "basis": "estimated",
    "note": "counted on Esri World Imagery; ratings not published",
    "url": "",
@@ -5357,7 +5357,7 @@
    "basis": "reported",
    "note": "finished 2025-09-30 under the city order",
    "url": "",
-   "source": "research/raw/37e"
+   "source": "CyrusOne / City of Aurora agreed order (reported)"
   }
  ],
  "default_mode": "grid",

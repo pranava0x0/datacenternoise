@@ -558,7 +558,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <summary>What changes when we remove the 2 dB adjustment?</summary>
       <p><b>Ground alone.</b> The general formula uses a ground factor G. At G = 0 the model assumes hard ground. At G = 0.5 it assumes mixed ground. The saved mixed setting also adds 2 dB to every source band. Subtracting 2 dB from the total isolates the ground change because every energy term carries the same multiplier.</p>
       <p><b>A different formula.</b> The default uses a separate reflection term and a different ground calculation. Switching to hard ground changes both. Hard ground can give a lower result, especially where a barrier controls the path loss. The saved totals alone cannot identify the cause at a particular point.</p>
-      <p><b>Grid power check.</b> Across 18 models, the default exceeded hard ground by at least 1 dB at 127 of 288 fixed points, allowing for rounding. The saved mixed setting did so at 194. Removing its 2 dB adjustment brought that count to zero. The three saved settings spanned both sides of 50 dBA at 39 points. The same happened at 49 of 1,216 mapped home proxies across ten models. These are separate samples. The 50 dBA reference is for this study only.</p>
+      <p><b>Grid power check.</b> Across 18 models, the default exceeded hard ground by at least 1 dB at 125 of 288 fixed points, allowing for rounding. The saved mixed setting did so at 192. Removing its 2 dB adjustment brought that count to zero. The three saved settings spanned both sides of 50 dBA at 37 points. The same happened at 49 of 1,216 mapped home proxies across ten models. These are separate samples. The 50 dBA reference is for this study only.</p>
       <p><b>Where the assumptions come from.</b> The <a href="https://epawebapp.epa.ie/licences/lic_eDMS/090151b2808ec433.pdf#page=176">Clonshaugh data centre filing, Appendix C</a> uses G = 0.5 off site with 1.6 m and 4 m receivers. A <a href="https://eta-publications.lbl.gov/sites/default/files/in_the_shadow_of_wind_energy_journal_article_open_acess.pdf#page=12">wind study, footnote 13</a> uses G = 0.5, 4 m receivers and a 2 dB uncertainty allowance. This viewer uses 1.5 m receivers. The adjustment supplies neither an hourly measurement nor a calibrated uncertainty interval for data centers.</p>
     </details>
   </section>
@@ -602,7 +602,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <p class="note">The dashed line marks 53 dB at 250 Hz. We put all energy in three octaves for this demonstration. The actual band levels are unknown.</p>
       </div>
     </div>
-    <p><b>What could the totals rule out?</b> On grid power, 159 of 288 fixed points across 18 models fell below 50 dBA. At 125 Hz, all 159 pairs of totals kept the band below 61 dB. At 250 Hz, <b>27 of 159</b> allowed band levels both above and below 53 dB, including 18 with at least 1 dB to spare on each side. All 27 had C−A below 15 dB.</p>
+    <p><b>What could the totals rule out?</b> On grid power, 163 of 288 fixed points across 18 models fell below 50 dBA. At 125 Hz, all 163 pairs of totals kept the band below 61 dB. At 250 Hz, <b>26 of 163</b> allowed band levels both above and below 53 dB, including 18 with at least 1 dB to spare on each side. All 26 had C−A below 15 dB.</p>
     <p class="note">This fixed study uses modeled fence offsets and is independent of the map settings. The references come from the residential outdoor night column (10 pm to 7 am) in <a href="https://www.wantagetwp.com/municipal/2021/ordinances/ord_21-02.pdf#page=6">Wantage’s published text, Tables I and III</a>. These values illustrate a measurement question. They imply no local applicability or compliance finding.</p>
     <details>
       <summary>What would a field check need?</summary>
@@ -611,9 +611,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <p><b>Test tone separately.</b> A whole octave can contain a narrow peak or spread-out noise. Document audibility, masking and persistence. For an engineering check, retain time-matched one-third-octave or finer spectra and narrowband FFT data for suspected lines. <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">England’s Environment Agency, §§ 9.2–9.3</a> discusses these methods and their limits. This is separate guidance. The viewer’s optional +5 dB rating supplies no spectral evidence.</p>
     </details>
     <details>
-      <summary>How the 159 pairs were tested</summary>
+      <summary>How the 163 pairs were tested</summary>
       <p>We used every available grid/base case with the default ISO method, at four distances on each of four sides. For each pair below 50 dBA we varied the energy in eight octaves while preserving both weighted totals. We required the result to hold across ±0.05 dB rounding of each total. The 125 Hz test came first. We added 250 Hz after the negative result.</p>
-      <p>Using A alone, 54 pairs could span the 125 Hz reference and 65 could span the 250 Hz reference. Adding C narrowed the possibilities. These mathematical alternatives ignore equipment-specific spectral shapes. The counts cannot validate the model or establish a tone.</p>
+      <p>Using A alone, 56 pairs could span the 125 Hz reference and 65 could span the 250 Hz reference. Adding C narrowed the possibilities. These mathematical alternatives ignore equipment-specific spectral shapes. The counts cannot validate the model or establish a tone.</p>
     </details>
   </section>
   </details>
