@@ -104,7 +104,7 @@ class SourceProvenance(unittest.TestCase):
         self.assertEqual((count, generic, labeled), (4904, 19, 7))
         self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1,
                                          'dowagiac-mi': 5, 'great-oak-aws-manassas': 4})
-        self.assertEqual(digest.hexdigest(), '48b430d22bcdcbf08f293d2dd50893dcf50b28b9fce19fada9a805eca375704f')
+        self.assertEqual(digest.hexdigest(), '009c0720257259d401de92dc82b44cb73d118a6bac05ae67c93166e42e970de7')
 
     def test_public_links_and_exports(self):
         screen = (ROOT / 'viz/screener.html').read_text()

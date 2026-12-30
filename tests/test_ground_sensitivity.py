@@ -131,7 +131,7 @@ class GroundSensitivity(unittest.TestCase):
                         changes[name,'n'] += 1
                         changes[name,'changed'] += base != alt
                         changes[name,'opposite'] += (step-base)*(step-alt) < 0
-        for stats, totals in [(fixed,(18,288,127,194,198,76,39,23,7)),
+        for stats, totals in [(fixed,(18,288,125,192,196,76,37,22,7)),
                               (homes,(10,1216,492,1214,1214,22,49,38,14))]:
             self.assertEqual(tuple(stats[k] for k in ('sites','n','default','offset','either',
                                                       'hard','split','flip','only')), totals)

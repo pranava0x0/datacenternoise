@@ -7,7 +7,9 @@
    "mgen"
   ],
   "chiller": [
-   "chiller",
+   "chiller"
+  ],
+  "drycooler": [
    "drycooler"
   ],
   "xfmr": [
@@ -21,7 +23,7 @@
    "fence"
   ]
  },
- "diesel_desc": "All six diesel generators (4 x 3.75 MW IT, 2 x 2.5 MW mechanical; ratings estimated, the datasheet gives only redundancy) plus chillers and fluid coolers. Fluid coolers use the chiller sound level, an estimate. Powertrain modules have roof fans that are not modelled as sources.",
+ "diesel_desc": "All six diesel generators (4 x 3.75 MW IT, 2 x 2.5 MW mechanical; ratings estimated, the datasheet gives only redundancy) plus chillers and fluid coolers. Fluid coolers at 96 dB(A) each, an estimate. Powertrain modules have roof fans that are not modelled as sources.",
  "gas_recip": {
   "units": 5,
   "running": 4,

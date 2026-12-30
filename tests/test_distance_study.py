@@ -143,7 +143,7 @@ class ProfileStudy(unittest.TestCase):
                         self.assertEqual(len(pair), 2)
                         self.assertLessEqual(abs(home-fixed), 8)
                         self.assertLessEqual(max(abs(home-x) for x in pair), 23)
-        for c, expected in zip(counts, [(19616,3148,791,769,286,6295,7), (72,23,7,7,6,13,0)]):
+        for c, expected in zip(counts, [(19616,3155,790,768,283,6197,7), (72,23,7,7,6,13,0)]):
             self.assertEqual(tuple(c[k] for k in ('paths','up','back','clear','later100','never','end')), expected)
         self.assertEqual(dict(homes), dict(side=4, corner=5, inside=1, below=3, above=2, within=4, outside3=1))
         actual = subprocess.check_output(['node','-e',JS], cwd=ROOT, input=json.dumps(ids), text=True)

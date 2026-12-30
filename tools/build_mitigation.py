@@ -15,7 +15,7 @@ IN_MODEL = {  # research id -> the model's mitigation id, or "setback" where the
     "N34-001": "wall", "N34-002": "wall", "N34-003": "berm", "N34-004": "berm", "N34-006": "berm",
     "N34-007": "veg", "N34-008": "veg", "N34-009": "setback", "N34-010": "setback", "N34-039": "setback",
     "N34-016": "quiet", "N34-018": "quiet", "N34-020": "quiet", "N34-021": "quiet", "N34-022": "quiet", "N34-024": "quiet", "N34-025": "quiet", "N34-034": "quiet",
-    "N34-019": "night", "N34-023": "night", "N34-027": "night", "N34-029": "night", "N34-031": "night",
+    "N34-019": "night", "N34-023": "night", "N34-027": "night",
 }
 GROUP = {"site_layout": "Site layout", "land_design": "Land design", "equipment": "Equipment", "cooling": "Cooling",
          "operations": "Operations", "ordinance": "Rules that require it", "equipment-level": "Source data"}

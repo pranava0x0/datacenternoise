@@ -54,8 +54,8 @@ for (const file of fs.readdirSync('data').filter(f => /^noise-.*\.js$/.test(f) &
   }
 }
 assert.equal(count, 4904);
-// Baseline 06541f5, parsed in JS, including every grade, part and selector ID.
-assert.equal(digest.digest('hex'), 'fede3d95fe526e41e773eec5da9f167a3d9a7e24390f433af6f9788a9a0aea04');
+// Baseline after RD121/RD115 drycooler routing fix, parsed in JS, including every grade, part and selector ID.
+assert.equal(digest.digest('hex'), 'b6ea9eb7a3c42c0b9dde99d16ec399cfe2c9cda358c9ef4b8a42d5616bccc6be');
 
 // Run the actual page entry point, including redraws. Stub only browser I/O.
 const page = new vm.Script(html.match(/<script>([^]*?function nearestHome[^]*?)<\/script>/)[1], {filename:'noise.html'});
