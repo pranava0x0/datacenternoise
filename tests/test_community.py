@@ -78,7 +78,7 @@ for (const id of JSON.parse(process.argv[1])) {
 }
 console.log(JSON.stringify(out));
 """
-        twins = noise_data.twins(ROOT)
+        twins = noise_data.studied(ROOT)
         observed = json.loads(subprocess.check_output(['node', '-e', js, json.dumps(twins)], cwd=ROOT))
         compared = alternate = 0
         for tid in twins:

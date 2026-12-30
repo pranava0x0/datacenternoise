@@ -36,3 +36,10 @@ def twins(root):
     d = os.path.join(str(root), "data")
     return sorted(f[6:-3] for f in os.listdir(d)
                   if f.startswith("noise-") and f.endswith(".js") and f[6:-3] not in NOT_TWINS)
+
+
+def studied(root):
+    """The twins in the fixed study set. Sites added from complaints (research/sites/) are outside it, so the published
+    study counts do not move when a site is added."""
+    added = os.path.join(str(root), "research", "sites")
+    return [t for t in twins(root) if not os.path.exists(os.path.join(added, t + ".json"))]

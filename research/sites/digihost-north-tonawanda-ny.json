@@ -1,0 +1,292 @@
+{
+ "title": "Digihost crypto mine, North Tonawanda NY: a real site, estimated",
+ "subtitle": "14 container blocks counted on imagery beside a gas power plant on Erie Avenue.",
+ "lat": 43.04834,
+ "lon": -78.85371,
+ "height_m": 15,
+ "fence": [
+  [
+   -80,
+   -36
+  ],
+  [
+   60,
+   -36
+  ],
+  [
+   135,
+   -2
+  ],
+  [
+   222,
+   52
+  ],
+  [
+   222,
+   76
+  ],
+  [
+   -80,
+   76
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Power plant",
+   "poly": [
+    [
+     -11,
+     -16
+    ],
+    [
+     23,
+     -16
+    ],
+    [
+     23,
+     45
+    ],
+    [
+     -11,
+     45
+    ]
+   ],
+   "h": 15
+  },
+  {
+   "name": "Plant annex, east",
+   "poly": [
+    [
+     23.5,
+     23
+    ],
+    [
+     36,
+     23
+    ],
+    [
+     36,
+     45
+    ],
+    [
+     23.5,
+     45
+    ]
+   ],
+   "h": 10
+  },
+  {
+   "name": "Plant annex, west",
+   "poly": [
+    [
+     -24,
+     -16
+    ],
+    [
+     -11.5,
+     -16
+    ],
+    [
+     -11.5,
+     17
+    ],
+    [
+     -24,
+     17
+    ]
+   ],
+   "h": 12
+  }
+ ],
+ "cooling": [
+  {
+   "label": "Container block",
+   "points": [
+    [
+     105.6,
+     48
+    ],
+    [
+     121,
+     49
+    ],
+    [
+     140.7,
+     50
+    ],
+    [
+     156,
+     52
+    ],
+    [
+     175,
+     53.6
+    ],
+    [
+     190.6,
+     54.6
+    ],
+    [
+     129,
+     32
+    ],
+    [
+     143,
+     33
+    ],
+    [
+     76.6,
+     14
+    ],
+    [
+     90.6,
+     15
+    ],
+    [
+     110.5,
+     17
+    ],
+    [
+     124.4,
+     17.8
+    ],
+    [
+     147.3,
+     19.7
+    ],
+    [
+     161,
+     21
+    ]
+   ]
+  }
+ ],
+ "transformers": [
+  {
+   "label": "Substation transformer",
+   "points": [
+    [
+     -56,
+     38
+    ],
+    [
+     -40,
+     38
+    ],
+    [
+     -56,
+     20
+    ],
+    [
+     -40,
+     20
+    ]
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    134,
+    0.6
+   ],
+   "to": [
+    161,
+    5
+   ],
+   "h": 7.9
+  },
+  {
+   "from": [
+    161,
+    5
+   ],
+   "to": [
+    219,
+    57.6
+   ],
+   "h": 7.9
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Mining container with exhaust fans",
+   "std": 107,
+   "quiet": 97,
+   "confidence": "estimate",
+   "parts": [
+    [
+     2.0,
+     "fan",
+     0.0
+    ]
+   ],
+   "basis": "No published sound power for a mining container was found. Estimate: about 500 miners in each container, 75 to 82 dB(A) at 1 m each in maker and seller listings, or about 83 dB(A) sound power at the low end, with half the sound leaving the container: 83 + 27 - 3 = 107 dB(A). It could be 5 dB higher or lower. The quieter case is 10 dB lower, the low end of what container sellers offer. The spectrum is a generic fan shape. Not fitted to any reading at this site.",
+   "source_urls": [
+    "https://support.bitmain.com/hc/en-us/articles/900000064803-T17-Specifications"
+   ]
+  }
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: mining fans",
+   "desc": "All container fans running day and night. The gas plant is off."
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg",
+  "night"
+ ],
+ "default_limit": {
+  "dba": 50,
+  "preset": "state-night-50"
+ },
+ "ordinance": {
+  "text": "North Tonawanda: 50 dB(A) at night (10 p.m. to 7 a.m.) and 55 by day at a residential property, 5 dB stricter for pure tones, as quoted in a 2026 lawsuit. We have not read the city code itself.",
+  "url": "https://www.classaction.org/media/demers-et-al-v-digi-power-x-inc.pdf",
+  "citation": "Federal complaint quoting the city code"
+ },
+ "notes": "A crypto mine modeled from outside. Container count and positions come from imagery; the sound level of each container is an estimate. The gas plant and its cooling tower are left out because how often they run now is not published. Police said the site exceeded the 50 dB night limit every night over two weeks in July 2025. That reading was not used to set the model.",
+ "config": [
+  {
+   "element": "Container blocks",
+   "count": 14,
+   "level": "107 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Counted by eye on Esri World Imagery (image date not shown). The lawsuit describes 40-foot containers stacked two high; the total built is not published. Sound level estimated from miner ratings."
+  },
+  {
+   "element": "Acoustic wall",
+   "count": 1,
+   "level": "",
+   "basis": "reported",
+   "note": "26 ft (7.9 m) wall along the Erie Avenue side; position from imagery. The lawsuit says it did not reduce the noise.",
+   "url": "https://www.classaction.org/media/demers-et-al-v-digi-power-x-inc.pdf",
+   "source": "Federal complaint, W.D.N.Y. 1:26-cv-00672"
+  },
+  {
+   "element": "Gas power plant",
+   "count": 1,
+   "level": "",
+   "basis": "reported",
+   "note": "55 MW plant. Not modeled: current running hours are not published.",
+   "url": "https://www.yahoo.com/news/articles/north-tonawanda-cryptomine-operators-city-035900705.html",
+   "source": "Buffalo News via Yahoo"
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "known",
+   "note": "Building outlines in OpenStreetMap; many are untagged and treated as probable homes.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "source": "OpenStreetMap"
+  }
+ ],
+ "rotation_deg": 0.0,
+ "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "id": "digihost-north-tonawanda-ny"
+}

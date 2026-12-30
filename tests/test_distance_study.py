@@ -95,7 +95,7 @@ def compare(point, result):
 
 class ProfileStudy(unittest.TestCase):
     def test_all_profiles_and_nearest(self):
-        ids = noise_data.twins(ROOT)
+        ids = noise_data.studied(ROOT)
         h = hashlib.sha256()
         counts = [Counter(), Counter()]
         homes = Counter()

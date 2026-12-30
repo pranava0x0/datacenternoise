@@ -1,0 +1,312 @@
+{
+ "title": "US Bitcoin mine, Buffalo Avenue, Niagara Falls NY: a real site, estimated",
+ "subtitle": "26 outdoor mining containers counted on imagery at a 50 MW site.",
+ "lat": 43.0821,
+ "lon": -79.03082,
+ "height_m": 12,
+ "fence": [
+  [
+   -60,
+   -78
+  ],
+  [
+   45,
+   -78
+  ],
+  [
+   62,
+   100
+  ],
+  [
+   -55,
+   104
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Main building",
+   "poly": [
+    [
+     -18,
+     27
+    ],
+    [
+     33,
+     22
+    ],
+    [
+     30,
+     -44
+    ],
+    [
+     -20,
+     -39
+    ]
+   ],
+   "h": 12
+  },
+  {
+   "name": "East building",
+   "poly": [
+    [
+     42.5,
+     89.7
+    ],
+    [
+     52,
+     89
+    ],
+    [
+     40,
+     -43
+    ],
+    [
+     31.5,
+     -43
+    ]
+   ],
+   "h": 12
+  },
+  {
+   "name": "Southwest building",
+   "poly": [
+    [
+     -41,
+     -15
+    ],
+    [
+     -24,
+     -16
+    ],
+    [
+     -28,
+     -69
+    ],
+    [
+     -42.6,
+     -68
+    ]
+   ],
+   "h": 8
+  }
+ ],
+ "cooling": [
+  {
+   "label": "North container",
+   "points": [
+    [
+     -29,
+     93.8
+    ],
+    [
+     -7.4,
+     91.5
+    ],
+    [
+     14,
+     89
+    ],
+    [
+     -30.3,
+     82
+    ],
+    [
+     -8.8,
+     79.5
+    ],
+    [
+     12.5,
+     76.7
+    ],
+    [
+     -42.6,
+     55.8
+    ],
+    [
+     -21.2,
+     53.4
+    ],
+    [
+     0.3,
+     50.6
+    ],
+    [
+     21.6,
+     48.2
+    ],
+    [
+     -44.2,
+     43.9
+    ],
+    [
+     -22.6,
+     42
+    ],
+    [
+     -1.4,
+     39.4
+    ],
+    [
+     20.2,
+     36.4
+    ],
+    [
+     -43.3,
+     23
+    ],
+    [
+     -31,
+     21.3
+    ],
+    [
+     -45.6,
+     1.5
+    ],
+    [
+     -33.5,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "label": "South container",
+   "points": [
+    [
+     -2.8,
+     -48
+    ],
+    [
+     -3.8,
+     -52.6
+    ],
+    [
+     -4,
+     -57.5
+    ],
+    [
+     -4.2,
+     -62.8
+    ],
+    [
+     32,
+     -54
+    ],
+    [
+     31.8,
+     -58.9
+    ],
+    [
+     31.4,
+     -65.2
+    ],
+    [
+     27.9,
+     -71.7
+    ]
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    -57,
+    9
+   ],
+   "to": [
+    -52,
+    100
+   ],
+   "h": 4
+  },
+  {
+   "from": [
+    -52,
+    100
+   ],
+   "to": [
+    36,
+    93
+   ],
+   "h": 4
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Mining container with exhaust fans",
+   "std": 107,
+   "quiet": 97,
+   "confidence": "estimate",
+   "parts": [
+    [
+     2.0,
+     "fan",
+     0.0
+    ]
+   ],
+   "basis": "No published sound power for a mining container was found. Estimate: about 500 miners in each container, 75 to 82 dB(A) at 1 m each in maker and seller listings, or about 83 dB(A) sound power at the low end, with half the sound leaving the container: 83 + 27 - 3 = 107 dB(A). It could be 5 dB higher or lower. The quieter case is 10 dB lower, the low end of what container sellers offer. The spectrum is a generic fan shape. Not fitted to any reading at this site.",
+   "source_urls": [
+    "https://support.bitmain.com/hc/en-us/articles/900000064803-T17-Specifications"
+   ]
+  }
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: mining fans",
+   "desc": "All container fans running day and night."
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg",
+  "night"
+ ],
+ "default_limit": {
+  "dba": 65,
+  "preset": "custom"
+ },
+ "ordinance": {
+  "text": "Niagara Falls: a zoning overlay caps noise from high-energy users at 65 dB at the nearest home's property line, and the 2023 settlement uses the same number. In 2022 the mayor described 40 to 50 dB limits near homes. We have not read the ordinance itself.",
+  "url": "https://www.yahoo.com/news/falls-planning-board-considers-recommending-035900159.html",
+  "citation": "Niagara Gazette via Yahoo"
+ },
+ "notes": "A crypto mine modeled from outside. Container count and positions come from imagery; the sound level of each container is an estimate. The operator said mining orders at the site end on December 31, 2026; what follows is not published. Buildings on the nearby chemical plants are not counted as homes.",
+ "config": [
+  {
+   "element": "Mining containers",
+   "count": 26,
+   "level": "107 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Counted by eye on Esri World Imagery (image date not shown): 18 on the north side and 8 on the south. Sound level estimated from miner ratings."
+  },
+  {
+   "element": "Site size",
+   "count": "50 MW",
+   "level": "",
+   "basis": "reported",
+   "note": "Mining inside the buildings is not modeled.",
+   "url": "https://uk.finance.yahoo.com/news/u-bitcoin-corp-expected-settle-151600836.html",
+   "source": "Yahoo Finance"
+  },
+  {
+   "element": "Perimeter wall",
+   "count": 1,
+   "level": "",
+   "basis": "assumed",
+   "note": "A line of posts and panels shows along the north and west edges. 4 m high is assumed. The 2023 settlement called for a noise-dampening wall."
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "known",
+   "note": "Building outlines in OpenStreetMap; many are untagged and treated as probable homes. Those in industrial areas are left out.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "source": "OpenStreetMap"
+  }
+ ],
+ "rotation_deg": -6.5,
+ "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "id": "us-bitcoin-niagara-falls-ny"
+}

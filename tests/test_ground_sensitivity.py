@@ -79,7 +79,7 @@ class GroundSensitivity(unittest.TestCase):
         self.assertNotAlmostEqual(combine([43, 49])-2, combine([41, 49]))
 
     def test_matched_results_and_cells(self):
-        ids = noise_data.twins(ROOT)
+        ids = noise_data.studied(ROOT)
         expected, fixed, homes, changes = [], Counter(), Counter(), Counter()
 
         def count(stats, a, h, b):

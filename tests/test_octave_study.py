@@ -50,7 +50,7 @@ def upper_bound(a, c, k):
 
 
 def cases():
-    for tid in noise_data.twins(ROOT):
+    for tid in noise_data.studied(ROOT):
         raw = Path(noise_data.path(ROOT, tid)).read_text()
         data = json.loads(raw.removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
         yield tid, data['results'].get('grid|base')

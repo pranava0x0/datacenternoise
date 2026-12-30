@@ -74,10 +74,11 @@ def spectrum(shape, lwa):
 
 
 # ---------------------------------------------------------------- site geometry from the twin
-js = open(os.path.join(ROOT, "twins", TWIN, "out", "scene.js")).read()
+TWINS = os.environ.get("NOISE_TWINS") or os.path.join(ROOT, "twins")   # tools/site_model.py points this at its own inputs
+js = open(os.path.join(TWINS, TWIN, "out", "scene.js")).read()
 T = json.loads(js[js.index("{"):js.rindex("}") + 1])
 TIX = {t["key"]: i for i, t in enumerate(T["types"])}
-CFG = json.load(open(os.path.join(ROOT, "twins", TWIN, "noise.json")))
+CFG = json.load(open(os.path.join(TWINS, TWIN, "noise.json")))
 for _k, _v in CFG.get("kind_overrides", {}).items():          # a site's own source level, e.g. roof exhaust fans instead of chillers
     KINDS[_k] = dict(KINDS[_k], **_v)
 KEYS = CFG["keys"]
@@ -617,9 +618,12 @@ def run(job):
 def _energies(rx, rz, srcs, barriers, veg, method):
     """A- and C-weighted energy of each source part at one point (the terms level() sums)."""
     _GEO.clear()
-    out = []
+    out, terms, adj = [], {}, METHODS[method]["adj"]
     for src in srcs:
-        lp = path_terms(rx, rz, src, barriers, veg, method)["lp"]
+        # sources at one position differ only in sound power, so the path is worked out once and lp summed in path_terms()'s order
+        t = terms.get(src[1:4]) or terms.setdefault(src[1:4], path_terms(rx, rz, src, barriers, veg, method))
+        lw = src[4]
+        lp = [lw[i] + t["dom"] + adj - t["div"] - t["atm"][i] - t["gb"][i] - t["fol"][i] for i in range(8)]
         out.append((sum(10 ** ((lp[i] + AW[i]) / 10) for i in range(8)), sum(10 ** ((lp[i] + CW[i]) / 10) for i in range(8))))
     return out
 
@@ -637,11 +641,12 @@ def _combine(E, idx, kinds):
 
 
 def run_group(job):
-    """All operating cases of one variant at once, for a band of grid rows or for the listening points.
+    """All operating cases of variants that share a geometry, for a band of grid rows or for the listening points.
     The geometry is worked out once per source position and shared by every case; levels match run() exactly."""
-    variant, method, modes, part = job
-    barriers, veg, _ = layout(variant)
-    per_mode = {m: sources(m, variant) for m in modes}
+    variants, method, modes, part = job
+    barriers, veg, _ = layout(variants[0])
+    modes = [(m, v) for v in variants for m in modes]
+    per_mode = {(m, v): sources(m, v) for m, v in modes}
     U, at, idx = [], {}, {}
     for m, srcs in per_mode.items():
         idx[m] = []
@@ -663,7 +668,7 @@ def run_group(job):
                     cells[m].append(GCH[max(0, min(len(GCH) - 1, round(_combine(E, idx[m], kinds)[0]) - GLO))])
         for m in modes:
             out[m]["grid"] = "".join(cells[m])
-        return variant, method, part, out
+        return variants, method, part, out
     rec_e = [pt(r["x"], r["z"]) for r in RECEIVERS]
     prof_e = {side: [pt(x0 + dx * dd, z0 + dz * dd) for dd in PROFILE_D] for side, (dx, dz, x0, z0) in PROFILE_DIRS.items()}
     home_e = [pt(hx, hz) for hx, hz, _ in HOMES]
@@ -677,7 +682,7 @@ def run_group(job):
                       profiles={side: [round(_combine(E, idx[m], kinds)[0], 1) for E in es] for side, es in prof_e.items()},
                       homes=[round(_combine(E, idx[m], kinds)[0], 1) for E in home_e],
                       home_kinds=[_combine(E, idx[m], kinds)[2] for E in home_e[:3]])
-    return variant, method, part, out
+    return variants, method, part, out
 
 
 def run_all(jobs, workers=None):
@@ -687,15 +692,21 @@ def run_all(jobs, workers=None):
     for j in jobs:
         mode, variant, method = j if len(j) == 3 else (j[0], j[1], "iso")
         want.setdefault((variant, method), []).append(mode)
+    # quieter units and slower fans change only sound power, so those variants are computed together
+    same = {}
+    for (v, mt), ms in want.items():
+        same.setdefault((frozenset(flags(v) - {"quiet", "night"}), mt, tuple(ms)), []).append(v)
+    same = [(tuple(vs), mt, ms) for (_, mt, ms), vs in same.items()]
     n = workers or os.cpu_count() or 4
-    bands = max(1, min(NZ, -(-3 * n // max(1, len(want)))))
+    bands = max(1, min(NZ, -(-3 * n // max(1, len(same)))))
     edges = [round(NZ * k / bands) for k in range(bands + 1)]
-    tasks = [(v, mt, tuple(ms), ("rows", edges[k], edges[k + 1])) for (v, mt), ms in want.items() for k in range(bands) if edges[k + 1] > edges[k]]
-    tasks += [(v, mt, tuple(ms), ("points",)) for (v, mt), ms in want.items()]
+    tasks = [(vs, mt, ms, ("rows", edges[k], edges[k + 1])) for vs, mt, ms in same for k in range(bands) if edges[k + 1] > edges[k]]
+    tasks += [(vs, mt, ms, ("points",)) for vs, mt, ms in same]
     parts = {}
     with Pool(n) as pool:
-        for done_n, (v, mt, part, out) in enumerate(pool.imap_unordered(run_group, tasks), 1):
-            parts[(v, mt, part)] = out
+        for done_n, (vs, mt, part, out) in enumerate(pool.imap_unordered(run_group, tasks), 1):
+            for v in vs:
+                parts[(v, mt, part)] = {m: r for (m, v_), r in out.items() if v_ == v}
             if done_n % max(1, len(tasks) // 20) == 0 or done_n == len(tasks):
                 print("  %d/%d pieces" % (done_n, len(tasks)), flush=True)
     results = {}
@@ -735,7 +746,8 @@ if __name__ == "__main__":
         provenance=[
             dict(item="Propagation equations and tables", value="ISO 9613-2:1996: spreading, Table 2 air absorption at 10 C and 70% humidity, eq. 10 ground effect with eq. 11 D_omega, eq. 14 barrier loss, Annex A Table A.1 foliage",
                  source="Checked against the text of the standard on 2026-11-16 (a copy filed in South Dakota PUC docket EL19-003)", confidence="confirmed"),
-            dict(item="Equipment positions, building and fence", value="From the twin's 3D model (scene.js)", source="The twin's design script; see each twin's confidence tags for which positions are published and which are estimated", confidence="estimate"),
+            dict(item="Equipment positions, building and fence", confidence="estimate",
+                 **(CFG.get("positions") or dict(value="From the twin's 3D model (scene.js)", source="The twin's design script; see each twin's confidence tags for which positions are published and which are estimated"))),
             dict(item="Source sound power per unit",
                  value="See the equipment table for standard and quiet scenarios.",
                  source="Catalogue averages, filed model inputs and engineering estimates. Equipment selection and site overrides affect the assumed sound power.",

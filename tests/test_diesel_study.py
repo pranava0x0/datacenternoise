@@ -33,7 +33,7 @@ def classify(grid, outage, quiet_grid, wall, margin):
 
 
 def study_inputs():
-    for tid in noise_data.twins(ROOT):
+    for tid in noise_data.studied(ROOT):
         raw = Path(noise_data.path(ROOT, tid)).read_text()
         data = json.loads(raw.removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
         if data['homes'] and all(f'{m}|{v}' in data['results'] for m in MODES for v in OPTIONS):
