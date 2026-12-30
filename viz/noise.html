@@ -261,15 +261,31 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #places li { padding:6px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
   main.community-home > :not(#community,.home) {display:none!important}
   main.community-home {max-width:1080px}
+  @media(min-width:861px){main:not(.community-home) #community {display:flex;flex-wrap:wrap;gap:0 14px;align-items:center} main:not(.community-home) #community .paths {flex:0 1 460px;margin:0} main:not(.community-home) #community .short {flex:1;margin:0} #places-found {flex-basis:100%}}
   #twin {letter-spacing:-.025em;font-size:clamp(19px,2.3vw,27px);line-height:1.18;margin:8px 0 12px}
-  #resident {display:grid;grid-template-columns:minmax(230px,2fr) minmax(0,3fr);gap:12px;align-items:start}
-  .resident-lead {grid-row:span 2;min-width:0}
+  #resident {display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,2fr);grid-template-rows:auto 1fr;gap:0 14px;align-items:start}
+  .resident-lead {grid-column:2;grid-row:1;min-width:0}
+  #mapcard {grid-column:1;grid-row:1/3}
+  #side {grid-column:2;grid-row:2;min-width:0}
+  #mapcard .note:last-child {margin-top:4px}
+  .maphead {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
+  .maphead h2 {margin:0 auto 0 0;font-size:16px}
+  .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
+  .sidetabs {display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .sidetabs button {flex:1;font:inherit;font-weight:600;min-height:44px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer}
+  .sidetabs button[aria-selected=true] {color:var(--ink);border-color:var(--good)}
+  .sidetabs button:focus-visible {outline-offset:-3px}
+  [role=tabpanel][hidden] {display:none}
+  #reportcard,#rulecard {font-size:14px} #reportcard p,#rulecard p {margin:0 0 9px}
+  #reportcard h3 {font-size:15px;line-height:1.3;margin:0 0 6px}
+  #reportcard dl {margin:0 0 9px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px} #reportcard dt {color:var(--mute)} #reportcard dd {margin:0}
+  #rulecard td,#rulecard th {padding:8px 6px;font-size:14px} #rulecard th {font-size:12px}
   #local-source {font-size:13px;line-height:1.35}
   #local-source a {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-  #local-level {border-radius:16px;background:#103f43;color:#fff;padding:22px;display:grid;gap:14px;font-size:16px}
+  #local-level {border-radius:14px;background:#103f43;color:#fff;padding:14px 18px;display:grid;gap:2px;font-size:15px}
   #resident small {display:block;font-weight:500;font-size:12px;color:var(--mute)}
   #local-level b {display:block;font-size:15px;margin:6px 0;color:#ffe2ab}
-  #local-level strong {display:block;letter-spacing:-.04em;font:500 58px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+  #local-level strong {display:block;letter-spacing:-.04em;font:500 46px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
   #local-level strong button {font:500 18px system-ui;letter-spacing:0;color:inherit;cursor:pointer;
     border:none;background:transparent;min-height:44px;padding:0 4px;text-decoration:underline dotted;text-underline-offset:4px}
   #local-level strong button:focus-visible {outline:3px solid #ffce8a}
@@ -295,9 +311,14 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   .fold,#study-editor {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:8px 0}
   .fold > summary,#study-editor > summary {display:list-item;cursor:pointer;font-weight:600;padding:12px 0;min-height:46px}
   .fold[open],#study-editor[open] {padding-bottom:12px}
-  @media(max-width:740px){
+  @media(max-width:860px){
     main {padding:10px}
-    #resident {display:block}
+    #resident {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:8px}
+    #resident > * {grid-column:1;grid-row:auto}
+    /* Level, then the map, then links and details. The path bar leads back to the search. */
+    .resident-lead {display:contents} #mapcard {order:1} #local-source,.local-actions {order:2;margin:0} #side {order:3}
+    main:not(.community-home) #community .short {display:none}
+    #mapcard {padding:10px} .maphead .seg {width:100%} .maphead .seg button {flex:1;padding:4px} .maphead h2 {display:none}
     #local-level {display:flex;flex-wrap:wrap;padding:12px;gap:4px;margin-bottom:0;font-size:13px}
     #local-level div {width:100%}
     #local-level strong {font-size:40px}
@@ -361,8 +382,23 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="resident-lead">
       <div id="local-level" aria-live="polite"></div>
       <div id="local-source"></div>
-      <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Map &amp; paths</a><span id="copy-status" role="status"></span></div>
+      <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Distances</a><span id="copy-status" role="status"></span></div>
     </div>
+    <div class="card" id="mapcard">
+      <div class="maphead"><h2>Noise map</h2><div class="seg" id="quickmode" role="group" aria-label="What is running"></div><div class="seg" id="mapview" role="group" aria-label="Map colors"><button data-v="safe" class="on">Over the limit</button><button data-v="bands">Sound level</button></div></div>
+      <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="legend" id="legend"></div>
+      <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
+      <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
+      <div class="note">Tap or hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
+    </div>
+    <div id="side">
+      <div class="sidetabs" role="tablist" aria-label="About this site">
+        <button type="button" role="tab" id="tab-fix" aria-controls="side-fix" aria-selected="true">Fixes</button>
+        <button type="button" role="tab" id="tab-reports" aria-controls="side-reports" aria-selected="false" tabindex="-1">Reports</button>
+        <button type="button" role="tab" id="tab-rules" aria-controls="side-rules" aria-selected="false" tabindex="-1">Limits</button>
+      </div>
+      <div role="tabpanel" id="side-fix" aria-labelledby="tab-fix">
     <div id="alternatives"></div>
     <div id="option-info">
       <small id="option-note"></small>
@@ -373,6 +409,19 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <a href="#sitecard">Inspect source assumptions</a> · <a href="#optsec">Mitigation evidence</a>
         <a id="trade-link" href="?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs in a reference design →</a>
       </details>
+    </div>
+      </div>
+      <div role="tabpanel" id="side-reports" aria-labelledby="tab-reports" hidden>
+        <div class="card" id="reportcard"></div>
+  <div class="card wide" id="evcard" hidden>
+    <h2>Site evidence and input dates</h2>
+    <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
+    <div class="scroll"><table id="evtbl"></table></div>
+  </div>
+      </div>
+      <div role="tabpanel" id="side-rules" aria-labelledby="tab-rules" hidden>
+        <div class="card" id="rulecard"></div>
+      </div>
     </div>
   </section>
   <details id="tradeoffs" class="fold" hidden>
@@ -424,11 +473,6 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <p>Ask the operator to compare total cooling kWh at the same workload and weather, check inlet temperatures under peak load, and assign maintenance and alarm coverage. See <a href="https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=18">US DOE design guidance</a> and the <a href="#sitecard">model assumptions</a>. The model supplies no energy savings, staff hours or buildability check.</p>
     </details>
   </details>
-  <div class="card wide" id="evcard" hidden>
-    <h2>Site evidence and input dates</h2>
-    <div id="evfresh" class="note" style="margin-top:0;margin-bottom:8px"></div>
-    <div class="scroll"><table id="evtbl"></table></div>
-  </div>
   <details class="fold" id="benchmarks"><summary>Benchmark, setback &amp; sound sources</summary>
   <div class="tiles" id="ans" aria-live="polite" tabindex="-1"></div>
 
@@ -463,15 +507,10 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </div>
     <button type="button" class="return-results" data-return-results>View updated results</button>
   </details>
-  <details id="map-study" class="fold"><summary>Site map, distance paths &amp; setback table</summary>
+  <details id="map-study" class="fold"><summary>Distance paths &amp; setback table</summary>
   <div class="grid">
     <div class="card">
-      <h2>How does sound vary around the site?</h2>
-      <div class="seg" id="mapview"><button data-v="safe" class="on">Compare with benchmark</button><button data-v="bands">Sound level</button></div>
-      <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
-      <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
-      <div class="legend" id="legend"></div>
-      <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
+      <div id="headline" class="small" style="margin:6px 0 0"></div>
       <section id="distance-study" aria-labelledby="distance-title">
         <h2 id="distance-title">Does the level always fall with distance?</h2>
         <div id="profile"></div>
@@ -493,8 +532,6 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
           <p>Of ten grid cases with mapped home proxies, nine had a nearest point outside the fence. Four of those nine fell within the four-point 150 m range, three below and two above. Only one was outside by at least 3 dB. Only four could be assigned to one side. None of those four differed by 3 dB from that side’s 150 m point or either sample bracketing the proxy’s distance. These small samples cannot establish exposure or compliance.</p>
         </details>
       </section>
-  <div id="headline" class="small" style="margin:6px 0 0"></div>
-      <div class="note">Hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
     </div>
     <div>
       <div class="card">
@@ -531,6 +568,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </div>
 
   </details>
+  <details class="fold" id="studies"><summary>Model details, studies &amp; sources</summary>
   <details class="fold"><summary>Ground, frequency &amp; measurement studies</summary>
   <section class="card wide" id="ground-study" aria-labelledby="ground-title" hidden>
     <div class="ground-heading">
@@ -743,6 +781,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="note">These comparisons use the default ground formula throughout.</div>
     <ul id="findings" style="margin-top:10px"></ul>
   </details>
+  </details>
   <p class="sub" style="margin:4px 0 10px">Across the whole country: <a href="national.html">how many US data centers are loud at the neighbors</a> · Have a new proposal? <a href="screener.html"><b>Screen any proposal or location &amp; draft an ordinance &rarr;</b></a></p>
   <details class="card wide" data-model-evidence data-source="../data/model-evidence.json"><summary>Parameter evidence &amp; observations</summary></details>
   <aside class="fitness" aria-label="Fitness for purpose and model limits">
@@ -754,6 +793,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
 <script src="../data/noise-cases.js" defer></script>
 <script src="results-layout.js" defer></script>
 <script src="../data/sat-overlay.js"></script>
+<script src="../data/site_pages.js"></script>
 <script src="../data/source_options.js"></script>
 <script src="../data/noise_mitigation.js"></script>
 <script src="../data/measured_evidence.js"></script>
@@ -1473,6 +1513,31 @@ function main() {
     $('alternatives').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
   };
 
+  // What people said about this site, kept apart from the model. Built by tools/noise_pages.py.
+  function renderReports() {
+    const row = window.NOISE_PAGES?.sites.find(x => x.twin === TWIN_ID), list = row?.reports || [];
+    const kind = { actual: 'People heard noise', anticipatory: 'People expect noise', general: 'General concern' };
+    const from = { cooling: 'cooling equipment', generators: 'generators', turbines: 'gas turbines', construction: 'construction', unspecified: 'not stated' };
+    const state = { yes: 'Resolved', partial: 'Partly fixed', no: 'Still unresolved', unknown: 'Not reported' };
+    $('tab-reports').textContent = list.length ? 'Reports (' + list.length + ')' : 'Reports';
+    $('reportcard').innerHTML = list.map(x => '<h3>' + kind[x.class] + '</h3><p>' + esc(x.summary) + '</p><dl>'
+      + '<dt>Source</dt><dd>' + x.noise_source.map(k => from[k]).join(', ') + '</dd>'
+      + (x.measured ? '<dt>Reading</dt><dd>' + esc(x.measured) + '</dd>' : '') + (x.outcome ? '<dt>Outcome</dt><dd>' + esc(x.outcome) + '</dd>' : '')
+      + (x.class === 'actual' ? '<dt>Fixed?</dt><dd>' + state[x.resolved] + '</dd>' : '') + '</dl><p>'
+      + x.sources.map(y => link(y.url, y.publisher) + (y.status === 'verified' ? '' : ' (page not opened)')).join(', ') + '</p>').join('')
+      + (list.length ? '<p class="small">A report is not a measured violation, and it did not change the modeled level.</p>'
+        : '<p>' + (row ? 'Our search found no published noise complaint for this site. That does not mean there are none.' : 'This is a reference design, so it has no neighbors to report noise.') + '</p>')
+      + '<a href="complaints.html">All reports by state</a>';
+  }
+  function renderRules(R) {
+    const homes = R.homes || [], far = L => { const d = ['W', 'E', 'N', 'S'].map(k => sampleSetback(R.profiles?.[k], N.profile_d, L)); return d.some(x => x === null) ? null : Math.max(...d); };
+    $('rulecard').innerHTML = '<table><tr><th>If the limit is</th>' + (homes.length ? '<th>Modeled homes over it</th>' : '') + '<th>Distance needed</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L).length;
+      return '<tr><td>' + L + ' dB(A)</td>' + (homes.length ? '<td' + (n ? ' class="over"' : '') + '>' + n + ' of ' + homes.length + '</td>' : '') + '<td>' + setbackText(far(L)) + '</td></tr>'; }).join('') + '</table>'
+      + '<p class="small" style="margin-top:8px">Distance past the modeled fence on the loudest side, for the scenario on the map.</p>'
+      + (N.ordinance?.text ? '<p><b>Local rule.</b> ' + esc(N.ordinance.text) + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'Source') : '') + '</p>' : '')
+      + '<p style="margin:0"><a href="noise-overview.html#ordinances">Limits in other places</a> · <a href="noise-policy.html">Changes to ask for</a></p>';
+  }
+
   function draw() {
     $('copy-status').textContent = '';
     if (METH !== 'iso') setV('base');
@@ -1481,7 +1546,8 @@ function main() {
     if (!N.variants.some(x => x.id === curV())) { const l = $('layout').value, allm = MIT.map(x => x.id).join('+'), nOn = document.querySelectorAll('#mitig input:checked').length;
       const want = nOn * 2 >= MIT.length && allm ? allm + '+' + l : l; setV(N.variants.some(x => x.id === want) ? want : l); SNAPMSG = 'At this site a moved layout is computed on its own and with every mitigation together, so the boxes were set to the nearer of those. '; }
     const m = $('mode').value, v = curV(), R = res(m, v), geo = N.geometry[v];
-    showCommunity(m, v, R);
+    showCommunity(m, v, R); renderRules(R);
+    document.querySelectorAll('#quickmode button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); });
     weightDistance.innerHTML = offsets.map(d =>
       '<option value="' + d + '">' + fmtDist(d) + '</option>').join('');
     weightDistance.value = String(offset);
@@ -1563,12 +1629,13 @@ function main() {
       c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(0, cv.height - ax, cv.width, ax); c.fillRect(0, 0, 58 * UI, cv.height);
       c.fillStyle = '#17212b'; c.strokeStyle = '#17212b'; c.lineWidth = 1; c.font = Math.round(11 * UI) + 'px -apple-system,Helvetica,Arial,sans-serif';
       const tick = (v, lo, hi, a, b) => v < lo ? Math.round(lo - v) + ' m ' + a : v > hi ? Math.round(v - hi) + ' m ' + b : (v === lo || v === hi ? 'fence' : '');
-      c.textAlign = 'center';
+      c.textAlign = 'center'; const shownX = [];
       for (const base of [f[0], f[2]]) for (let dd = 0; dd <= span; dd += step) for (const sg of (base === f[0] ? [-1] : [1])) { const xv = base + sg * dd; if (xv < G.x0 || xv > G.x0 + span) continue; const px = X(xv);
-        c.beginPath(); c.moveTo(px, cv.height - ax); c.lineTo(px, cv.height - ax + 5); c.stroke(); c.fillText(tick(xv, f[0], f[2], 'W', 'E') || 'fence', px, cv.height - 6 * UI); }
+        c.beginPath(); c.moveTo(px, cv.height - ax); c.lineTo(px, cv.height - ax + 5); c.stroke(); const label = tick(xv, f[0], f[2], 'W', 'E') || 'fence', half = (c.measureText(label)?.width || 0) / 2 + 5 * UI;
+        if (px - half < 0 || px + half > cv.width || shownX.some(([a, b]) => px - half < b && px + half > a)) continue; shownX.push([px - half, px + half]); c.fillText(label, px, cv.height - 6 * UI); }
       c.textAlign = 'left';
       for (const base of [f[1], f[3]]) for (let dd = 0; dd <= G.nz * G.cell; dd += step) { const zv = base + (base === f[1] ? -dd : dd); if (zv < G.z0 || zv > G.z0 + G.nz * G.cell) continue; const pz = Z(zv);
-        c.beginPath(); c.moveTo(52 * UI, pz); c.lineTo(58 * UI, pz); c.stroke(); c.fillText(tick(zv, f[1], f[3], 'S', 'N') || 'fence', 2, pz + 4 * UI); } }
+        c.beginPath(); c.moveTo(52 * UI, pz); c.lineTo(58 * UI, pz); c.stroke(); if (pz > 10 * UI && pz < cv.height - 24 * UI) c.fillText(tick(zv, f[1], f[3], 'S', 'N') || 'fence', 2, pz + 4 * UI); } }
     { const yb = cv.height - 34 * UI, xb = 66 * UI; c.fillStyle = '#17212b'; c.fillRect(xb, yb, 100 * k, 4 * UI); c.textAlign = 'left'; c.fillText('100 m', xb, yb - 6 * UI); c.fillText(N.rotation_deg ? 'Turned ' + Math.abs(N.rotation_deg) + '° so the buildings are square: north is ' + Math.abs(N.rotation_deg) + '° ' + (N.rotation_deg > 0 ? 'clockwise' : 'anticlockwise') + ' from up' : 'North is up. West is left.', xb + 100 * k + 14 * UI, yb + 4 * UI); }
 
     const sides = [...new Set(N.receivers.map(r => r.side))], dist = [...new Set(N.receivers.map(r => r.d))];
@@ -1859,6 +1926,16 @@ function main() {
     await $('shareurl').onclick();
     $('copy-status').textContent = $('ordmsg').textContent;
   };
+  // ---------- quick controls and the side panel ----------
+  const quickNames = { grid: 'Normal', test: 'Generator test', outage: 'Outage', gas_recip: 'Gas engines', gas_turbine: 'Gas turbines' };
+  $('quickmode').hidden = N.modes.length < 2;
+  $('quickmode').innerHTML = N.modes.map(x => '<button type="button" data-m="' + x.id + '">' + escL(quickNames[x.id] || x.label) + '</button>').join('');
+  $('quickmode').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mode').value = b.dataset.m; $('mode').dispatchEvent(new Event('change', { bubbles: true })); };
+  const sideTabs = [...document.querySelectorAll('.sidetabs [role=tab]')];
+  const showSide = tab => sideTabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+  sideTabs.forEach((t, i) => { t.onclick = () => showSide(t);
+    t.onkeydown = e => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return; const next = sideTabs[(i + step + sideTabs.length) % sideTabs.length]; next.focus(); showSide(next); }; });
+  renderReports();
   draw(); methodsTable();
   window.__ready = true;
 }

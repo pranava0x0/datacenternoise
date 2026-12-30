@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Data center noise: changes to ask for</title>
+<link rel="stylesheet" href="noise-pages.css">
+<style>
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; margin:10px 0; }
+  .layout { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:14px; align-items:start; }
+  #actions { list-style:none; margin:0; padding:0; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  #actions li { margin:0; border-top:1px solid var(--line); } #actions li:first-child { border-top:0; }
+  .row { display:flex; align-items:stretch; }
+  .row label { display:grid; place-items:center; width:48px; cursor:pointer; }
+  .row input { width:20px; height:20px; accent-color:var(--green); }
+  .row button { flex:1; min-width:0; text-align:left; background:none; border:0; padding:11px 14px 11px 2px; min-height:52px; font-weight:600; line-height:1.3; }
+  .row:has([aria-expanded=true]) { background:var(--chip); box-shadow:inset 4px 0 var(--green); }
+  .row button:focus-visible { outline-offset:-4px; }
+  #detail { padding:16px 18px; }
+  aside { position:sticky; top:10px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+  #detail .ask { background:var(--deep); color:#fff; border-radius:10px; padding:12px 14px; margin:0 0 12px; font-size:15.5px; }
+  #detail .ask b { display:block; font-size:12.5px; color:#9ee8d6; margin-bottom:2px; }
+  #detail h2 { font:500 23px/1.15 Georgia,serif; letter-spacing:-.02em; }
+  #detail dl { margin:0; display:grid; gap:10px; } #detail dt { font-weight:600; font-size:13.5px; } #detail dd { margin:1px 0 0; font-size:14.5px; } #detail dd li { margin-bottom:3px; }
+  #copybar { position:sticky; bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:12px -4px 0; padding:10px 14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:0 -4px 18px #0002; }
+  #copy { background:var(--deep); color:#fff; border:0; border-radius:9px; min-height:44px; padding:0 16px; font-weight:600; }
+  #copied { font-size:14px; color:var(--mute); }
+  @media (max-width:860px) {
+    .layout { grid-template-columns:minmax(0,1fr); } aside { display:none; }
+    #detail { padding:4px 14px 16px; border-top:1px solid var(--line); } #detail h2 { display:none; }
+    #who { width:100%; display:flex; } #who button { flex:1; padding:0 4px; font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<main>
+<nav class="paths" aria-label="Noise site"><a href="noise.html">Check a site</a><a href="noise-overview.html">Understand</a><a href="noise-policy.html" aria-current="page">Take action</a></nav>
+<h1>Changes worth asking for</h1>
+<p id="lede"></p>
+<div class="bar"><div class="seg" id="who" role="group" aria-label="Who can act">
+  <button type="button" data-w="">All</button><button type="button" data-w="local">City or county</button><button type="button" data-w="state">State</button><button type="button" data-w="agreement">Site agreement</button></div></div>
+<div class="layout">
+  <ol id="actions"></ol>
+  <aside id="side"></aside>
+</div>
+<div id="copybar" hidden><button type="button" id="copy">Copy my comment</button><span id="copied" role="status"></span></div>
+<p class="sub" style="margin-top:12px">General information, not legal advice. The order is our judgment. Rules change, so check the current text with the clerk before quoting it. To see how a rule would work on a plan, <a href="screener.html">test a proposal</a>.</p>
+</main>
+<script src="../data/site_pages.js"></script>
+<script src="noise-pages.js"></script>
+<script>
+'use strict';
+$('lede').textContent = `Based on ${M.heard} sites where people heard noise, ${M.sites} detailed site models and ${M.limits} state and local rules. Tick the ones you want and copy them as a public comment.`;
+const phone = matchMedia('(max-width:860px)'), picked = new Set(), box = document.createElement('div');
+box.id = 'detail';
+let who = '', open = P.actions.some(a => a.id === location.hash.slice(1)) ? location.hash.slice(1) : phone.matches ? '' : P.actions[0].id;
+
+function detail(a) {
+  box.innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.why)}</p><p class="ask"><b>What to ask for</b>${esc(a.ask)}</p><dl>
+    <div><dt>Where neighbors reported it</dt><dd>${a.cases.map(c => out(c.url, `${c.name}, ${c.place}`)).join('; ')}</dd></div>
+    <div><dt>What the models show</dt><dd>${esc(a.model)}</dd></div>
+    <div><dt>Rules elsewhere</dt><dd><ul>${a.rules.map(([t, u]) => `<li>${out(u, t)}</li>`).join('')}</ul></dd></div>
+    <div><dt>Keep in mind</dt><dd>${esc(a.caution)}</dd></div></dl>`;
+}
+function draw() {
+  const L = P.actions.filter(a => !who || a.who.includes(who));
+  if (!phone.matches && !L.some(a => a.id === open)) open = L[0].id;
+  for (const b of $('who').children) b.setAttribute('aria-pressed', b.dataset.w === who);
+  $('actions').innerHTML = L.map(a => `<li data-id="${a.id}"><div class="row"><label><input type="checkbox" aria-label="Add to my comment: ${esc(a.title)}"${picked.has(a.id) ? ' checked' : ''}></label><button type="button" aria-expanded="${a.id === open}" aria-controls="detail">${esc(a.title)}</button></div></li>`).join('');
+  const a = L.find(x => x.id === open);
+  if (a) { detail(a); (phone.matches ? $('actions').querySelector(`[data-id="${a.id}"]`) : $('side')).append(box); } else box.remove();
+  tally();
+}
+function tally() { $('copybar').hidden = !picked.size; $('copied').textContent = `${picked.size} selected`; }
+$('actions').onclick = e => {
+  const b = e.target.closest('.row button'); if (!b) return;
+  const id = b.closest('li').dataset.id; open = phone.matches && open === id ? '' : id;
+  history.replaceState(null, '', open ? '#' + open : location.pathname + location.search); draw();
+  const row = $('actions').querySelector(`[data-id="${id}"] button`); row.focus({preventScroll: true});
+  if (phone.matches) row.scrollIntoView({block: 'nearest'});
+};
+$('actions').onchange = e => { const id = e.target.closest('li').dataset.id; e.target.checked ? picked.add(id) : picked.delete(id); tally(); };
+$('who').onclick = e => { const b = e.target.closest('button'); if (b) { who = b.dataset.w; draw(); } };
+function comment() {
+  return ['Comment on data center noise', '', 'I ask that you:', ''].concat(P.actions.filter(a => picked.has(a.id)).map((a, i) =>
+    `${i + 1}. ${a.title}.\n   ${a.ask}\n   Why: ${a.why}\n   Example: ${a.rules[0][0]} (${a.rules[0][1]})`)).join('\n') + '\n';
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(comment()); $('copied').textContent = 'Copied. Add your name, address and the project before you send it.'; }
+  catch { $('copied').textContent = 'Copying is blocked in this browser.'; }
+};
+phone.addEventListener('change', draw);
+addEventListener('hashchange', () => { open = location.hash.slice(1); draw(); });
+draw();
+</script>
+</body>
+</html>
