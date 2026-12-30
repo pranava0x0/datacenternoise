@@ -64,7 +64,7 @@ class SourceProvenance(unittest.TestCase):
                     return math.dist((x, z), (min(max(x, x0), x1), min(max(z, z0), z1)))
                 distances = [distance(h) for h in data['homes']]
                 d, index = min((d, i) for i, d in enumerate(distances) if math.isfinite(d))
-                if index:
+                if index and tid in noise_data.studied(ROOT):
                     changed_point[tid] = index
                 for result in data['results'].values():
                     self.assertTrue(math.isfinite(result['homes'][index]))

@@ -37,14 +37,18 @@ assert.ok(start >= 0 && end > start);
 const compare = new vm.Script(html.slice(start, end));
 const digest = require('node:crypto').createHash('sha256');
 let count = 0;
+// Sites added from complaints are checked too, but stay outside the pinned totals.
+const added = id => fs.existsSync('research/sites/' + id + '.json');
 for (const file of fs.readdirSync('data').filter(f => /^noise-.*\.js$/.test(f) &&
     !['noise-cases.js', 'noise-national.js'].includes(f)).sort()) {
   vm.runInContext(read('data/' + file), ctx);
   const n = ctx.window.NOISE;
   const levels = Object.entries(n.kinds).map(([id, k]) => [id, k.std, k.quiet, k.parts]);
   const ids = ['modes', 'variants', 'mitigations', 'layouts'].map(key => n[key].map(v => v.id));
-  digest.update(JSON.stringify([n.twin, levels, ids, n.results]));
-  count += Object.keys(n.results).length;
+  if (!added(n.twin)) {
+    digest.update(JSON.stringify([n.twin, levels, ids, n.results]));
+    count += Object.keys(n.results).length;
+  }
   assert.equal(n.kinds.xfmr.confidence, 'estimate');
   for (const [i, expected] of [60, 60, 56].entries()) {
     const nodes = {srcset: {options: [1], value: options.sets[i].id}, srcwhat: {}};
@@ -186,8 +190,8 @@ for (const file of fs.readdirSync('data').filter(f => /^noise-.*\.js$/.test(f) &
       const i = Math.min(n.profile_d.length - 1, Math.round(p.distance_m / 20));
       assert.notEqual(n.profile_d[i], p.distance_m);
       assert.ok(['W','E','N','S'].every(side => Number.isFinite(result.profiles[side][i])));
-      legacyRows++;
-      if (p.distance_m > n.profile_d.at(-1)) endpointRows++;
+      if (!added(id)) legacyRows++;
+      if (!added(id) && p.distance_m > n.profile_d.at(-1)) endpointRows++;
       if (p.twin === id) linkedRows++;
     }
   }

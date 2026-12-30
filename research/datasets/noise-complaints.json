@@ -2277,8 +2277,8 @@
    "first_reported": "2025",
    "last_reported": "2026-07",
    "summary": "Abutters describe constant cooling-equipment noise. A May 2026 proposed class action alleges excessive generator and HVAC noise; a separate suit challenges the generator expansion permit.",
-   "measured": null,
-   "outcome": "City paused expansion for a year; a court order halting generator installation was reported.",
+   "measured": "Residents claim levels above 60 dBA; no agency reading was found.",
+   "outcome": "City paused expansion for a year. In August 2026 a court paused four generators not yet installed; the permit challenge is pending.",
    "resolved": "no",
    "lat": 42.62999,
    "lon": -71.30448,
@@ -2312,6 +2312,20 @@
      "date": "2026",
      "quote": null,
      "status": "snippet-only"
+    },
+    {
+     "url": "https://www.clf.org/newsroom/court-orders-markley-to-pause-lowell-data-center-expansion/",
+     "publisher": "Conservation Law Foundation",
+     "date": "2026-08-10",
+     "quote": "not yet been installed",
+     "status": "verified"
+    },
+    {
+     "url": "https://law.yale.edu/sites/default/files/documents/documents/pdf/Clinics/2025-11-26_opp-to_motions_for_summary_decision.pdf",
+     "publisher": "Residents’ filing, Yale Law clinic",
+     "date": "2025-11-26",
+     "quote": "often exceeding ambient noise levels by 15 or 20 dBA",
+     "status": "verified"
     }
    ]
   },
@@ -3953,7 +3967,7 @@
    "last_reported": "2023-04",
    "summary": "Neighbors reported constant fan noise; the city set noise limits and sued. A state court ordered operations at the site stopped in early 2023 before a settlement.",
    "measured": null,
-   "outcome": "April 2023 settlement: 65 dB limit, noise-dampening wall, independent monitor, $150,000 in compliance fees.",
+   "outcome": "April 2023 settlement: 65 dB limit, noise-dampening wall, independent monitor, $150,000 in compliance fees. The operator said orders at the site end December 31, 2026.",
    "resolved": "unknown",
    "lat": 43.0821,
    "lon": -79.03082,
@@ -3979,6 +3993,13 @@
      "publisher": "Yahoo Finance",
      "date": "2023-04-06",
      "quote": "contentious due to noise complaints from residents",
+     "status": "verified"
+    },
+    {
+     "url": "https://bitcoinmagazine.com/news/american-bitcoin-460-million-hut-8",
+     "publisher": "Bitcoin Magazine",
+     "date": "2026-12-01",
+     "quote": "which end Dec. 31.",
      "status": "verified"
     }
    ]
@@ -4007,12 +4028,12 @@
    "last_reported": "2026-04",
    "summary": "Neighbors have complained of constant droning since 2022. Police measured above the 50 dB night limit and issued citations. A 2026 federal class action alleges hum and vibration.",
    "measured": "City police readings over two weeks exceeded the 50 dB night limit (July 2025).",
-   "outcome": "Four citations (July 2025); federal class action filed April 2026.",
+   "outcome": "Four citations (July 2025), still pending in a 2026 filing; federal class action filed April 2026. The suit says a 26 ft wall built around 2023 did not help.",
    "resolved": "no",
    "lat": 43.04834,
    "lon": -78.85371,
-   "location_precision": "street",
-   "location_source": "Nominatim lookup of 1070 Erie Avenue, the address in the federal complaint",
+   "location_precision": "site",
+   "location_source": "Nominatim lookup of 1070 Erie Avenue, the address in the federal complaint; equipment seen there on aerial imagery",
    "sources": [
     {
      "url": "https://www.yahoo.com/news/articles/north-tonawanda-cryptomine-operators-city-035900705.html",
@@ -4025,8 +4046,8 @@
      "url": "https://www.classaction.org/media/demers-et-al-v-digi-power-x-inc.pdf",
      "publisher": "Federal complaint, W.D.N.Y. 1:26-cv-00672",
      "date": "2026-04-06",
-     "quote": null,
-     "status": "snippet-only"
+     "quote": "neither diminished its magnitude nor abated the nuisance",
+     "status": "verified"
     },
     {
      "url": "https://spectrumlocalnews.com/nys/central-ny/politics/2024/06/20/nt-residents-urge-dec-to-reject-crypto-mining-company-application",
@@ -5576,8 +5597,8 @@
    "first_reported": "2023",
    "last_reported": "2024-06-25",
    "summary": "Residents, some miles away, reported an elevated hum, louder at night; reporting cites over 40 complaints to the county. Compass says its readings were below the county limit but the pitch created an issue.",
-   "measured": "Company reported levels below the county's 55 dB threshold.",
-   "outcome": "Compass worked with Vertiv on fan changes.",
+   "measured": "Company reported 25 to 35 dB, below the county's 55 dB limit.",
+   "outcome": "Compass and Vertiv traced the tone to a cutout in a fan bracket and changed it in 2024. The companies report no tone since.",
    "resolved": "partial",
    "lat": 39.0431,
    "lon": -77.53909,
@@ -5604,6 +5625,13 @@
      "date": "2023-11",
      "quote": null,
      "status": "snippet-only"
+    },
+    {
+     "url": "https://www.compassdatacenters.com/wp-content/uploads/2024/06/Case-Study_Vertiv-Sound-Study-Final.pdf",
+     "publisher": "Compass and Vertiv case study",
+     "date": "2024-06",
+     "quote": "no tonality following attenuation solution implementation",
+     "status": "verified"
     }
    ]
   },

@@ -29,6 +29,11 @@ SITES = {
     "dowagiac-mi": ("Dowagiac", "MI", "Hyperscale Data"),
     "marathon-granbury-tx": ("Granbury", "TX", "MARA (bitcoin mine)"),
     "xai-southaven-colonial-hills": ("Southaven", "MS", "xAI"),
+    "digihost-north-tonawanda-ny": ("North Tonawanda", "NY", "Digihost (crypto mine)"),
+    "us-bitcoin-niagara-falls-ny": ("Niagara Falls", "NY", "US Bitcoin (crypto mine)"),
+    "aligned-west-jordan-ut": ("West Jordan", "UT", "Aligned"),
+    "markley-lowell-ma": ("Lowell", "MA", "Markley"),
+    "compass-leesburg-va": ("Leesburg", "VA", "Compass"),
     "dataone-vineland": ("Vineland", "NJ", "DataOne"),
     "related-oracle-saline-mi": ("Saline Township", "MI", "Related Digital, Oracle"),
     "aws-new-carlisle-in": ("New Carlisle", "IN", "Amazon Web Services"),
@@ -129,6 +134,7 @@ def metrics(complaints, sites, limits):
         "grid_sites": len(grid), "grid_homes": len(homes),
         "limits": len(limits), "limits_night": sum(l.get("night") is not None for l in limits),
     }
+    m["niagara_peak"] = next(s["peak"] for s in sites if s["twin"] == "us-bitcoin-niagara-falls-ny")
     m["measured"] = count(lambda r: "measurement" in r["evidence"])
     m["cooling_top"] = sum(s["top_150"] in ("chiller", "drycooler") for s in grid)
     for source in SOURCES:

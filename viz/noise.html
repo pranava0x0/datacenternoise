@@ -270,7 +270,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #mapcard .note:last-child {margin-top:4px}
   .maphead {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
   .maphead h2 {margin:0 auto 0 0;font-size:16px}
-  .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
+  .maphead .seg[hidden] {display:none} .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
   .sidetabs {display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}
   .sidetabs button {flex:1;font:inherit;font-weight:600;min-height:44px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer}
   .sidetabs button[aria-selected=true] {color:var(--ink);border-color:var(--good)}
@@ -815,7 +815,8 @@ const loadStudy = Q.has('twin') || location.hash || [...Q.keys()].some(k=>k!=='a
 if (loadStudy) document.head.appendChild(s);
 const ix = document.createElement('script');
 ix.src = '../twins/index.js';
-ix.onload = () => { const sel = document.getElementById('twinsel'); sel.innerHTML = (window.TWINS || []).map(t => '<option value="' + t.id + '"' + (t.id === TWIN_ID ? ' selected' : '') + '>' + t.title + '</option>').join('');
+ix.onload = () => { const sel = document.getElementById('twinsel'); const known = window.TWINS || [], more = (window.NOISE_PAGES?.sites || []).filter(s => !known.some(t => t.id === s.twin)).map(s => ({ id: s.twin, title: s.place + ', ' + s.state + ' (' + s.operator + ')' }));
+  sel.innerHTML = known.concat(more).map(t => '<option value="' + t.id + '"' + (t.id === TWIN_ID ? ' selected' : '') + '>' + t.title + '</option>').join('');
   sel.onchange = () => { location.search = '?twin=' + sel.value; };
   [...sel.options].forEach(o => fetch('../data/noise-' + o.value + '.js', {method: 'HEAD'})     // mark sites with no results yet
     .then(r => { if (!r.ok) { o.disabled = o.value !== TWIN_ID; o.textContent += ' (no model yet)'; } }).catch(() => {})); };

@@ -26,6 +26,24 @@ The screen covers cooling and transformers at full load. It leaves out generator
 
 Complaints do not adjust any model. A modeled level does not confirm or refute a complaint.
 
+## Sites modeled because of a complaint
+
+Five sites were modeled in detail on December 30, 2026. Their inputs, sources and basis for each number are in [research/sites](../research/sites), and `tools/site_model.py` turns them into a model.
+
+| Site | Counted on imagery | Least certain input |
+|---|---|---|
+| Digihost, North Tonawanda NY | 14 container blocks, 26 ft wall | Sound power of a mining container |
+| US Bitcoin, Niagara Falls NY | 26 containers | Sound power of a mining container |
+| Aligned, West Jordan UT | 170 cooling units, 82 generators | Cooling unit model and load |
+| Markley, Lowell MA | 14 cooling towers, 12 chiller groups | Generator positions, background sound |
+| Compass, Leesburg VA | 40 generators; cooling grouped per bay | Fan count; the reported tone is not modeled |
+
+No source level was set from a complaint or a reading. No published sound power was found for a mining container, so 107 dB(A) is an estimate that could be 5 dB off either way.
+
+Two sites were left out. In Murphy, NC, neither published location shows a mine on aerial imagery. In Parker, CO, the imagery predates the building.
+
+These five are outside the fixed 20-model set behind the published studies, so those study counts do not change.
+
 ## Limits
 
 - News coverage decides what is found. Quiet areas may have complaints that were never published, and agency complaint logs were not searched.

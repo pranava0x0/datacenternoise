@@ -220,7 +220,8 @@
   const countyOf = {'dowagiac-mi':'Cass','related-oracle-saline-mi':'Washtenaw',
     'microsoft-fairwater-mount-pleasant':'Racine','great-oak-aws-manassas':'Prince William','vantage-va2':'Loudoun',
     'aws-new-carlisle-in':'St. Joseph','stargate-abilene-tx':'Taylor','xai-southaven-colonial-hills':'DeSoto',
-    'marathon-granbury-tx':'Hood','dataone-vineland':'Cumberland','cyrusone-chandler-az':'Maricopa'};
+    'marathon-granbury-tx':'Hood','digihost-north-tonawanda-ny':'Niagara','us-bitcoin-niagara-falls-ny':'Niagara',
+    'aligned-west-jordan-ut':'Salt Lake','markley-lowell-ma':'Middlesex','compass-leesburg-va':'Loudoun','dataone-vineland':'Cumberland','cyrusone-chandler-az':'Maricopa'};
   const caseRegions = {'Saline Township':'Washtenaw County','New Albany':'Franklin County Licking County'};
   const examples = {'amd-helios-rd121':'Schneider RD121 · AMD Helios', 'gb300-nvl72-hall':'NVIDIA GB300 NVL72',
     'schneider-rd115-rapidscale':'Schneider RD115 RapidScale','vertiv-027':'Vertiv reference design 027',
@@ -229,13 +230,16 @@
     choices.push({title, subtitle, search:norm([title,subtitle,tags].join(' ')), target, kind, item});
   }
   const models = new Map(national.checks.map(r=>[r.twin,r]));
+  // Sites modeled after the national screen was saved.
+  for (const s of window.NOISE_PAGES?.sites || []) if (!models.has(s.twin)) models.set(s.twin,{twin:s.twin,title:s.place+', '+s.state,operator:s.operator});
+  const modelled = [...new Set([...national.modelled,...models.keys()])];
   for (const c of cases) {
     const m = models.get(c.twin);
     add(c.place+', '+c.state, c.operator, [c.kind,caseRegions[c.place],m?.title,m?.screen_campus,c.twin,countyOf[c.twin] ? countyOf[c.twin]+' County' : ''].join(' '),
         m ? studyUrl(c.twin) : slug(c), m ? 'Site model' : 'Report', c);
   }
   for (const m of models.values()) {
-    if (!cases.some(c=>c.twin===m.twin)) add(m.title.split(/:| — /)[0], 'Site study', m.twin+' '+(countyOf[m.twin] ? countyOf[m.twin]+' County' : ''), studyUrl(m.twin), 'Site model', m);
+    if (!cases.some(c=>c.twin===m.twin)) add(m.title.split(/:| — /)[0], 'Site study', m.twin+' '+(m.operator||'')+' '+(countyOf[m.twin] ? countyOf[m.twin]+' County' : ''), studyUrl(m.twin), 'Site model', m);
   }
   for(const [id,name] of Object.entries(examples)) add(name,'Reference design',id,studyUrl(id),'Example',{twin:id});
   if (studying) {
@@ -254,7 +258,7 @@
     local.innerHTML='<a href="'+safe(source || '#sitecard')+'">'+safe(note)+(source?' ↗':' →')+'</a>';
     const picker=document.getElementById('twinsel');
     if(!picker.options.length){
-      picker.innerHTML=national.modelled.map(id=>'<option value="'+safe(id)+'">'+safe(examples[id] || models.get(id)?.title || id)+'</option>').join('');
+      picker.innerHTML=modelled.map(id=>'<option value="'+safe(id)+'">'+safe(examples[id] || models.get(id)?.title || id)+'</option>').join('');
       picker.value=twin || 'gb300-nvl72-hall';
       picker.onchange=()=>location.href=studyUrl(picker.value);
     }
@@ -380,8 +384,8 @@
     <path fill="#ffe8bc" d="M278 184v-40l31-26 31 26v40m18 0v-55l39-31 39 31v55"/>
     <path fill="#103f43" d="M269 148l40-36 40 36h-12l-28-24-28 24zm78-16 50-43 50 43h-14l-36-31-36 31zm-54 24h11v14h-11zm24 0h10v28h-10zm57-14h15v17h-15zm26 0h18v42h-18z"/>
     <path fill="#0c363a" d="M0 210q95-34 227-26t253-13v39"/><g fill="#278375"><path d="M218 183l23-77 23 77m166-3 22-97 24 97"/><circle cx="264" cy="163" r="18"/></g></svg>`;
-  const library = '<details><summary>All '+national.modelled.length+' full models</summary><div class="cards">'+
-    national.modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
+  const library = '<details><summary>All '+modelled.length+' full models</summary><div class="cards">'+
+    modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
   const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
   const chosen=choices.find(r=>!r.target.startsWith('noise.html?')&&r.target===url.searchParams.get('area'));
   // The page-data file is optional here, so the search still works without it.

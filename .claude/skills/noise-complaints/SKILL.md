@@ -46,8 +46,16 @@ python3 tools/complaint_records.py merge <records.jsonl> ... --coverage <coverag
 - Add a site to `FULL_MODELS` only after confirming that its detailed model is the same facility.
 - Never tune a model to a complaint, and never call a complaint confirmed or refuted by a level.
 
-## 6. Queue full models
-Full site models are built in the digital-twin project, not here. Before adding a site, check that project's catalog and backlog. Give the evidence, coordinates and missing inputs. Locate town-only sites first.
+## 6. Build a full model
+Pick sites with a complaint, a confirmed location and homes nearby.
+1. Look at current aerial imagery. If the equipment is not visible at the published location, stop: do not guess a site.
+2. Count and place fans, generators, transformers and walls. Look for permits, noise studies and the local limit, and record which page each number came from.
+3. Write `research/sites/<id>.json` (fields are listed at the top of `tools/site_model.py`) and `<id>-map.json` with OpenStreetMap homes, roads, woodland and buildings. Every row in `config` needs a basis: known, reported, estimated or assumed. Remove mapped "homes" inside the site or in industrial areas.
+4. `python3 tools/site_model.py check <id>`, then `run <id>`. A run takes several minutes.
+5. Open `viz/noise.html?twin=<id>` and compare the map with the imagery: sources outside walls, homes in the right place, no level that looks wrong next to a building.
+6. Add the site to `FULL_MODELS` in `tools/model_complaints.py` and `SITES` in `tools/noise_pages.py`.
+
+Set source levels from equipment data, never from the complaint. Sites that need a 3D equipment layout go to the digital-twin project; check its catalog and backlog first.
 
 ## 7. Finish
 Run `python3 tools/noise_pages.py` to rebuild `data/site_pages.js`, and re-read the policy text in `research/datasets/noise-policy.json` against the new numbers. Then run `python3 -S -m unittest discover -s tests`, open `viz/complaints.html` at desktop and phone width, and scan staged files for personal data. See `docs/noise-complaints.md` for method and limits.
