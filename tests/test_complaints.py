@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import complaint_records as records
 import complaint_search as search
 import model_complaints as model
+import noise_pages
 
 DATA = json.loads((ROOT / "research/datasets/noise-complaints.json").read_text())
 BUILT = json.loads((ROOT / "data/complaint_sites.json").read_text())
@@ -73,6 +74,13 @@ class Model(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(model.build())), BUILT)
         self.assertEqual((ROOT / "data/complaint_sites.js").read_text(), "window.COMPLAINT_SITES = " + (ROOT / "data/complaint_sites.json").read_text().rstrip("\n") + ";\n")
 
+    def test_detailed_level_matches_the_site_page(self):
+        sites = {s["twin"]: s for s in noise_pages.site_rows(BUILT)}
+        for s in BUILT["sites"]:
+            if s["twin"]:
+                row = sites[s["twin"]]
+                self.assertEqual(s["full_model_dba"], row["peak"] if row["homes"] else None, s["id"])
+
     def test_detailed_models_exist(self):
         for rid, twin in model.FULL_MODELS.items():
             self.assertTrue((ROOT / f"data/noise-{twin}.js").exists(), twin)
@@ -86,6 +94,7 @@ const context = vm.createContext({window: {}, document: {getElementById: el}});
 vm.runInContext(fs.readFileSync('data/complaint_sites.js', 'utf8'), context);
 vm.runInContext([...fs.readFileSync('viz/complaints.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1], context);
 const all = {count: el('count').textContent, sites: el('sites').innerHTML, near: el('near').tBodies[0].innerHTML, lede: el('lede').textContent, compare: el('compare').textContent, nearlede: el('nearlede').textContent};
+el('class').value = 'general'; el('class').onchange(); all.general = el('sites').innerHTML; el('class').value = 'actual';
 el('state').value = 'VT'; el('state').onchange();
 console.log(JSON.stringify({...all, vt: el('count').textContent, note: el('statenote').textContent}));
 """
@@ -96,6 +105,7 @@ class Page(unittest.TestCase):
         out = json.loads(subprocess.run(["node", "-e", PAGE], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out["count"], f"{BUILT['summary']['class']['actual']} records")
         self.assertEqual(out["sites"].count("<li>"), 20)
+        self.assertNotIn("<h3></h3>", out["general"])
         self.assertEqual(out["near"].count("<tr>"), 20)
         self.assertEqual(out["vt"], "0 records in Vermont")
         self.assertIn("does not mean none exist", out["note"])

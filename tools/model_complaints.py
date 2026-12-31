@@ -146,10 +146,10 @@ def queue(sites):
 
 
 def loudest(twin):
-    """Highest modeled home in the current site model, normal running. A model with only a generator test has none."""
-    results = noise_data.load(ROOT, twin)["results"]
-    case = next((results[k] for k in ("grid|base", "gas_turbine|base") if k in results), None)
-    return max(case["homes"]) if case and case["homes"] else None
+    """Highest modeled home in the current site model, in the operating case the site page opens with. None without mapped homes."""
+    data = noise_data.load(ROOT, twin)
+    case = data["results"][(data.get("default_mode") or data["modes"][0]["id"]) + "|base"]
+    return max(case["homes"]) if case["homes"] else None
 
 
 def build():

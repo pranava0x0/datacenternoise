@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import model_complaints
 import noise_data
 import noise_pages
+import site_components
 import site_model
 
 
@@ -64,6 +65,10 @@ class SiteModel(unittest.TestCase):
                 screens = [b for b in geometry["wall"]["barriers"] if b not in geometry["base"]["barriers"]]
                 self.assertIn(site["roof_height_m"] + 3, {b["h"] for b in screens if b["kind"] == "wall"})
                 self.assertNotEqual(data["results"]["grid|wall"]["grid"], data["results"]["grid|base"]["grid"])
+
+    def test_parts_list_names_equipment_at_turned_sites(self):
+        names = {r["id"]: r["name"] for r in site_components.read() if r["site"] == "compass-leesburg-va"}
+        self.assertEqual((names["B1"], names["G2"]), ("North building, east", "North building, east generator, northeast"))
 
     def test_covering_a_polygon_stays_inside_its_box(self):
         shape = [[0, 0], [100, 0], [100, 40], [0, 90]]

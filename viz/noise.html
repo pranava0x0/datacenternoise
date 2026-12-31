@@ -1998,7 +1998,7 @@ function main() {
       $('markkey').innerHTML = '<label><input type="checkbox" id="marked"' + (marked ? ' checked' : '') + '> Equipment</label><label><input type="checkbox" id="blocks"' + (blocks ? ' checked' : '') + '> Buildings</label>'
         + (marked ? Object.entries(total).map(([t, v]) => '<span>' + dot(v.m) + esc(t) + ': ' + v.n + '</span>').join('') : '');
       $('shotnote').innerHTML = '<b>' + esc(p.note) + '</b>' + ((marked || blocks) && p.stage !== 'running' ? ' Outlines show where the model puts equipment, not what was there on this date.' : '');
-      $('shotfit').textContent = '<b>Model match.</b> ' + AIR.fit.note;
+      $('shotfit').innerHTML = '<b>Model match.</b> ' + esc(AIR.fit.note);
       $('shotcredit').textContent = window.SITE_IMAGERY.credit + ' Each pixel is about ' + feet + ' inches.';
     };
     $('mapkind').hidden = false;

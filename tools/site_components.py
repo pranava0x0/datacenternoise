@@ -116,18 +116,20 @@ def blocks(d):
 
 
 def inputs(tid):
-    """Named equipment rows and buildings from the site's input file, where it has one."""
+    """Named equipment rows and buildings from the site's input file, where it has one, turned to match the saved model."""
     p = ROOT / "research/sites" / (tid + ".json")
     if not p.exists():
         return [], []
     s, named = json.loads(p.read_text()), []
-    for key in ("cooling", "roof", "gens", "xfmr", "turbines"):
+    a = math.radians(-s.get("rotation_deg", 0.0))
+    turn = lambda q: (q[0] * math.cos(a) - q[1] * math.sin(a), q[0] * math.sin(a) + q[1] * math.cos(a))
+    for key in ("cooling", "roof", "gens", "transformers"):
         for r in s.get(key, []):
             if not isinstance(r, dict) or "label" not in r:
                 continue
             pts = r.get("points") or [[r["from"][i] + (r["to"][i] - r["from"][i]) * n / max(1, r["count"] - 1) for i in (0, 1)] for n in range(r["count"])]
-            named += [(q, r["label"]) for q in pts]
-    return named, [(b["name"], b["poly"]) for b in s["buildings"]]
+            named += [(turn(q), r["label"]) for q in pts]
+    return named, [(b["name"], [turn(q) for q in b["poly"]]) for b in s["buildings"]]
 
 
 def center(points):

@@ -93,7 +93,7 @@ function sites() {
   const L = picked(), st = $('state').value, cov = D.coverage.find(c => c.state === st);
   $('count').textContent = `${fmt(L.length)} ${L.length === 1 ? 'record' : 'records'}${st ? ' in ' + STATES[st] : ''}`;
   $('statenote').textContent = L.length || !st ? '' : 'The searches found none of this type. That does not mean none exist.' + (cov && cov.note ? ' ' + cov.note : '');
-  $('sites').innerHTML = L.slice(0, shown).map(s => `<li><div><h3>${esc(s.site_name)}</h3>
+  $('sites').innerHTML = L.slice(0, shown).map(s => `<li><div><h3>${esc(s.site_name || s.operator || s.city || STATES[s.state])}</h3>
     <p class="sub"><span class="kind ${s.class}">${KIND[s.class]}</span> · ${esc([s.city, STATES[s.state]].filter(Boolean).join(', '))}${s.facility_type === 'crypto_mine' ? ' · crypto mine' : ''}${s.last_reported ? ' · last reported ' + esc(s.last_reported) : ''}</p>
     <p>${esc(s.summary)}</p>${s.measured ? `<p>Reported reading: ${esc(s.measured)}</p>` : ''}${s.outcome ? `<p>Outcome: ${esc(s.outcome)}</p>` : ''}
     <p class="sub">Evidence: ${s.evidence.map(e => EVIDENCE[e]).join(', ')}. Sources: ${s.sources.map(x => `<a href="${link(x.url)}">${esc(x.publisher)}</a>${x.status === 'verified' ? '' : ' (page not opened)'}`).join(', ')}</p></div>
