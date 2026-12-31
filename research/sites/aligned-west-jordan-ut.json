@@ -136,7 +136,8 @@
     -107,
     -43
    ],
-   "count": 10
+   "count": 10,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 1 southwest unit",
@@ -148,7 +149,8 @@
     -67.5,
     -70.5
    ],
-   "count": 8
+   "count": 8,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 1 southwest unit, row 2",
@@ -160,7 +162,8 @@
     -68.5,
     -87
    ],
-   "count": 8
+   "count": 8,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 1 south unit",
@@ -172,7 +175,8 @@
     30.5,
     -102.5
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 1 south unit, row 2",
@@ -184,7 +188,8 @@
     29.5,
     -117
    ],
-   "count": 9
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -196,7 +201,8 @@
     -14.5,
     -211
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -208,7 +214,8 @@
     -14.5,
     -259
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -220,7 +227,8 @@
     -14.5,
     -325
    ],
-   "count": 9
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -232,7 +240,8 @@
     -0.3,
     -211
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -244,7 +253,8 @@
     -0.3,
     -259
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
   },
   {
    "label": "Building 2 unit",
@@ -256,7 +266,8 @@
     -0.3,
     -325
    ],
-   "count": 9
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
   }
  ],
  "roof": [
@@ -270,7 +281,8 @@
     56.4,
     -462
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit",
@@ -282,7 +294,8 @@
     75.7,
     -462
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit",
@@ -294,7 +307,8 @@
     98.9,
     -462
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit",
@@ -306,7 +320,8 @@
     118.5,
     -462
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit, middle",
@@ -318,7 +333,8 @@
     120,
     -488.5
    ],
-   "count": 10
+   "count": 10,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit, south",
@@ -330,7 +346,8 @@
     98.9,
     -587
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   },
   {
    "label": "Building 3 roof unit, south",
@@ -342,7 +359,8 @@
     118.5,
     -587
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
   }
  ],
  "gens": [
@@ -409,7 +427,8 @@
      103,
      -71.5
     ]
-   ]
+   ],
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 2 generator",
@@ -421,7 +440,8 @@
     20,
     -180
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 2 generator, row 2",
@@ -433,7 +453,8 @@
     20,
     -231
    ],
-   "count": 4
+   "count": 4,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 2 generator, row 3",
@@ -445,7 +466,8 @@
     20,
     -245
    ],
-   "count": 2
+   "count": 2,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 2 generator, row 4",
@@ -457,7 +479,8 @@
     20,
     -351
    ],
-   "count": 9
+   "count": 9,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 3 west generator",
@@ -469,7 +492,8 @@
     22,
     -460
    ],
-   "count": 14
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 3 east generator",
@@ -481,7 +505,8 @@
     151,
     -460
    ],
-   "count": 14
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 3 enclosed generator",
@@ -493,7 +518,8 @@
     148,
     -510
    ],
-   "count": 6
+   "count": 6,
+   "position_basis": "Estimated generator positions in visible yards"
   },
   {
    "label": "Building 3 southeast generator",
@@ -505,7 +531,8 @@
     151,
     -596
    ],
-   "count": 14
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
   }
  ],
  "screens": [
@@ -713,5 +740,29 @@
  ],
  "rotation_deg": 0.0,
  "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-111.96973%2C40.5861%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-111.97132688%2C40.58065401%2C-111.96771911%2C40.58666088&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 800900,
+    "provider": "Salt Lake County",
+    "acquired": "2025-05-01",
+    "native_resolution_m": 0.0762
+   },
+   {
+    "id": 800887,
+    "provider": "Salt Lake County",
+    "acquired": "2025-03-30",
+    "native_resolution_m": 0.0762
+   }
+  ],
+  "note": "The reference views corroborate the main equipment rows and rooftop arrays. Most model positions are evenly spaced along those rows. Equipment ratings, installed counts by phase and operating load remain uncertain.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
  "id": "aligned-west-jordan-ut"
 }

@@ -30,15 +30,17 @@ Complaints do not adjust any model. A modeled level does not confirm or refute a
 
 Five sites were modeled in detail on December 30, 2026. Their inputs, sources and basis for each number are in [research/sites](../research/sites), and `tools/site_model.py` turns them into a model.
 
-| Site | Counted on imagery | Least certain input |
+| Site | Equipment used in the model | Least certain input |
 |---|---|---|
-| Digihost, North Tonawanda NY | 14 container blocks, 26 ft wall | Sound power of a mining container |
+| Digihost, North Tonawanda NY | 14 apparent mining blocks and a reported 26 ft wall | Container stack counts and sound power per block |
 | US Bitcoin, Niagara Falls NY | 26 containers | Sound power of a mining container |
-| Aligned, West Jordan UT | 170 cooling units, 82 generators | Cooling unit model and load |
-| Markley, Lowell MA | 14 cooling towers, 12 chiller groups | Generator positions, background sound |
-| Compass, Leesburg VA | 40 generators; cooling grouped per bay | Fan count; the reported tone is not modeled |
+| Aligned, West Jordan UT | 170 cooling and 82 generator positions estimated from imagery | Cooling unit model, phase and load |
+| Markley, Lowell MA | 14 modeled cooling towers, 12 chiller groups and 21 estimated generator positions | Generator positions and background sound |
+| Compass, Leesburg VA | 40 estimated generator positions and one modeled condenser group per assumed bay | The fan inventory and the reported tone |
 
-No source level was set from a complaint or a reading. No published sound power was found for a mining container, so 107 dB(A) is an estimate that could be 5 dB off either way.
+Mining blocks use an assumed sound power of 107 dB(A), with ±5 dB as a sensitivity assumption. The facility-only model reports screening levels at modeled receivers. Assessing a rule requires the correct receiver location, metric and measurement conditions.
+
+The five model pages link to dated aerial references in Esri World Imagery Wayback and offer the modeled equipment as GeoJSON. The archived images were used for a placement review. The imagery originally used to build the models has no recorded capture date. Export the input geometry with `python3 tools/audit_site_imagery.py overlay <site.json>` and get the archived capture metadata with `python3 tools/audit_site_imagery.py metadata <site.json> --release <id>`. The [equipment imagery skill](../.claude/skills/noise-equipment-imagery/SKILL.md) describes comparison against the source frame and review of placement uncertainty.
 
 Two sites were left out. In Murphy, NC, neither published location shows a mine on aerial imagery. In Parker, CO, the imagery predates the building.
 

@@ -3,6 +3,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -33,6 +34,36 @@ class SiteModel(unittest.TestCase):
             self.assertEqual(data["config"], cfg["config"], sid)
             homes = [(h["x"], h["z"]) for h in data["homes"]]
             self.assertEqual(sorted(homes), sorted((x, z) for _, _, x, z in facts["homes"]), sid)
+
+    def test_published_imagery_review_matches_model_inputs(self):
+        for sid in site_model.ids():
+            with self.subTest(site=sid):
+                site, area = site_model.load(sid)
+                scene, cfg, facts = site_model.model(site, area)
+                review = noise_data.load(ROOT, sid)["imagery_review"]
+                self.assertEqual(review, cfg["imagery_review"] | {"overlay": scene["equipment_overlay"]})
+                self.assertEqual(urlsplit(review["viewer_url"]).hostname, "livingatlas.arcgis.com")
+                self.assertIn(f"active={review['release']}&", review["viewer_url"])
+                self.assertTrue(all(c["acquired"] and c["native_resolution_m"] > 0 for c in review["citations"]))
+                features = review["overlay"]["features"]
+                points = [f for f in features if f["geometry"]["type"] == "Point"]
+                self.assertEqual(len(points), sum(map(len, facts["units"].values())))
+                self.assertEqual(len({f["id"] for f in features}), len(features))
+                self.assertTrue(all(f["properties"]["position_basis"] != "unreviewed" for f in points))
+
+    def test_roof_layout_keeps_sources_and_models_roof_screens(self):
+        for sid in ("markley-lowell-ma", "aligned-west-jordan-ut"):
+            with self.subTest(site=sid):
+                site, _ = site_model.load(sid)
+                data = noise_data.load(ROOT, sid)
+                geometry = data["geometry"]
+                positions = lambda variant: [s for s in geometry[variant]["sources"]["grid"] if s[0] == "drycooler"]
+                self.assertTrue(positions("base"))
+                self.assertEqual(positions("base"), positions("far"))
+                self.assertEqual(positions("base"), positions("inner"))
+                screens = [b for b in geometry["wall"]["barriers"] if b not in geometry["base"]["barriers"]]
+                self.assertIn(site["roof_height_m"] + 3, {b["h"] for b in screens if b["kind"] == "wall"})
+                self.assertNotEqual(data["results"]["grid|wall"]["grid"], data["results"]["grid|base"]["grid"])
 
     def test_covering_a_polygon_stays_inside_its_box(self):
         shape = [[0, 0], [100, 0], [100, 40], [0, 90]]

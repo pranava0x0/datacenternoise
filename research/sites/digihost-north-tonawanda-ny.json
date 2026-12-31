@@ -158,7 +158,8 @@
      161,
      21
     ]
-   ]
+   ],
+   "position_basis": "Center of visible mining block; stacked units unresolved"
   }
  ],
  "transformers": [
@@ -181,7 +182,8 @@
      -40,
      20
     ]
-   ]
+   ],
+   "position_basis": "Estimated location of visible substation equipment"
   }
  ],
  "screens": [
@@ -221,9 +223,9 @@
      0.0
     ]
    ],
-   "basis": "No published sound power for a mining container was found. Estimate: about 500 miners in each container, 75 to 82 dB(A) at 1 m each in maker and seller listings, or about 83 dB(A) sound power at the low end, with half the sound leaving the container: 83 + 27 - 3 = 107 dB(A). It could be 5 dB higher or lower. The quieter case is 10 dB lower, the low end of what container sellers offer. The spectrum is a generic fan shape. Not fitted to any reading at this site.",
+   "basis": "The model assumes 107 dB(A) sound power per mining block with a generic fan spectrum. A sensitivity case can shift this input by ±5 dB; the span is an assumption. The cited T17 sheet lists 82 dB without a weighting or measurement distance. A site-specific miner count, enclosure attenuation and measured block sound power are unavailable. The 97 dB(A) quiet input illustrates a hypothetical 10 dB reduction.",
    "source_urls": [
-    "https://support.bitmain.com/hc/en-us/articles/900000064803-T17-Specifications"
+    "https://support.bitmain.com/hc/en-us/articles/360020445993-T17-Specifications"
    ]
   }
  },
@@ -245,9 +247,9 @@
   "preset": "state-night-50"
  },
  "ordinance": {
-  "text": "North Tonawanda: 50 dB(A) at night (10 p.m. to 7 a.m.) and 55 by day at a residential property, 5 dB stricter for pure tones, as quoted in a 2026 lawsuit. We have not read the city code itself.",
-  "url": "https://www.classaction.org/media/demers-et-al-v-digi-power-x-inc.pdf",
-  "citation": "Federal complaint quoting the city code"
+  "text": "North Tonawanda’s published Chapter 61A specifies 55 dBA by day and 50 dBA at night for receiving residential property or public space, measured at or within the receiving boundary using Fast Lmax. Separate dBC limits apply. Pure tones and impulsive sound lower both limits by 5 dB. The model uses home proxies and broadband facility sound.",
+  "url": "https://ecode360.com/12113125",
+  "citation": "City code, Chapter 61A, § 61A-4 and Table 1"
  },
  "notes": "A crypto mine modeled from outside. Container count and positions come from imagery; the sound level of each container is an estimate. The gas plant and its cooling tower are left out because how often they run now is not published. Police said the site exceeded the 50 dB night limit every night over two weeks in July 2025. That reading was not used to set the model.",
  "config": [
@@ -288,5 +290,23 @@
  ],
  "rotation_deg": 0.0,
  "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-78.85371%2C43.04834%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-78.8546934%2C43.04801433%2C-78.85098106%2C43.04902753&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 944128,
+    "provider": "New York State",
+    "acquired": "2024-04-25",
+    "native_resolution_m": 0.3048
+   }
+  ],
+  "note": "The 14 modeled mining block centers generally align with visible structures. The view cannot resolve a stacked equipment inventory or establish the modeled containers’ sound power or the power plant’s operating hours.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
  "id": "digihost-north-tonawanda-ny"
 }

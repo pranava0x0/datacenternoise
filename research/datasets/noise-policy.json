@@ -11,7 +11,7 @@
    ],
    "why": "{resolved_no} of {heard} complaint sites are still unresolved, and places without a usable limit have little to enforce.",
    "ask": "Set a maximum of 45 to 50 dB(A) from 10 pm to 7 am at any residential property line, measured with the facility at full load.",
-   "model": "At {over_50} of {grid_homes} detailed sites on grid power, the loudest home is modeled above 50 dB(A). {over_55} are above 55, a common county limit. A cap can also be too high to help: near the Niagara Falls crypto mine, the loudest home is modeled at {niagara_peak} dB(A), under the city's 65 dB cap that followed the complaints.",
+   "model": "At {over_50} of {grid_homes} detailed sites on grid power, the loudest included home proxy is modeled above 50 dB(A). {over_55} are above 55 dB(A). At the Niagara Falls mine, the normal-operation estimate reaches {niagara_peak} dB(A) at an included home proxy. Evaluating a property-line rule takes a reading at the required location and under the applicable measurement conditions.",
    "rules": [
     [
      "Henry County, VA: 50 dB(A) at the property line, day and night",

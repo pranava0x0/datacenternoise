@@ -208,8 +208,10 @@ def _mirror(pts):
 
 
 GROUND_COOL = not HOFF.get("chiller", 0.0)                   # coolers at grade move with the plant; roof units stay on the roof
+DRY_HEIGHT = HOFF.get("drycooler", HOFF.get("chiller", 0.0))
+DRY_AT_GRADE = not DRY_HEIGHT
 _NEED = (150 * (len(DIESEL_IT) + len(DIESEL_MECH)) + 100 * len(XFMRS) + 200 * (GR["units"] + GT["units"])
-         + (60 * (len(CHILLERS) + len(DRYCOOLERS)) if GROUND_COOL else 0))   # yard area in m2: unit plus service clearance, rough
+         + 60 * (len(CHILLERS) * GROUND_COOL + len(DRYCOOLERS) * DRY_AT_GRADE))   # yard area in m2: unit plus service clearance, rough
 _W, _H = BX1 - BX0, BZ1 - BZ0
 _dmax = max(10.0, min(_W, _H) / 2 - 20)
 _d = _dmax
@@ -247,9 +249,10 @@ def plant(variant):
     P = dict(diesel=list(DIESEL_IT), mech=MECH_IN_YARD if "courtyard" in f else list(DIESEL_MECH), chiller=list(CHILLERS), dry=list(DRYCOOLERS),
              xfmr=list(XFMRS), recip=list(GAS_RECIP), turb=list(GAS_TURB))
     if "far" in f:
-        P = {k: _mirror(v) for k, v in P.items()}
+        P = {k: _mirror(v) if k != "dry" or DRY_AT_GRADE else v for k, v in P.items()}
     if "inner" in f:
-        keys = ["diesel", "mech", "recip", "turb", "xfmr"] + (["chiller", "dry"] if GROUND_COOL else [])
+        keys = ["diesel", "mech", "recip", "turb", "xfmr"]
+        keys += [key for key, at_grade in (("chiller", GROUND_COOL), ("dry", DRY_AT_GRADE)) if at_grade]
         slots = iter(_yard_slots(sum(len(P[k]) for k in keys)))
         for k in keys:
             P[k] = [next(slots) for _ in P[k]]
@@ -265,6 +268,8 @@ if IS_SITE:
     for _x in LAYOUTS:
         if _x["id"] == "far":
             _x["desc"] = "Generators, coolers and transformers in the half of the campus nearest the homes (%s side) are moved to the other half, mirrored across the middle of the fenced site, so the distance and the other halls stand between them and the homes. The other side gets louder." % dict(W="west", E="east", N="north", S="south")[HOME_SIDE]
+            if DRYCOOLERS and not DRY_AT_GRADE:
+                _x["desc"] = _x["desc"].replace("coolers", "ground-level coolers") + " Roof units stay in place."
         if _x["id"] == "inner":
             _x["desc"] = "Generators, transformers and ground-level coolers gathered into one yard in the middle of the campus, closed in by a ring of buildings as tall as the halls (%d m deep), open to the sky. The halls already on the site stay where they are; this shows what enclosing the plant does, not a redrawn campus. Sources below the roofline get +3 dB for reflections; roof units stay on the roofs." % RING
 if INNER_FITS is False:
@@ -312,7 +317,8 @@ def layout(variant):
     veg, court = list(WOODS), in_yard(variant)
     if "wall" in f:
         groups = [] if court else [(P["diesel"] + P["mech"], 0.0)]
-        groups += [(P["chiller"], HOFF.get("chiller", 0.0)), (P["xfmr"], HOFF.get("xfmr", 0.0)), (P["turb"] if (IS_SITE and CFG.get("turbine_key")) else [], 0.0)]
+        groups += [(P["chiller"], HOFF.get("chiller", 0.0)), (P["dry"], DRY_HEIGHT), (P["xfmr"], HOFF.get("xfmr", 0.0)),
+                   (P["turb"] if (IS_SITE and CFG.get("turbine_key")) else [], 0.0)]
         for pts, hoff in groups:
             for bb in cluster(pts):
                 barriers += ring(*bb, h=(hoff + 3.0) if hoff > 0 else 6.0, off=2.0 if hoff > 0 else 4.0)
@@ -335,10 +341,11 @@ def sources(mode, variant):
     f = flags(variant)
     court = in_yard(variant)
     cool_in = "inner" in f and GROUND_COOL                   # coolers in the central yard also get the reflection gain
+    dry_in = "inner" in f and DRY_AT_GRADE
     xf_in = "inner" in f
     P = plant(variant)
     grade = "quiet" if "quiet" in f else "std"
-    units = [("chiller", p, cool_in) for p in P["chiller"]] + [("drycooler" if "drycooler" in KINDS else "chiller", p, cool_in) for p in P["dry"]] + [("xfmr", p, xf_in) for p in P["xfmr"]]
+    units = [("chiller", p, cool_in) for p in P["chiller"]] + [("drycooler" if "drycooler" in KINDS else "chiller", p, dry_in) for p in P["dry"]] + [("xfmr", p, xf_in) for p in P["xfmr"]]
     if mode == "test" and DIESEL_IT:                         # the same set as built (nearest the west fence), wherever the layout puts it
         i = min(range(len(DIESEL_IT)), key=lambda j: DIESEL_IT[j][0])
         units += [("diesel", P["diesel"][i], court)]
@@ -409,7 +416,10 @@ def side_paths(S, R, pts, others):
         if len(chain) < 3:
             continue
         legs = list(zip(chain, chain[1:]))
-        if any(crossings(a[0], a[1], b[0], b[1], o["pts"]) for a, b in legs for o in others):
+        if any(crossings(a[0], a[1], b[0], b[1], other["pts"])
+               for a, b in legs for other, left, right, bottom, top in others
+               if max(a[0], b[0]) >= left and min(a[0], b[0]) <= right
+               and max(a[1], b[1]) >= bottom and min(a[1], b[1]) <= top):
             continue
         out.append(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in legs))
     return out
@@ -422,8 +432,9 @@ _PREP = [None, []]   # the barrier list in use (held, so ids stay unique) and, p
 def _prepare(barriers):
     if _PREP[0] is not barriers:
         _PREP[0] = barriers
-        _PREP[1] = [(b, min(p[0] for p in b["pts"]), max(p[0] for p in b["pts"]), min(p[1] for p in b["pts"]), max(p[1] for p in b["pts"]),
-                     [o for o in barriers if o is not b]) for b in barriers]
+        boxes = [(b, min(p[0] for p in b["pts"]), max(p[0] for p in b["pts"]),
+                  min(p[1] for p in b["pts"]), max(p[1] for p in b["pts"])) for b in barriers]
+        _PREP[1] = [(*entry, [other for other in boxes if other[0] is not entry[0]]) for entry in boxes]
         _GEO.clear()
     return _PREP[1]
 
@@ -455,10 +466,10 @@ def barrier_loss(sx, sz, sh, rx, rz, dp, d3, b, others):
     cap = 25.0 if e > 0.1 else 20.0
     sides = [math.hypot(L, sh - RX_H) - d3 for L in plan_sides]
     loss = []
+    kmet = math.exp(-math.sqrt(d1 * d2 * d3 / (2 * z)) / 2000) if z > 0 else 1.0
     for i in range(8):
         lam = LAM[i]
         c3 = 1.0 if e <= 0.1 else (1 + (5 * lam / e) ** 2) / (1 / 3 + (5 * lam / e) ** 2)
-        kmet = math.exp(-math.sqrt(d1 * d2 * d3 / (2 * z)) / 2000) if z > 0 else 1.0
         top = min(cap, 10 * math.log10(max(1.0, 3 + 20 / lam * c3 * z * kmet)))
         energy = 10 ** (-top / 10)
         for zs in sides:
@@ -698,7 +709,8 @@ def run_all(jobs, workers=None):
         same.setdefault((frozenset(flags(v) - {"quiet", "night"}), mt, tuple(ms)), []).append(v)
     same = [(tuple(vs), mt, ms) for (_, mt, ms), vs in same.items()]
     n = workers or os.cpu_count() or 4
-    bands = max(1, min(NZ, -(-3 * n // max(1, len(same)))))
+    # Smaller bands keep the worker pool busy when some scenarios have many more screened paths.
+    bands = max(1, min(NZ, -(-24 * n // max(1, len(same)))))
     edges = [round(NZ * k / bands) for k in range(bands + 1)]
     tasks = [(vs, mt, ms, ("rows", edges[k], edges[k + 1])) for vs, mt, ms in same for k in range(bands) if edges[k + 1] > edges[k]]
     tasks += [(vs, mt, ms, ("points",)) for vs, mt, ms in same]
@@ -776,6 +788,8 @@ if __name__ == "__main__":
             "Octave-band shapes are typical ones, not from datasheets, so the dB(C) figures and the barrier results at low frequency are rougher than the dB(A) totals.",
         ],
     )
+    if CFG.get("imagery_review"):
+        out["imagery_review"] = {**CFG["imagery_review"], "overlay": T["equipment_overlay"]}
     noise_data.write(ROOT, TWIN, out)
     stale = os.path.join(ROOT, "data", "noise-%s.json" % TWIN)      # the old duplicate copy, if a checkout still has one
     if os.path.exists(stale):

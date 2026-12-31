@@ -166,7 +166,8 @@
      -33.5,
      -0.3
     ]
-   ]
+   ],
+   "position_basis": "Center of visible mining block; equipment inventory unknown"
   },
   {
    "label": "South container",
@@ -203,7 +204,8 @@
      27.9,
      -71.7
     ]
-   ]
+   ],
+   "position_basis": "Center of visible mining block; equipment inventory unknown"
   }
  ],
  "screens": [
@@ -243,9 +245,9 @@
      0.0
     ]
    ],
-   "basis": "No published sound power for a mining container was found. Estimate: about 500 miners in each container, 75 to 82 dB(A) at 1 m each in maker and seller listings, or about 83 dB(A) sound power at the low end, with half the sound leaving the container: 83 + 27 - 3 = 107 dB(A). It could be 5 dB higher or lower. The quieter case is 10 dB lower, the low end of what container sellers offer. The spectrum is a generic fan shape. Not fitted to any reading at this site.",
+   "basis": "The model assumes 107 dB(A) sound power per mining block with a generic fan spectrum. A sensitivity case can shift this input by ±5 dB; the span is an assumption. The cited T17 sheet lists 82 dB without a weighting or measurement distance. A site-specific miner count, enclosure attenuation and measured block sound power are unavailable. The 97 dB(A) quiet input illustrates a hypothetical 10 dB reduction.",
    "source_urls": [
-    "https://support.bitmain.com/hc/en-us/articles/900000064803-T17-Specifications"
+    "https://support.bitmain.com/hc/en-us/articles/360020445993-T17-Specifications"
    ]
   }
  },
@@ -263,13 +265,13 @@
   "night"
  ],
  "default_limit": {
-  "dba": 65,
+  "dba": 50,
   "preset": "custom"
  },
  "ordinance": {
-  "text": "Niagara Falls: a zoning overlay caps noise from high-energy users at 65 dB at the nearest home's property line, and the 2023 settlement uses the same number. In 2022 the mayor described 40 to 50 dB limits near homes. We have not read the ordinance itself.",
-  "url": "https://www.yahoo.com/news/falls-planning-board-considers-recommending-035900159.html",
-  "citation": "Niagara Gazette via Yahoo"
+  "text": "A 2025 city planning packet for a separate project describes the adopted 2022 high-energy-use overlay thresholds as 40 dBA on nights and weekends and 50 dBA otherwise at the nearest residentially zoned property, plus 65 dBA at any property line. Which rule or settlement applies to this mine requires a site-specific check. The map uses 50 dBA as a screening reference.",
+  "url": "https://cms3.revize.com/revize/niagarafallsny/Documents/Government/Department/Planning%20And%20Environmental/Planning%20Board/2025/PB%20Packet%20FOR%20WEB%2020250409.pdf#page=73",
+  "citation": "City planning packet, April 9, 2025, p. 73 (PDF page)"
  },
  "notes": "A crypto mine modeled from outside. Container count and positions come from imagery; the sound level of each container is an estimate. The operator said mining orders at the site end on December 31, 2026; what follows is not published. Buildings on the nearby chemical plants are not counted as homes.",
  "config": [
@@ -308,5 +310,23 @@
  ],
  "rotation_deg": -6.5,
  "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-79.03082%2C43.0821%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-79.03155796%2C43.08139437%2C-79.03005744%2C43.08304084&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 944129,
+    "provider": "New York State",
+    "acquired": "2024-04-25",
+    "native_resolution_m": 0.3048
+   }
+  ],
+  "note": "The 26 modeled mining block centers generally align with visible structures. Their contents, sound power and duty cycle are estimated or unknown.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
  "id": "us-bitcoin-niagara-falls-ny"
 }
