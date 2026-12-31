@@ -84,7 +84,7 @@ const picked = () => D.sites.filter(s => (!$('state').value || s.state === $('st
 function level(s) {
   const range = s.home_dba && `<b>${s.home_dba[1]}</b> dB(A) at the loudest home, typical<br>${s.home_dba[0]} to ${s.home_dba[2]} across equipment settings; nearest home ${fmt(s.nearest_home_m)} m`;
   const caveat = s.fits && s.fits !== 'yes' ? '<br>Fits this complaint? ' + esc(s.fits[0].toUpperCase() + s.fits.slice(1)) + '.' : '';
-  if (s.model === 'full_model') return (s.full_model_dba ? `<b>${s.full_model_dba}</b> dB(A) at the loudest home, detailed model` : 'Detailed model available') + caveat + `<br><a href="noise.html?twin=${esc(s.twin)}">Open the site model</a>`;
+  if (s.model === 'full_model') return (s.full_model_dba ? `<b>${s.full_model_dba}</b> dB(A) at the loudest home, detailed model` : 'Detailed model available') + `<br><a href="noise.html?twin=${esc(s.twin)}">Open the site model</a>`;
   if (s.model === 'screened') return range + caveat;
   return {no_home: 'Not modeled: the map data shows no home within 1.5 km.', no_footprint: 'Not modeled: no building outline mapped here yet.', not_located: 'Not modeled: only the town is known.', general: 'Not modeled: no single site.'}[s.model];
 }
