@@ -8,7 +8,7 @@ Reads research/datasets/noise-complaints.json (tools/complaint_records.py), data
 (tools/screen_national.py) and the place labels in viz/results-layout.js. Standard library only.
 
 How each complaint site is modeled, best available first:
-  full_model    the site has a detailed model here (viz/noise.html); its loudest-home level is shown where the screen lists one
+  full_model    the site has a detailed model here (viz/noise.html); its loudest-home level in normal running is shown
   screened      the complaint's own coordinates fall on a screened campus, so it gets the footprint screen's low, typical and
                 high level at the loudest home
   no_home       on a screened campus, but OpenStreetMap shows no home candidate within 1.5 km, so there is no level to report
@@ -26,6 +26,8 @@ import os
 import re
 import statistics
 import sys
+
+import noise_data
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEAR_M = 500            # "near homes": a home building within this distance of a campus building
@@ -143,10 +145,17 @@ def queue(sites):
     return sorted(todo, key=lambda s: (min(STRENGTH.index(e) for e in s["evidence"]), -len(s["evidence"]), s["location_precision"] not in ("site", "street"), s["id"]))
 
 
+def loudest(twin):
+    """Highest modeled home in the current site model, normal running. A model with only a generator test has none."""
+    results = noise_data.load(ROOT, twin)["results"]
+    case = next((results[k] for k in ("grid|base", "gas_turbine|base") if k in results), None)
+    return max(case["homes"]) if case and case["homes"] else None
+
+
 def build():
     complaints, national = load("research", "datasets", "noise-complaints.json"), load("data", "noise-national.json")
     campuses = national["campuses"]
-    full = {c["twin"]: c.get("full_model_dba") for c in national["checks"]}
+    full = {twin: loudest(twin) for twin in FULL_MODELS.values()}
     sites = [site(r, campuses, full) for r in complaints["records"]]
     by_campus = {}
     for s in sites:
