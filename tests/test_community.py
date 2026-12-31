@@ -72,17 +72,18 @@ assert.deepEqual(options(invalid,'grid'),[]);
 const out = {};
 global.window={};
 for (const id of JSON.parse(process.argv[1])) {
-  require('./data/noise-'+id+'.js');
+  const kept='./research/study-data/noise-'+id+'.js';
+  require(require('fs').existsSync(kept) ? kept : './data/noise-'+id+'.js');
   const n=window.NOISE;
   for(const m of n.modes) out[id+'|'+m.id]=options(n,m.id);
 }
 console.log(JSON.stringify(out));
 """
-        twins = noise_data.twins(ROOT)
+        twins = noise_data.studied(ROOT)
         observed = json.loads(subprocess.check_output(['node', '-e', js, json.dumps(twins)], cwd=ROOT))
         compared = alternate = 0
         for tid in twins:
-            data = json.loads(Path(noise_data.path(ROOT, tid)).read_text().removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
+            data = json.loads(Path(noise_data.study_path(ROOT, tid)).read_text().removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
             for key in data['results']:
                 if '@' in key:
                     self.assertRegex(key, r'^[a-z_]+\|base@(hard|lbnl)$')

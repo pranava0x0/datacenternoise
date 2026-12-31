@@ -74,10 +74,11 @@ def spectrum(shape, lwa):
 
 
 # ---------------------------------------------------------------- site geometry from the twin
-js = open(os.path.join(ROOT, "twins", TWIN, "out", "scene.js")).read()
+TWINS = os.environ.get("NOISE_TWINS") or os.path.join(ROOT, "twins")   # tools/site_model.py points this at its own inputs
+js = open(os.path.join(TWINS, TWIN, "out", "scene.js")).read()
 T = json.loads(js[js.index("{"):js.rindex("}") + 1])
 TIX = {t["key"]: i for i, t in enumerate(T["types"])}
-CFG = json.load(open(os.path.join(ROOT, "twins", TWIN, "noise.json")))
+CFG = json.load(open(os.path.join(TWINS, TWIN, "noise.json")))
 for _k, _v in CFG.get("kind_overrides", {}).items():          # a site's own source level, e.g. roof exhaust fans instead of chillers
     KINDS[_k] = dict(KINDS[_k], **_v)
 KEYS = CFG["keys"]
@@ -207,8 +208,10 @@ def _mirror(pts):
 
 
 GROUND_COOL = not HOFF.get("chiller", 0.0)                   # coolers at grade move with the plant; roof units stay on the roof
+DRY_HEIGHT = HOFF.get("drycooler", HOFF.get("chiller", 0.0))
+DRY_AT_GRADE = not DRY_HEIGHT
 _NEED = (150 * (len(DIESEL_IT) + len(DIESEL_MECH)) + 100 * len(XFMRS) + 200 * (GR["units"] + GT["units"])
-         + (60 * (len(CHILLERS) + len(DRYCOOLERS)) if GROUND_COOL else 0))   # yard area in m2: unit plus service clearance, rough
+         + 60 * (len(CHILLERS) * GROUND_COOL + len(DRYCOOLERS) * DRY_AT_GRADE))   # yard area in m2: unit plus service clearance, rough
 _W, _H = BX1 - BX0, BZ1 - BZ0
 _dmax = max(10.0, min(_W, _H) / 2 - 20)
 _d = _dmax
@@ -246,9 +249,10 @@ def plant(variant):
     P = dict(diesel=list(DIESEL_IT), mech=MECH_IN_YARD if "courtyard" in f else list(DIESEL_MECH), chiller=list(CHILLERS), dry=list(DRYCOOLERS),
              xfmr=list(XFMRS), recip=list(GAS_RECIP), turb=list(GAS_TURB))
     if "far" in f:
-        P = {k: _mirror(v) for k, v in P.items()}
+        P = {k: _mirror(v) if k != "dry" or DRY_AT_GRADE else v for k, v in P.items()}
     if "inner" in f:
-        keys = ["diesel", "mech", "recip", "turb", "xfmr"] + (["chiller", "dry"] if GROUND_COOL else [])
+        keys = ["diesel", "mech", "recip", "turb", "xfmr"]
+        keys += [key for key, at_grade in (("chiller", GROUND_COOL), ("dry", DRY_AT_GRADE)) if at_grade]
         slots = iter(_yard_slots(sum(len(P[k]) for k in keys)))
         for k in keys:
             P[k] = [next(slots) for _ in P[k]]
@@ -264,6 +268,8 @@ if IS_SITE:
     for _x in LAYOUTS:
         if _x["id"] == "far":
             _x["desc"] = "Generators, coolers and transformers in the half of the campus nearest the homes (%s side) are moved to the other half, mirrored across the middle of the fenced site, so the distance and the other halls stand between them and the homes. The other side gets louder." % dict(W="west", E="east", N="north", S="south")[HOME_SIDE]
+            if DRYCOOLERS and not DRY_AT_GRADE:
+                _x["desc"] = _x["desc"].replace("coolers", "ground-level coolers") + " Roof units stay in place."
         if _x["id"] == "inner":
             _x["desc"] = "Generators, transformers and ground-level coolers gathered into one yard in the middle of the campus, closed in by a ring of buildings as tall as the halls (%d m deep), open to the sky. The halls already on the site stay where they are; this shows what enclosing the plant does, not a redrawn campus. Sources below the roofline get +3 dB for reflections; roof units stay on the roofs." % RING
 if INNER_FITS is False:
@@ -311,7 +317,8 @@ def layout(variant):
     veg, court = list(WOODS), in_yard(variant)
     if "wall" in f:
         groups = [] if court else [(P["diesel"] + P["mech"], 0.0)]
-        groups += [(P["chiller"], HOFF.get("chiller", 0.0)), (P["xfmr"], HOFF.get("xfmr", 0.0)), (P["turb"] if (IS_SITE and CFG.get("turbine_key")) else [], 0.0)]
+        groups += [(P["chiller"], HOFF.get("chiller", 0.0)), (P["dry"], DRY_HEIGHT), (P["xfmr"], HOFF.get("xfmr", 0.0)),
+                   (P["turb"] if (IS_SITE and CFG.get("turbine_key")) else [], 0.0)]
         for pts, hoff in groups:
             for bb in cluster(pts):
                 barriers += ring(*bb, h=(hoff + 3.0) if hoff > 0 else 6.0, off=2.0 if hoff > 0 else 4.0)
@@ -334,10 +341,11 @@ def sources(mode, variant):
     f = flags(variant)
     court = in_yard(variant)
     cool_in = "inner" in f and GROUND_COOL                   # coolers in the central yard also get the reflection gain
+    dry_in = "inner" in f and DRY_AT_GRADE
     xf_in = "inner" in f
     P = plant(variant)
     grade = "quiet" if "quiet" in f else "std"
-    units = [("chiller", p, cool_in) for p in P["chiller"]] + [("drycooler" if "drycooler" in KINDS else "chiller", p, cool_in) for p in P["dry"]] + [("xfmr", p, xf_in) for p in P["xfmr"]]
+    units = [("chiller", p, cool_in) for p in P["chiller"]] + [("drycooler" if "drycooler" in KINDS else "chiller", p, dry_in) for p in P["dry"]] + [("xfmr", p, xf_in) for p in P["xfmr"]]
     if mode == "test" and DIESEL_IT:                         # the same set as built (nearest the west fence), wherever the layout puts it
         i = min(range(len(DIESEL_IT)), key=lambda j: DIESEL_IT[j][0])
         units += [("diesel", P["diesel"][i], court)]
@@ -408,7 +416,10 @@ def side_paths(S, R, pts, others):
         if len(chain) < 3:
             continue
         legs = list(zip(chain, chain[1:]))
-        if any(crossings(a[0], a[1], b[0], b[1], o["pts"]) for a, b in legs for o in others):
+        if any(crossings(a[0], a[1], b[0], b[1], other["pts"])
+               for a, b in legs for other, left, right, bottom, top in others
+               if max(a[0], b[0]) >= left and min(a[0], b[0]) <= right
+               and max(a[1], b[1]) >= bottom and min(a[1], b[1]) <= top):
             continue
         out.append(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in legs))
     return out
@@ -421,8 +432,9 @@ _PREP = [None, []]   # the barrier list in use (held, so ids stay unique) and, p
 def _prepare(barriers):
     if _PREP[0] is not barriers:
         _PREP[0] = barriers
-        _PREP[1] = [(b, min(p[0] for p in b["pts"]), max(p[0] for p in b["pts"]), min(p[1] for p in b["pts"]), max(p[1] for p in b["pts"]),
-                     [o for o in barriers if o is not b]) for b in barriers]
+        boxes = [(b, min(p[0] for p in b["pts"]), max(p[0] for p in b["pts"]),
+                  min(p[1] for p in b["pts"]), max(p[1] for p in b["pts"])) for b in barriers]
+        _PREP[1] = [(*entry, [other for other in boxes if other[0] is not entry[0]]) for entry in boxes]
         _GEO.clear()
     return _PREP[1]
 
@@ -454,10 +466,10 @@ def barrier_loss(sx, sz, sh, rx, rz, dp, d3, b, others):
     cap = 25.0 if e > 0.1 else 20.0
     sides = [math.hypot(L, sh - RX_H) - d3 for L in plan_sides]
     loss = []
+    kmet = math.exp(-math.sqrt(d1 * d2 * d3 / (2 * z)) / 2000) if z > 0 else 1.0
     for i in range(8):
         lam = LAM[i]
         c3 = 1.0 if e <= 0.1 else (1 + (5 * lam / e) ** 2) / (1 / 3 + (5 * lam / e) ** 2)
-        kmet = math.exp(-math.sqrt(d1 * d2 * d3 / (2 * z)) / 2000) if z > 0 else 1.0
         top = min(cap, 10 * math.log10(max(1.0, 3 + 20 / lam * c3 * z * kmet)))
         energy = 10 ** (-top / 10)
         for zs in sides:
@@ -617,9 +629,12 @@ def run(job):
 def _energies(rx, rz, srcs, barriers, veg, method):
     """A- and C-weighted energy of each source part at one point (the terms level() sums)."""
     _GEO.clear()
-    out = []
+    out, terms, adj = [], {}, METHODS[method]["adj"]
     for src in srcs:
-        lp = path_terms(rx, rz, src, barriers, veg, method)["lp"]
+        # sources at one position differ only in sound power, so the path is worked out once and lp summed in path_terms()'s order
+        t = terms.get(src[1:4]) or terms.setdefault(src[1:4], path_terms(rx, rz, src, barriers, veg, method))
+        lw = src[4]
+        lp = [lw[i] + t["dom"] + adj - t["div"] - t["atm"][i] - t["gb"][i] - t["fol"][i] for i in range(8)]
         out.append((sum(10 ** ((lp[i] + AW[i]) / 10) for i in range(8)), sum(10 ** ((lp[i] + CW[i]) / 10) for i in range(8))))
     return out
 
@@ -637,11 +652,12 @@ def _combine(E, idx, kinds):
 
 
 def run_group(job):
-    """All operating cases of one variant at once, for a band of grid rows or for the listening points.
+    """All operating cases of variants that share a geometry, for a band of grid rows or for the listening points.
     The geometry is worked out once per source position and shared by every case; levels match run() exactly."""
-    variant, method, modes, part = job
-    barriers, veg, _ = layout(variant)
-    per_mode = {m: sources(m, variant) for m in modes}
+    variants, method, modes, part = job
+    barriers, veg, _ = layout(variants[0])
+    modes = [(m, v) for v in variants for m in modes]
+    per_mode = {(m, v): sources(m, v) for m, v in modes}
     U, at, idx = [], {}, {}
     for m, srcs in per_mode.items():
         idx[m] = []
@@ -663,7 +679,7 @@ def run_group(job):
                     cells[m].append(GCH[max(0, min(len(GCH) - 1, round(_combine(E, idx[m], kinds)[0]) - GLO))])
         for m in modes:
             out[m]["grid"] = "".join(cells[m])
-        return variant, method, part, out
+        return variants, method, part, out
     rec_e = [pt(r["x"], r["z"]) for r in RECEIVERS]
     prof_e = {side: [pt(x0 + dx * dd, z0 + dz * dd) for dd in PROFILE_D] for side, (dx, dz, x0, z0) in PROFILE_DIRS.items()}
     home_e = [pt(hx, hz) for hx, hz, _ in HOMES]
@@ -677,7 +693,7 @@ def run_group(job):
                       profiles={side: [round(_combine(E, idx[m], kinds)[0], 1) for E in es] for side, es in prof_e.items()},
                       homes=[round(_combine(E, idx[m], kinds)[0], 1) for E in home_e],
                       home_kinds=[_combine(E, idx[m], kinds)[2] for E in home_e[:3]])
-    return variant, method, part, out
+    return variants, method, part, out
 
 
 def run_all(jobs, workers=None):
@@ -687,15 +703,22 @@ def run_all(jobs, workers=None):
     for j in jobs:
         mode, variant, method = j if len(j) == 3 else (j[0], j[1], "iso")
         want.setdefault((variant, method), []).append(mode)
+    # quieter units and slower fans change only sound power, so those variants are computed together
+    same = {}
+    for (v, mt), ms in want.items():
+        same.setdefault((frozenset(flags(v) - {"quiet", "night"}), mt, tuple(ms)), []).append(v)
+    same = [(tuple(vs), mt, ms) for (_, mt, ms), vs in same.items()]
     n = workers or os.cpu_count() or 4
-    bands = max(1, min(NZ, -(-3 * n // max(1, len(want)))))
+    # Smaller bands keep the worker pool busy when some scenarios have many more screened paths.
+    bands = max(1, min(NZ, -(-24 * n // max(1, len(same)))))
     edges = [round(NZ * k / bands) for k in range(bands + 1)]
-    tasks = [(v, mt, tuple(ms), ("rows", edges[k], edges[k + 1])) for (v, mt), ms in want.items() for k in range(bands) if edges[k + 1] > edges[k]]
-    tasks += [(v, mt, tuple(ms), ("points",)) for (v, mt), ms in want.items()]
+    tasks = [(vs, mt, ms, ("rows", edges[k], edges[k + 1])) for vs, mt, ms in same for k in range(bands) if edges[k + 1] > edges[k]]
+    tasks += [(vs, mt, ms, ("points",)) for vs, mt, ms in same]
     parts = {}
     with Pool(n) as pool:
-        for done_n, (v, mt, part, out) in enumerate(pool.imap_unordered(run_group, tasks), 1):
-            parts[(v, mt, part)] = out
+        for done_n, (vs, mt, part, out) in enumerate(pool.imap_unordered(run_group, tasks), 1):
+            for v in vs:
+                parts[(v, mt, part)] = {m: r for (m, v_), r in out.items() if v_ == v}
             if done_n % max(1, len(tasks) // 20) == 0 or done_n == len(tasks):
                 print("  %d/%d pieces" % (done_n, len(tasks)), flush=True)
     results = {}
@@ -735,7 +758,8 @@ if __name__ == "__main__":
         provenance=[
             dict(item="Propagation equations and tables", value="ISO 9613-2:1996: spreading, Table 2 air absorption at 10 C and 70% humidity, eq. 10 ground effect with eq. 11 D_omega, eq. 14 barrier loss, Annex A Table A.1 foliage",
                  source="Checked against the text of the standard on 2026-11-16 (a copy filed in South Dakota PUC docket EL19-003)", confidence="confirmed"),
-            dict(item="Equipment positions, building and fence", value="From the twin's 3D model (scene.js)", source="The twin's design script; see each twin's confidence tags for which positions are published and which are estimated", confidence="estimate"),
+            dict(item="Equipment positions, building and fence", confidence="estimate",
+                 **(CFG.get("positions") or dict(value="From the twin's 3D model (scene.js)", source="The twin's design script; see each twin's confidence tags for which positions are published and which are estimated"))),
             dict(item="Source sound power per unit",
                  value="See the equipment table for standard and quiet scenarios.",
                  source="Catalogue averages, filed model inputs and engineering estimates. Equipment selection and site overrides affect the assumed sound power.",
@@ -764,6 +788,8 @@ if __name__ == "__main__":
             "Octave-band shapes are typical ones, not from datasheets, so the dB(C) figures and the barrier results at low frequency are rougher than the dB(A) totals.",
         ],
     )
+    if CFG.get("imagery_review"):
+        out["imagery_review"] = {**CFG["imagery_review"], "overlay": T["equipment_overlay"]}
     noise_data.write(ROOT, TWIN, out)
     stale = os.path.join(ROOT, "data", "noise-%s.json" % TWIN)      # the old duplicate copy, if a checkout still has one
     if os.path.exists(stale):

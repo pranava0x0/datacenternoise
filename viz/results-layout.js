@@ -99,7 +99,7 @@
         </section>
         <section data-view="place">
           <div class="rg-kicker">Fictional example · No site data</div>
-          <h3>Do the two numbers agree?</h3>
+          <h3>Comparing the two numbers</h3>
           <svg class="rg-plot" viewBox="0 0 316 105" aria-hidden="true">
             <path fill="#35706a" d="M0 75Q140 50 316 71V105H0Z"/>
             <path fill="#9ee8d6" d="M8 74V42H19V34H37V42H48V34H66V42H77V74Z"/>
@@ -120,7 +120,7 @@
         </section>
         <section data-view="rules">
           <div class="rg-kicker">Examples only · Check your local permit</div>
-          <h3>What does the rule count?</h3>
+          <h3>What the rule counts</h3>
           <div class="rg-switch" role="group" aria-label="Criteria examples">
             <button type="button" data-rule="hours">Hours</button>
             <button type="button" data-rule="tone">Tone</button>
@@ -190,6 +190,8 @@
     const target = document.getElementById(location.hash.slice(1));
     if (!target) return;
     for(let p=target;p;p=p.parentElement) if(p.tagName==='DETAILS') p.open=true;
+    const panel=target.closest('[role=tabpanel][hidden]');
+    if(panel) document.getElementById(panel.getAttribute('aria-labelledby'))?.click();
     target.scrollIntoView({block:'start'});
   }
   addEventListener('hashchange',reveal);
@@ -218,7 +220,8 @@
   const countyOf = {'dowagiac-mi':'Cass','related-oracle-saline-mi':'Washtenaw',
     'microsoft-fairwater-mount-pleasant':'Racine','great-oak-aws-manassas':'Prince William','vantage-va2':'Loudoun',
     'aws-new-carlisle-in':'St. Joseph','stargate-abilene-tx':'Taylor','xai-southaven-colonial-hills':'DeSoto',
-    'marathon-granbury-tx':'Hood','dataone-vineland':'Cumberland','cyrusone-chandler-az':'Maricopa'};
+    'marathon-granbury-tx':'Hood','digihost-north-tonawanda-ny':'Niagara','us-bitcoin-niagara-falls-ny':'Niagara',
+    'aligned-west-jordan-ut':'Salt Lake','markley-lowell-ma':'Middlesex','compass-leesburg-va':'Loudoun','dataone-vineland':'Cumberland','cyrusone-chandler-az':'Maricopa'};
   const caseRegions = {'Saline Township':'Washtenaw County','New Albany':'Franklin County Licking County'};
   const examples = {'amd-helios-rd121':'Schneider RD121 · AMD Helios', 'gb300-nvl72-hall':'NVIDIA GB300 NVL72',
     'schneider-rd115-rapidscale':'Schneider RD115 RapidScale','vertiv-027':'Vertiv reference design 027',
@@ -227,15 +230,20 @@
     choices.push({title, subtitle, search:norm([title,subtitle,tags].join(' ')), target, kind, item});
   }
   const models = new Map(national.checks.map(r=>[r.twin,r]));
+  // Sites modeled after the national screen was saved.
+  for (const s of window.NOISE_PAGES?.sites || []) if (!models.has(s.twin)) models.set(s.twin,{twin:s.twin,title:s.place+', '+s.state,operator:s.operator});
+  const modelled = [...new Set([...national.modelled,...models.keys()])];
   for (const c of cases) {
     const m = models.get(c.twin);
     add(c.place+', '+c.state, c.operator, [c.kind,caseRegions[c.place],m?.title,m?.screen_campus,c.twin,countyOf[c.twin] ? countyOf[c.twin]+' County' : ''].join(' '),
         m ? studyUrl(c.twin) : slug(c), m ? 'Site model' : 'Report', c);
   }
   for (const m of models.values()) {
-    if (!cases.some(c=>c.twin===m.twin)) add(m.title.split(/:| — /)[0], 'Site study', m.twin+' '+(countyOf[m.twin] ? countyOf[m.twin]+' County' : ''), studyUrl(m.twin), 'Site model', m);
+    if (!cases.some(c=>c.twin===m.twin)) add(m.title.split(/:| — /)[0], 'Site study', m.twin+' '+(m.operator||'')+' '+(countyOf[m.twin] ? countyOf[m.twin]+' County' : ''), studyUrl(m.twin), 'Site model', m);
   }
   for(const [id,name] of Object.entries(examples)) add(name,'Reference design',id,studyUrl(id),'Example',{twin:id});
+  for (const a of window.NOISE_PAGES?.areas.areas || [])
+    add(a.place, 'Local noise rule · '+a.headline, a.state+' ordinance rule limit '+(a.source_level||''), 'noise-overview.html?place='+a.slug+'#ordinances', 'Rule', {});
   if (studying) {
     const design = document.getElementById('plan-design');
     if (design) {
@@ -252,7 +260,7 @@
     local.innerHTML='<a href="'+safe(source || '#sitecard')+'">'+safe(note)+(source?' ↗':' →')+'</a>';
     const picker=document.getElementById('twinsel');
     if(!picker.options.length){
-      picker.innerHTML=national.modelled.map(id=>'<option value="'+safe(id)+'">'+safe(examples[id] || models.get(id)?.title || id)+'</option>').join('');
+      picker.innerHTML=modelled.map(id=>'<option value="'+safe(id)+'">'+safe(examples[id] || models.get(id)?.title || id)+'</option>').join('');
       picker.value=twin || 'gb300-nvl72-hall';
       picker.onchange=()=>location.href=studyUrl(picker.value);
     }
@@ -314,8 +322,18 @@
   #community .harbor {background:#103f43;color:#fff;border-radius:18px;padding:26px 32px 28px;position:relative;isolation:isolate;overflow:hidden;}
   #community .sky {position:absolute;right:0;bottom:0;width:48%;z-index:-1;max-height:100%}
   #community .eyebrow {font-size:11px;letter-spacing:.15em;font-weight:700;color:#9ee8d6;text-transform:uppercase}
-  #community h1 {font:500 clamp(32px,4.5vw,54px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:9px 0 12px;color:#fff}
+  #community h1 {font:500 clamp(32px,3.6vw,44px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:9px 0 12px;color:#fff}
   #community .harbor p {margin:0 0 16px;max-width:50%;color:#e0f2ed;font-size:15px}
+  .paths {display:flex;gap:4px;background:var(--panel,var(--surface));border:1px solid var(--line);border-radius:12px;padding:4px;max-width:560px;margin-bottom:10px}
+  .paths a {flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 8px;border-radius:9px;color:var(--ink,var(--text));text-decoration:none;font-weight:600;font-size:14px;line-height:1.15}
+  .paths a[aria-current] {background:#103f43;color:#fff}
+  .paths a:focus-visible {outline:3px solid var(--green);outline-offset:-3px}
+  #community .ways {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  #community .ways a {display:block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none}
+  #community .ways a:hover {border-color:var(--green)}
+  #community .ways strong {display:block;font-size:16px;letter-spacing:-.015em;color:var(--green)}
+  #community .ways span {font-size:13px;color:var(--csub)}
+  #community .place em b {display:block;font:500 26px/1 Georgia,serif;text-align:right}
   #community .finder {position:relative;max-width:600px;display:flex;align-items:center;background:var(--paper);color:var(--cink);border:1px solid var(--line);border-radius:10px;}
   #community .finder svg {margin-left:14px;flex-shrink:0}
   #community .finder input {font:inherit;font-size:16px;min-width:0;width:100%;background:none;color:inherit;border:none;padding:10px;min-height:48px}
@@ -352,7 +370,7 @@
     #community .sky {top:32px;width:40%}
     #community .harbor:has(input:not(:placeholder-shown)) :is(.sky,p,h1,.eyebrow) {display:none}
     #community .harbor:has(input:not(:placeholder-shown)) {padding:8px}
-     #community .place strong {font-size:15px}
+     #community .place strong {font-size:15px} #community .place {padding:8px 12px} #community .cards {gap:7px} #community .place em b {font-size:23px}
     #community .place small {font-size:12px} #community .finder input {letter-spacing:-.03em;padding:8px}
     #community .finder svg {margin-left:9px} #community .tools {gap:0 14px;font-size:13px} }
   `;
@@ -368,12 +386,19 @@
     <path fill="#ffe8bc" d="M278 184v-40l31-26 31 26v40m18 0v-55l39-31 39 31v55"/>
     <path fill="#103f43" d="M269 148l40-36 40 36h-12l-28-24-28 24zm78-16 50-43 50 43h-14l-36-31-36 31zm-54 24h11v14h-11zm24 0h10v28h-10zm57-14h15v17h-15zm26 0h18v42h-18z"/>
     <path fill="#0c363a" d="M0 210q95-34 227-26t253-13v39"/><g fill="#278375"><path d="M218 183l23-77 23 77m166-3 22-97 24 97"/><circle cx="264" cy="163" r="18"/></g></svg>`;
-  const library = '<details><summary>All '+national.modelled.length+' full models</summary><div class="cards">'+
-    national.modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
+  const library = '<details><summary>All '+modelled.length+' full models</summary><div class="cards">'+
+    modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
   const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
-  const chosen=choices.find(r=>!r.target.startsWith('noise.html?')&&r.target===url.searchParams.get('area'));
-  host.innerHTML = (studying || chosen ? '<div class="short">'+finder+'</div>' :
-    '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Find your community</h1><p>Explore local reports, modeled sound and ways to reduce it.</p>'+finder+'</div>') +
+  const chosen=choices.find(r=>!/^noise(-overview)?\.html\?/.test(r.target)&&r.target===url.searchParams.get('area'));
+  // The page-data file is optional here, so the search still works without it.
+  const pages = window.NOISE_PAGES, facts = pages?.metrics;
+  const mapped = new Map((pages?.sites || []).map(s=>[s.twin,s]));
+  const paths = '<nav class="paths" aria-label="Noise site"><a href="noise.html"'+(site?' aria-current="page"':'')+'>Check a site</a><a href="noise-overview.html">Understand</a><a href="noise-policy.html">Take action</a></nav>';
+  const ways = '<div class="ways"><a href="noise-overview.html"><strong>Understand the noise</strong><span>'+
+    (facts?facts.heard+' complaint sites, modeling, ordinances, setbacks':'Complaints, models, ordinances and setbacks')+'</span></a>'+
+    '<a href="noise-policy.html"><strong>Change the rules</strong><span>'+(pages?pages.actions.length+' policy actions with evidence':'Policy actions with evidence')+'</span></a></div>';
+  host.innerHTML = (studying || chosen || !site ? paths : '') + (studying || chosen ? '<div class="short">'+finder+'</div>' :
+    '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Find a data center</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>'+(site?ways:'')) +
     '<div id="places-found"></div><div id="lookup-foot">'+(studying?'':tools+library)+
     '<details><summary>Search coverage &amp; map sources</summary><p>Search '+national.campuses.length+' US campuses, '+cases.length+' reports and '+models.size+' local models. Results use names, approximate counties and up to three nearby Census places within 20 km of each campus center. A nearby place may lie outside the county. A match does not establish exposure. Missing results mean coverage is incomplete.</p>' +
     '<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">US Census Gazetteer</a> · <a href="https://github.com/topojson/us-atlas">US Atlas</a></p></details></div>';
@@ -381,6 +406,14 @@
   if (site && !studying) {
     host.parentElement.classList.add('community-home');
     window.__ready = true;
+  }
+  // Real sites show the modeled level and whether neighbors reported noise.
+  function card(r,q) {
+    const m=!q && mapped.get(r.item.twin);
+    if(!m) return '';
+    const heard=m.reports.some(x=>x.class==='actual');
+    return '<a class="place" href="'+safe(r.target)+'"><span><strong>'+safe(m.place+', '+m.state)+'</strong><small>'+safe(m.operator)+'</small><small>'+
+      (heard?'● Neighbors report noise':m.reports.length?'○ Noise concerns before opening':'○ No complaint found')+'</small></span><em><b>'+m.peak.toFixed(0)+'</b> dBA modeled</em></a>';
   }
   let limit=6;
   function renderList() {
@@ -390,11 +423,11 @@
     const list=q ? choices.filter(r=>words.every(w=>r.search.includes(w)))
       .sort((a,b)=>Number(b.kind==='Site model')-Number(a.kind==='Site model') ||
         Number(norm(b.title).includes(q))-Number(norm(a.title).includes(q))) :
-      ['great-oak-aws-manassas','dowagiac-mi','cyrusone-chandler-az'].map(id=>choices.find(r=>r.item.twin===id)).filter(Boolean);
-    const label=!q?'Explore a local model':list.length+' result'+(list.length===1?'':'s');
+      (mapped.size?[...mapped.keys()]:['great-oak-aws-manassas','dowagiac-mi','cyrusone-chandler-az']).map(id=>choices.find(r=>r.item.twin===id)).filter(Boolean);
+    const label=!q?(mapped.size?mapped.size+' sites with a noise map':'Explore a local model'):list.length+' result'+(list.length===1?'':'s');
     output.innerHTML='<div class="shelf"><strong role="status">'+label+'</strong>'+(q?'<button id="clear-place">Clear</button>':'<button type="button" data-reading="general" aria-haspopup="dialog">Read a dBA value</button>')+'</div>'+
-      '<div class="cards">'+list.slice(0,limit).map(r=>'<a class="place" href="'+safe(r.target.startsWith('noise.html?')?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
-      (list.length>limit?'<button id="more-places">Show more matches</button>':list.length?'':'<p>Nothing matched. Try a county or operator, or <a href="screener.html">test a proposal</a>. Missing coverage says nothing about noise.</p>');
+      '<div class="cards">'+list.slice(0,limit).map(r=>card(r,q)||'<a class="place" href="'+safe(/^noise(-overview)?\.html\?/.test(r.target)?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
+      (list.length>limit?'<button id="more-places">'+(q?'Show more matches':'Show all '+list.length+' sites')+'</button>':list.length?'':'<p>Nothing matched. Try a county or operator, or <a href="screener.html">test a proposal</a>. Missing coverage says nothing about noise.</p>');
   }
   input.oninput=()=>{
     if(url.searchParams.has('area')) {

@@ -1,4 +1,4 @@
-# Does hard ground always give a higher level?
+# Hard ground and level
 
 [Compare the same receiver under four assumptions](../viz/noise.html?twin=aws-new-carlisle-in&mode=grid&variant=base&ground_compare=lbnl&ground_at=E300#ground-study). At the New Carlisle model’s east 300 m point, the default gives 49.0 dBA, hard ground 49.6 and the saved mixed setting 51.4. Removing the mixed setting’s uniform 2 dB allowance gives 49.4. The allowance alone takes this result across 50 dBA. This example was selected after counting to show the distinction.
 

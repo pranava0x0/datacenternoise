@@ -1,0 +1,312 @@
+{
+ "updated": "2026-12-30",
+ "note": "Authored policy actions. {names} are filled by tools/noise_pages.py from the data. Every case is an id in noise-complaints.json. General information, not legal advice.",
+ "actions": [
+  {
+   "id": "night-limit",
+   "title": "Set a numeric night limit at the property line",
+   "who": [
+    "local",
+    "state"
+   ],
+   "why": "{resolved_no} of {heard} complaint sites are still unresolved, and places without a usable limit have little to enforce.",
+   "ask": "Set a maximum of 45 dB(A) from 10 pm to 7 am at any residential property line, measured with the facility at full load. Use 40 in quiet rural areas and 50 in dense cities.",
+   "model": "At {over_50} of {grid_homes} detailed sites on grid power, the loudest mapped home is modeled above 50 dB(A), and {over_55} are above 55. At the Niagara Falls mine, the estimate for normal running reaches {niagara_peak} dB(A) at the loudest home. Checking a property-line rule takes a reading at the property line, under the conditions the rule sets.",
+   "rules": [
+    [
+     "Henry County, VA: 50 dB(A) at the property line, day and night",
+     "https://www.wdbj7.com/2026/08/26/henry-county-adopts-stringent-regulations-data-centers/"
+    ],
+    [
+     "Washington: 50 dB(A) at night at homes, from industrial sources",
+     "https://app.leg.wa.gov/wac/default.aspx?cite=173-60-040"
+    ]
+   ],
+   "caution": "These numbers are our reading of current rules and guidance. They are not a proven comfort level. Measure the background sound first, then adjust.",
+   "cases": [
+    "tn-crossville-bitcoin",
+    "ny-north-tonawanda-digipower",
+    "ky-wolfe-county-artemis"
+   ]
+  },
+  {
+   "id": "tone",
+   "title": "Regulate hums and tones",
+   "who": [
+    "local",
+    "state"
+   ],
+   "why": "{theme_tone} of {heard} reports describe a hum, whine or drone. A single dB(A) number can miss it.",
+   "ask": "Prohibit a clearly audible tone at residential property lines, or subtract 5 dB from the limit when one is present. Require one-third-octave band results in every noise study.",
+   "model": "Our models compare A and C levels but use broad octave bands, so they cannot detect a tone. That has to be measured on site.",
+   "rules": [
+    [
+     "Henry County, VA prohibits a clearly audible pure tone at residential property lines",
+     "https://www.wdbj7.com/2026/08/26/henry-county-adopts-stringent-regulations-data-centers/"
+    ],
+    [
+     "Loudoun County, VA says it has no tonal or low-frequency rule yet",
+     "https://www.loudoun.gov/6405/Data-Centers-Noise-and-Air-Quality"
+    ]
+   ],
+   "caution": "The 5 dB adjustment is common practice in noise standards. Ask an acoustician how your rule should test for a tone.",
+   "cases": [
+    "va-compass-leesburg",
+    "mi-hamlin-township-bitcoin-trailer",
+    "az-chandler-cyrusone"
+   ]
+  },
+  {
+   "id": "exemptions",
+   "title": "End exemptions for cooling equipment",
+   "who": [
+    "local",
+    "state"
+   ],
+   "why": "Cooling is named at {cooling} of {heard} sites, more than any other source, yet some noise codes exempt air conditioning.",
+   "ask": "State that exemptions for heating, cooling and ventilation equipment do not apply to data centers or crypto mines.",
+   "model": "On grid power, cooling is the loudest source 150 m out at {cooling_top} of {grid_sites} modeled sites.",
+   "rules": [
+    [
+     "Prince William County, VA ended its exemption for commercial cooling systems in 2023",
+     "https://bristowbeat.com/stories/prince-william-county-updates-noise-ordinance-as-first-step-to-quiet-data-centers,32798"
+    ]
+   ],
+   "caution": "Residents near Great Oak say noise continued after the change. Closing an exemption only makes the limit enforceable.",
+   "cases": [
+    "va-aws-great-oak-manassas"
+   ]
+  },
+  {
+   "id": "testing",
+   "title": "Test before approval, at opening and every year",
+   "who": [
+    "local",
+    "agreement"
+   ],
+   "why": "A sound reading was reported at only {measured} of {heard} sites, and several were phone apps or private studies.",
+   "ask": "Require a third-party background study before the first hearing, a full-load test within 90 days of opening, and annual tests after that. Publish all of them.",
+   "model": "The detailed models are estimates built from public equipment data. Only a site test can show what neighbors receive.",
+   "rules": [
+    [
+     "Chandler, AZ: baseline study, then a test at opening and yearly for five years",
+     "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf"
+    ],
+    [
+     "Henry County, VA: test within 90 days of full operation, then yearly for life",
+     "https://www.wdbj7.com/2026/08/26/henry-county-adopts-stringent-regulations-data-centers/"
+    ]
+   ],
+   "caution": "Ask for the operating load, weather and microphone positions with each result. A partial-load test does not show the full-load level.",
+   "cases": [
+    "ga-atlanta-250-williams",
+    "pa-pin-oak-ridgway",
+    "ut-west-jordan-aligned"
+   ]
+  },
+  {
+   "id": "equipment",
+   "title": "Require quieter equipment in the permit",
+   "who": [
+    "local",
+    "agreement"
+   ],
+   "why": "Quieter machines cut noise at homes at every modeled site. Walls help a lot at some sites and barely at others.",
+   "ask": "Write guaranteed maximum sound power for coolers, transformers and generators into the approval, along with a night fan-speed setting.",
+   "model": "At the loudest home on grid power, quieter equipment lowers the level {cut_quiet_min} to {cut_quiet_max} dB and slower night fans {cut_night_min} dB. Walls around equipment yards give {cut_wall_min} to {cut_wall_max} dB. Based on {cut_quiet_n} sites.",
+   "rules": [
+    [
+     "Chandler, AZ: designs must keep sound from exceeding the measured background",
+     "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf"
+    ]
+   ],
+   "caution": "The savings assume equipment that meets its rating and spare cooling on warm nights. Walls do more for ground-level generators than for rooftop fans.",
+   "cases": [
+    "mt-bonner-hyperblock",
+    "va-aws-great-oak-manassas",
+    "tx-brazoria-giga-energy"
+   ]
+  },
+  {
+   "id": "setback",
+   "title": "Measure setbacks from the equipment and add a limit",
+   "who": [
+    "local"
+   ],
+   "why": "The distance needed varies widely between sites.",
+   "ask": "Set a minimum distance from outdoor equipment to residential lot lines. Allow less only when a certified study shows the night limit is met.",
+   "model": "To get below 50 dB(A) on every side, our {grid_sites} modeled sites on grid power need from {clear_50_min} to {clear_50_max} m past the fence. A flat 500 ft (152 m) falls short at {short_500_at_50} of them, and 1,000 ft (305 m) at {short_1000_at_50}.",
+   "rules": [
+    [
+     "Fairfax County, VA: 200 ft for buildings, 300 ft for equipment unless the building shields it",
+     "https://www.fairfaxcounty.gov/news/board-supervisors-approve-new-data-center-zoning-ordinance-amendment"
+    ],
+    [
+     "Henry County, VA: 1,000 ft, or 500 ft next to industrial land",
+     "https://www.wdbj7.com/2026/08/26/henry-county-adopts-stringent-regulations-data-centers/"
+    ]
+   ],
+   "caution": "Sound does not always fall steadily with distance. Buildings can shield near homes and leave farther ones exposed.",
+   "cases": [
+    "or-umatilla-amazon",
+    "ne-stanton-county-jigowatt",
+    "tx-brazoria-giga-energy"
+   ]
+  },
+  {
+   "id": "generators",
+   "title": "Limit generator hours and require notice",
+   "who": [
+    "local",
+    "agreement"
+   ],
+   "why": "Generators are named at {generators} of {heard} sites.",
+   "ask": "Allow routine testing only on weekdays from 9 am to 5 pm, one unit at a time, with 24 hours' public notice. Set a separate limit for long outages.",
+   "model": "Our test case, one generator on the west side, adds {test_rise_min} to {test_rise_max} dB at the loudest home. A full outage adds {outage_rise_min} to {outage_rise_max} dB. Based on {outage_rise_n} sites.",
+   "rules": [
+    [
+     "Chandler, AZ: 9 am to 5 pm on weekdays, announced 24 hours ahead",
+     "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf"
+    ]
+   ],
+   "caution": "Most codes exempt real emergencies. Ask how long an outage can last before the exemption ends.",
+   "cases": [
+    "wi-harrison-ark",
+    "co-denver-coresite-elyria-swansea",
+    "nc-forest-city-meta"
+   ]
+  },
+  {
+   "id": "construction",
+   "title": "Put construction hours in the approval",
+   "who": [
+    "local",
+    "agreement"
+   ],
+   "why": "Construction is named at {construction} of {heard} sites, and some state noise rules exempt it.",
+   "ask": "Set work hours, truck routes, blasting notice and a night noise limit as conditions of approval. Name a contact who must respond within a day.",
+   "model": "Our models do not include construction.",
+   "rules": [
+    [
+     "Washington exempts temporary construction, except at homes between 10 pm and 7 am",
+     "https://app.leg.wa.gov/wac/default.aspx?cite=173-60-050"
+    ],
+    [
+     "Oregon's industrial noise rule exempts construction",
+     "https://oregon.public.law/rules/oar_340-035-0035"
+    ]
+   ],
+   "caution": "Large campuses can be under construction for years, so a temporary exemption may last just as long.",
+   "cases": [
+    "sc-spartanburg-northmark",
+    "md-quantum-frederick-adamstown",
+    "ga-harlem-google-pumpkin-center"
+   ]
+  },
+  {
+   "id": "enforcement",
+   "title": "Fund monitoring and raise penalties for repeat violations",
+   "who": [
+    "local",
+    "agreement",
+    "state"
+   ],
+   "why": "We found a citation, order or violation notice at {enforced} of {heard} sites and a lawsuit at {lawsuits}. Only {resolved_yes} are reported resolved.",
+   "ask": "Require an operator-funded independent monitor with public data, a complaint line with response deadlines, and penalties that rise each day a violation continues.",
+   "model": "A model cannot show a violation. Enforcement needs a calibrated reading at the place named in the rule.",
+   "rules": [
+    [
+     "Chandler, AZ: on-site noise liaison from 8 am to 10 pm at the city's request",
+     "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf"
+    ],
+    [
+     "Niagara Falls, NY: settlement with a 65 dB limit, a wall and an independent monitor",
+     "https://uk.finance.yahoo.com/news/u-bitcoin-corp-expected-settle-151600836.html"
+    ]
+   ],
+   "caution": "The outcome of {resolved_unknown} sites is unknown, so the share resolved could be higher.",
+   "cases": [
+    "ny-niagara-falls-us-bitcoin",
+    "ny-north-tonawanda-digipower",
+    "mi-dowagiac-hyperscale"
+   ]
+  },
+  {
+   "id": "scope",
+   "title": "Cover crypto mines and on-site power in the code",
+   "who": [
+    "local",
+    "state"
+   ],
+   "why": "{crypto} of the {heard} sites are crypto mines, and gas turbines or engines are now part of some projects.",
+   "ask": "Define data centers, crypto mines and on-site power plants in the code, with one noise rule for all of them. Adopt it before a permit is filed.",
+   "model": "With on-site gas turbines, the loudest home is modeled at 57 dB(A) in Sterling, VA and 53 dB(A) in Southaven, MS. The Southaven estimate covers the turbine plant only.",
+   "rules": [
+    [
+     "Illinois: night limits do not apply to existing sources",
+     "https://pcb.illinois.gov/documents/dsweb/GetRendition/Document-12260/html"
+    ]
+   ],
+   "caution": "Get legal review. An Arkansas county that tried to regulate a mine was sued, paid $90,000 and agreed not to pass discriminatory rules.",
+   "cases": [
+    "ar-dewitt-jones-digital",
+    "ms-southaven-xai-turbines",
+    "va-vantage-va2-sterling"
+   ]
+  }
+ ],
+ "setback_rules": [
+  {
+   "place": "Fairfax County, VA",
+   "feet": 300,
+   "label": "300 ft",
+   "what": "Equipment to a home's lot line, unless the building shields it. Buildings 200 ft.",
+   "option": "N34-009"
+  },
+  {
+   "place": "Henry County, VA",
+   "feet": 1000,
+   "label": "1,000 ft",
+   "what": "To land not zoned industrial. 500 ft next to industrial land.",
+   "option": "N34-038"
+  },
+  {
+   "place": "Henrico County, VA",
+   "feet": 500,
+   "label": "500 ft",
+   "what": "County guideline measured from residential lot lines.",
+   "confidence": "reported",
+   "url": "https://henrico.gov/pdfs/planning/datacenters/DataCenterGuidelinesComprehensivePlanAmendment.Adopted.6.10.25.pdf"
+  },
+  {
+   "place": "Franklin County, IN",
+   "feet": 500,
+   "label": "500 ft",
+   "what": "Draft. Outdoor equipment to any property line, less if a study shows limits are met.",
+   "option": "N34-039"
+  },
+  {
+   "place": "Mesa, AZ",
+   "feet": 400,
+   "label": "400 ft",
+   "what": "Residential separation reported by a secondary source.",
+   "confidence": "reported",
+   "url": "https://cityrulelookup.com/data-centers/noise-limits/mesa-az"
+  },
+  {
+   "place": "Columbus, GA",
+   "feet": 200,
+   "label": "200 ft",
+   "what": "Proposed. Buffer along residential property lines.",
+   "confidence": "confirmed",
+   "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/columga-meet-c2a149bd3e1048afbc51e7a88341041b/ITEM-Attachment-001-8c33574f704348e2940d1140e7f2cb96.pdf"
+  },
+  {
+   "place": "Loudoun County, VA",
+   "feet": 200,
+   "label": "200 ft",
+   "what": "Structures to residential land, with a 6 ft berm buffer.",
+   "option": "N34-037"
+  }
+ ]
+}

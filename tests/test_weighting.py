@@ -44,7 +44,7 @@ for (const [c, flagged] of [[68.5,false],[68.6,true],[68.7,true]]) {
 }
 const digest = require('node:crypto').createHash('sha256');
 for (const id of JSON.parse(fs.readFileSync(0,'utf8'))) {
-  const script = fs.readFileSync('data/noise-'+id+'.js','utf8');
+  const script = fs.readFileSync((fs.existsSync('research/study-data/noise-'+id+'.js') ? 'research/study-data' : 'data')+'/noise-'+id+'.js','utf8');
   const results = JSON.parse(script.slice(script.indexOf('=')+1).trim().slice(0,-1)).results;
   for (const r of Object.values(results)) for (const distance of [50,150,300,600]) {
     const v = compare(r.receivers,distance);
@@ -68,12 +68,12 @@ class WeightingTest(unittest.TestCase):
             self.assertAlmostEqual(values['CW'][i] - values['AW'][i], gap)
 
     def test_every_point_and_leader_set(self):
-        ids = noise_data.twins(ROOT)
+        ids = noise_data.studied(ROOT)
         sides = ['West', 'East', 'North', 'South']
         digest = hashlib.sha256()
         counts = Counter()
         for tid in ids:
-            script = Path(noise_data.path(ROOT, tid)).read_text()
+            script = Path(noise_data.study_path(ROOT, tid)).read_text()
             data = json.loads(script.removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
             for result in data['results'].values():
                 pts = {p['id']: p for p in result['receivers']}

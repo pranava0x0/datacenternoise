@@ -1,0 +1,524 @@
+{
+ "title": "Compass campus, Leesburg VA: a real site, estimated",
+ "subtitle": "Four operating data centers with 40 generators counted on imagery, where neighbors reported a hum.",
+ "lat": 39.0431,
+ "lon": -77.53909,
+ "rotation_deg": 34.7,
+ "height_m": 8,
+ "fence": [
+  [
+   -4.4,
+   -301.0
+  ],
+  [
+   190.4,
+   -166.1
+  ],
+  [
+   -105.6,
+   261.4
+  ],
+  [
+   -300.4,
+   126.5
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "North building, east",
+   "poly": [
+    [
+     -117.0,
+     223.8
+    ],
+    [
+     -61.9,
+     144.7
+    ],
+    [
+     -54.1,
+     150.1
+    ],
+    [
+     -14.8,
+     93.7
+    ],
+    [
+     -8.3,
+     98.2
+    ],
+    [
+     -2.0,
+     89.1
+    ],
+    [
+     -11.0,
+     82.9
+    ],
+    [
+     -6.8,
+     76.9
+    ],
+    [
+     -12.6,
+     72.9
+    ],
+    [
+     20.9,
+     24.9
+    ],
+    [
+     25.4,
+     28.0
+    ],
+    [
+     28.6,
+     23.3
+    ],
+    [
+     24.0,
+     20.2
+    ],
+    [
+     27.5,
+     15.1
+    ],
+    [
+     29.8,
+     11.8
+    ],
+    [
+     9.6,
+     -2.1
+    ],
+    [
+     -137.2,
+     209.9
+    ]
+   ],
+   "h": 8
+  },
+  {
+   "name": "North building, west",
+   "poly": [
+    [
+     -88.1,
+     -69.2
+    ],
+    [
+     -149.1,
+     19.2
+    ],
+    [
+     -157.5,
+     13.5
+    ],
+    [
+     -190.4,
+     61.1
+    ],
+    [
+     -197.0,
+     56.6
+    ],
+    [
+     -203.3,
+     65.6
+    ],
+    [
+     -194.2,
+     71.8
+    ],
+    [
+     -198.3,
+     77.9
+    ],
+    [
+     -192.5,
+     81.8
+    ],
+    [
+     -234.8,
+     143.0
+    ],
+    [
+     -214.5,
+     156.8
+    ],
+    [
+     -67.8,
+     -55.4
+    ]
+   ],
+   "h": 8
+  },
+  {
+   "name": "South building, west",
+   "poly": [
+    [
+     34.4,
+     -246.2
+    ],
+    [
+     9.9,
+     -211.3
+    ],
+    [
+     1.6,
+     -217.0
+    ],
+    [
+     -26.3,
+     -176.8
+    ],
+    [
+     -31.3,
+     -169.4
+    ],
+    [
+     -37.6,
+     -173.6
+    ],
+    [
+     -43.5,
+     -164.9
+    ],
+    [
+     -35.0,
+     -159.2
+    ],
+    [
+     -39.3,
+     -152.6
+    ],
+    [
+     -33.4,
+     -148.7
+    ],
+    [
+     -75.7,
+     -87.5
+    ],
+    [
+     -55.4,
+     -73.6
+    ],
+    [
+     54.6,
+     -232.4
+    ],
+    [
+     52.2,
+     -234.0
+    ],
+    [
+     36.1,
+     -245.0
+    ]
+   ],
+   "h": 8
+  },
+  {
+   "name": "South building, east",
+   "poly": [
+    [
+     50.6,
+     -1.5
+    ],
+    [
+     66.9,
+     -24.8
+    ],
+    [
+     71.3,
+     -31.0
+    ],
+    [
+     77.9,
+     -26.5
+    ],
+    [
+     81.0,
+     -31.0
+    ],
+    [
+     84.2,
+     -35.6
+    ],
+    [
+     75.1,
+     -41.8
+    ],
+    [
+     79.3,
+     -47.8
+    ],
+    [
+     73.5,
+     -51.8
+    ],
+    [
+     116.0,
+     -112.9
+    ],
+    [
+     98.3,
+     -125.0
+    ],
+    [
+     95.7,
+     -126.8
+    ],
+    [
+     22.4,
+     -20.8
+    ]
+   ],
+   "h": 8
+  }
+ ],
+ "cooling": [
+  {
+   "label": "North building, east cooling group",
+   "from": [
+    -138.7,
+    202.0
+   ],
+   "to": [
+    0.8,
+    0.6
+   ],
+   "count": 12,
+   "position_basis": "Assumed condenser groups based on generator bays"
+  },
+  {
+   "label": "North building, west cooling group",
+   "from": [
+    -204.9,
+    153.7
+   ],
+   "to": [
+    -66.6,
+    -46.1
+   ],
+   "count": 12,
+   "position_basis": "Assumed condenser groups based on generator bays"
+  },
+  {
+   "label": "South building, west cooling group",
+   "from": [
+    -43.8,
+    -79.0
+   ],
+   "to": [
+    53.5,
+    -219.6
+   ],
+   "count": 10,
+   "position_basis": "Assumed condenser groups based on generator bays"
+  },
+  {
+   "label": "South building, east cooling group",
+   "from": [
+    26.4,
+    -36.4
+   ],
+   "to": [
+    85.1,
+    -121.1
+   ],
+   "count": 6,
+   "position_basis": "Assumed condenser groups based on generator bays"
+  }
+ ],
+ "gens": [
+  {
+   "label": "North building, east generator",
+   "from": [
+    -151.8,
+    192.9
+   ],
+   "to": [
+    -12.3,
+    -8.5
+   ],
+   "count": 12,
+   "position_basis": "Estimated positions along visible generator yards"
+  },
+  {
+   "label": "North building, west generator",
+   "from": [
+    -188.5,
+    165.1
+   ],
+   "to": [
+    -50.2,
+    -34.7
+   ],
+   "count": 12,
+   "position_basis": "Estimated positions along visible generator yards"
+  },
+  {
+   "label": "South building, west generator",
+   "from": [
+    -28.2,
+    -68.2
+   ],
+   "to": [
+    69.1,
+    -208.8
+   ],
+   "count": 10,
+   "position_basis": "Estimated positions along visible generator yards"
+  },
+  {
+   "label": "South building, east generator",
+   "from": [
+    12.1,
+    -46.4
+   ],
+   "to": [
+    70.7,
+    -131.1
+   ],
+   "count": 6,
+   "position_basis": "Estimated positions along visible generator yards"
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    -167.0,
+    192.1
+   ],
+   "to": [
+    -18.5,
+    -22.5
+   ],
+   "h": 4
+  },
+  {
+   "from": [
+    -181.5,
+    179.6
+   ],
+   "to": [
+    -34.1,
+    -33.3
+   ],
+   "h": 4
+  },
+  {
+   "from": [
+    -20.4,
+    -53.1
+   ],
+   "to": [
+    86.0,
+    -206.8
+   ],
+   "h": 4
+  },
+  {
+   "from": [
+    -2.0,
+    -46.4
+   ],
+   "to": [
+    65.8,
+    -144.2
+   ],
+   "h": 4
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Outdoor condenser group for a packaged free-cooling system, about 1 MW",
+   "std": 96,
+   "quiet": 90,
+   "confidence": "estimate",
+   "basis": "Compass names the system as Vertiv Liebert DSE. No sound power was found for it, so each 1 MW group uses the dry-cooler class value of 96 dB(A), with 90 for low-speed fans. The bracket fault that caused the tone is not modeled.",
+   "source_urls": [
+    "https://www.compassdatacenters.com/wp-content/uploads/2024/06/Case-Study_Vertiv-Sound-Study-Final.pdf"
+   ]
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg",
+  "night"
+ ],
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "ordinance": {
+  "text": "Loudoun County: 55 dB(A). The county rule has no separate limit for tones or low-frequency sound.",
+  "url": "https://www.compassdatacenters.com/wp-content/uploads/2024/06/Case-Study_Vertiv-Sound-Study-Final.pdf",
+  "citation": "Compass and Vertiv case study, p. 2"
+ },
+ "notes": "A real data center modeled from outside. The complaint was about a hum, which this model cannot show: it adds up overall loudness. Compass traced the tone to a cutout in a fan bracket and changed it in 2024. The company reported 25 to 35 dB at neighbors, below the county limit. A fifth, larger building was still being built in the imagery and is left out, so today’s campus may be louder.",
+ "config": [
+  {
+   "element": "Cooling groups",
+   "count": 40,
+   "level": "96 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "One group of about 1 MW per generator bay, placed along the building wall. The number of fans was not counted."
+  },
+  {
+   "element": "Cooling system",
+   "count": "",
+   "level": "",
+   "basis": "reported",
+   "note": "Vertiv Liebert DSE packaged free cooling. The tone came from a fan bracket and was fixed in 2024.",
+   "url": "https://www.compassdatacenters.com/wp-content/uploads/2024/06/Case-Study_Vertiv-Sound-Study-Final.pdf",
+   "source": "Compass and Vertiv case study"
+  },
+  {
+   "element": "Diesel generators",
+   "count": 40,
+   "level": "111 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Modeled as 40 estimated locations along the four visible yards. Spacing along each row is approximate and some points fall between identifiable enclosures."
+  },
+  {
+   "element": "Yard walls",
+   "count": 4,
+   "level": "",
+   "basis": "estimated",
+   "note": "A screen wall is visible around each yard; 4 m high is estimated."
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "known",
+   "note": "Homes mapped in OpenStreetMap.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "source": "OpenStreetMap"
+  }
+ ],
+ "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-77.53909%2C39.0431%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-77.54256447%2C39.040377%2C-77.5368878%2C39.04546475&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 1290643,
+    "provider": "VGIN",
+    "acquired": "2025-02-26",
+    "native_resolution_m": 0.3048
+   }
+  ],
+  "note": "The reference view shows the equipment yards and a fifth building under construction. Some evenly spaced generator points land between visible enclosures. The condenser groups approximate one source per assumed bay and the fan count is unknown.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
+ "id": "compass-leesburg-va"
+}

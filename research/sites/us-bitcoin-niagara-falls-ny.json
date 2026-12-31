@@ -1,0 +1,332 @@
+{
+ "title": "US Bitcoin mine, Buffalo Avenue, Niagara Falls NY: a real site, estimated",
+ "subtitle": "26 outdoor mining containers counted on imagery at a 50 MW site.",
+ "lat": 43.0821,
+ "lon": -79.03082,
+ "height_m": 12,
+ "fence": [
+  [
+   -60,
+   -78
+  ],
+  [
+   45,
+   -78
+  ],
+  [
+   62,
+   100
+  ],
+  [
+   -55,
+   104
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Main building",
+   "poly": [
+    [
+     -18,
+     27
+    ],
+    [
+     33,
+     22
+    ],
+    [
+     30,
+     -44
+    ],
+    [
+     -20,
+     -39
+    ]
+   ],
+   "h": 12
+  },
+  {
+   "name": "East building",
+   "poly": [
+    [
+     42.5,
+     89.7
+    ],
+    [
+     52,
+     89
+    ],
+    [
+     40,
+     -43
+    ],
+    [
+     31.5,
+     -43
+    ]
+   ],
+   "h": 12
+  },
+  {
+   "name": "Southwest building",
+   "poly": [
+    [
+     -41,
+     -15
+    ],
+    [
+     -24,
+     -16
+    ],
+    [
+     -28,
+     -69
+    ],
+    [
+     -42.6,
+     -68
+    ]
+   ],
+   "h": 8
+  }
+ ],
+ "cooling": [
+  {
+   "label": "North container",
+   "points": [
+    [
+     -29,
+     93.8
+    ],
+    [
+     -7.4,
+     91.5
+    ],
+    [
+     14,
+     89
+    ],
+    [
+     -30.3,
+     82
+    ],
+    [
+     -8.8,
+     79.5
+    ],
+    [
+     12.5,
+     76.7
+    ],
+    [
+     -42.6,
+     55.8
+    ],
+    [
+     -21.2,
+     53.4
+    ],
+    [
+     0.3,
+     50.6
+    ],
+    [
+     21.6,
+     48.2
+    ],
+    [
+     -44.2,
+     43.9
+    ],
+    [
+     -22.6,
+     42
+    ],
+    [
+     -1.4,
+     39.4
+    ],
+    [
+     20.2,
+     36.4
+    ],
+    [
+     -43.3,
+     23
+    ],
+    [
+     -31,
+     21.3
+    ],
+    [
+     -45.6,
+     1.5
+    ],
+    [
+     -33.5,
+     -0.3
+    ]
+   ],
+   "position_basis": "Center of visible mining block; equipment inventory unknown"
+  },
+  {
+   "label": "South container",
+   "points": [
+    [
+     -2.8,
+     -48
+    ],
+    [
+     -3.8,
+     -52.6
+    ],
+    [
+     -4,
+     -57.5
+    ],
+    [
+     -4.2,
+     -62.8
+    ],
+    [
+     32,
+     -54
+    ],
+    [
+     31.8,
+     -58.9
+    ],
+    [
+     31.4,
+     -65.2
+    ],
+    [
+     27.9,
+     -71.7
+    ]
+   ],
+   "position_basis": "Center of visible mining block; equipment inventory unknown"
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    -57,
+    9
+   ],
+   "to": [
+    -52,
+    100
+   ],
+   "h": 4
+  },
+  {
+   "from": [
+    -52,
+    100
+   ],
+   "to": [
+    36,
+    93
+   ],
+   "h": 4
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Mining container with exhaust fans",
+   "std": 107,
+   "quiet": 97,
+   "confidence": "estimate",
+   "parts": [
+    [
+     2.0,
+     "fan",
+     0.0
+    ]
+   ],
+   "basis": "The model assumes 107 dB(A) sound power per mining block with a generic fan spectrum. A sensitivity case can shift this input by ±5 dB; the span is an assumption. The cited T17 sheet lists 82 dB without a weighting or measurement distance. A site-specific miner count, enclosure attenuation and measured block sound power are unavailable. The 97 dB(A) quiet input illustrates a hypothetical 10 dB reduction.",
+   "source_urls": [
+    "https://support.bitmain.com/hc/en-us/articles/360020445993-T17-Specifications"
+   ]
+  }
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: mining fans",
+   "desc": "All container fans running day and night."
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg",
+  "night"
+ ],
+ "default_limit": {
+  "dba": 50,
+  "preset": "custom"
+ },
+ "ordinance": {
+  "text": "A 2025 city planning packet for a separate project describes the adopted 2022 high-energy-use overlay thresholds as 40 dBA on nights and weekends and 50 dBA otherwise at the nearest residentially zoned property, plus 65 dBA at any property line. Which rule or settlement applies to this mine requires a site-specific check. The map uses 50 dBA as a screening reference.",
+  "url": "https://cms3.revize.com/revize/niagarafallsny/Documents/Government/Department/Planning%20And%20Environmental/Planning%20Board/2025/PB%20Packet%20FOR%20WEB%2020250409.pdf#page=73",
+  "citation": "City planning packet, April 9, 2025, p. 73 (PDF page)"
+ },
+ "notes": "A crypto mine modeled from outside. Container count and positions come from imagery; the sound level of each container is an estimate. The operator said mining orders at the site end on December 31, 2026; what follows is not published. Buildings on the nearby chemical plants are not counted as homes.",
+ "config": [
+  {
+   "element": "Mining containers",
+   "count": 26,
+   "level": "107 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Counted by eye on Esri World Imagery (image date not shown): 18 on the north side and 8 on the south. Sound level estimated from miner ratings."
+  },
+  {
+   "element": "Site size",
+   "count": "50 MW",
+   "level": "",
+   "basis": "reported",
+   "note": "Mining inside the buildings is not modeled.",
+   "url": "https://uk.finance.yahoo.com/news/u-bitcoin-corp-expected-settle-151600836.html",
+   "source": "Yahoo Finance"
+  },
+  {
+   "element": "Perimeter wall",
+   "count": 1,
+   "level": "",
+   "basis": "assumed",
+   "note": "A line of posts and panels shows along the north and west edges. 4 m high is assumed. The 2023 settlement called for a noise-dampening wall."
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "known",
+   "note": "Building outlines in OpenStreetMap; many are untagged and treated as probable homes. Those in industrial areas are left out.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "source": "OpenStreetMap"
+  }
+ ],
+ "rotation_deg": -6.5,
+ "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-79.03082%2C43.0821%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-79.03155796%2C43.08139437%2C-79.03005744%2C43.08304084&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 944129,
+    "provider": "New York State",
+    "acquired": "2024-04-25",
+    "native_resolution_m": 0.3048
+   }
+  ],
+  "note": "The 26 modeled mining block centers generally align with visible structures. Their contents, sound power and duty cycle are estimated or unknown.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
+ "id": "us-bitcoin-niagara-falls-ny"
+}

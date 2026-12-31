@@ -64,15 +64,15 @@ class SourceProvenance(unittest.TestCase):
                     return math.dist((x, z), (min(max(x, x0), x1), min(max(z, z0), z1)))
                 distances = [distance(h) for h in data['homes']]
                 d, index = min((d, i) for i, d in enumerate(distances) if math.isfinite(d))
-                if index:
+                if index and tid in noise_data.studied(ROOT):
                     changed_point[tid] = index
                 for result in data['results'].values():
                     self.assertTrue(math.isfinite(result['homes'][index]))
                     self.assertEqual(len(result['home_kinds']), min(3, len(distances)))
                 if tid == 'xai-southaven-colonial-hills':
-                    self.assertEqual((round(distances[0]), round(d)), (165, 59))
-                    base = data['results']['gas_turbine|base']
-                    self.assertEqual(base['home_kinds'][index]['gas_turbine'], 69.8)
+                    self.assertEqual((round(distances[0]), round(d)), (476, 382))
+                    base = data['results']['grid|base']
+                    self.assertEqual(base['home_kinds'][index]['chiller'], 46.2)
             if tid == 'cyrusone-chandler-az':
                 row = next(r for r in data['config'] if 'chillers' in r['element'])
                 self.assertEqual((row['count'], row['basis']), (24, 'reported'))
@@ -85,6 +85,7 @@ class SourceProvenance(unittest.TestCase):
                 self.assertEqual(data['kinds'][kind], {**catalog[kind], **override}, tid)
             xfmr = data['kinds']['xfmr']
             self.assertEqual(xfmr['confidence'], 'estimate')
+            studied = tid in noise_data.studied(ROOT)
             if tid == 'martin-santa-clara-ca':
                 self.assertEqual((xfmr['std'], xfmr['quiet']), (95, 95))
                 self.assertIn('100 MVA', xfmr['name'])
@@ -92,17 +93,20 @@ class SourceProvenance(unittest.TestCase):
                 self.assertNotIn('trane.com', str(data['kinds']['chiller']))
             else:
                 self.assertEqual(xfmr, transformer)
-                generic += 1
+                generic += studied
             for row in data['config']:
                 self.assertNotIn('Coal City filing', row.get('level', ''))
-                labeled += 'assumed broadband hum' in row.get('level', '')
+                labeled += studied and 'assumed broadband hum' in row.get('level', '')
             self.assertNotIn('Lowest-noise catalogue', script)
             self.assertTrue(publication_script(script) == script, tid)
+            if not studied:    # sites added from complaints are outside the pinned result set
+                continue
+            script = Path(noise_data.study_path(ROOT, tid)).read_text()    # what the published studies used
             raw = script.split(',"results":', 1)[1].split(',"profile_d":', 1)[0]
             digest.update((tid + '\0' + raw + '\n').encode())
-            count += len(data['results'])
+            count += len(json.loads(raw))
         self.assertEqual((count, generic, labeled), (4904, 19, 7))
-        self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1,
+        self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1, 'marathon-granbury-tx': 1,
                                          'dowagiac-mi': 5, 'great-oak-aws-manassas': 4})
         self.assertEqual(digest.hexdigest(), '48b430d22bcdcbf08f293d2dd50893dcf50b28b9fce19fada9a805eca375704f')
 

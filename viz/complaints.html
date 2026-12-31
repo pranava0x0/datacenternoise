@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data center noise complaints by state</title>
+<link rel="stylesheet" href="noise-pages.css">
+<style>
+  :root { --page:var(--bg); --surface:var(--panel); --text:var(--ink); --text2:var(--mute); --land:#e4e8ec; --border:#c5ccd3; --actual:#b4472c; --anticipatory:#a87a0c; --general:#6b6a65; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --land:#24282d; --border:#3f464e; --actual:#ee6a50; --anticipatory:#d2a93f; --general:#a3a299; } }
+  :root[data-theme="dark"] { --land:#24282d; --border:#3f464e; --actual:#ee6a50; --anticipatory:#d2a93f; --general:#a3a299; }
+  h2 { font-size:19px; margin:28px 0 4px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:14px 0; }
+  label { font-size:13px; color:var(--text2); display:grid; gap:4px; }
+  select { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-height:44px; max-width:100%; }
+  button { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 14px; min-height:44px; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #map { width:100%; height:auto; display:block; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+  #map .state { fill:var(--land); stroke:var(--border); stroke-width:.7; }
+  #map .actual { fill:var(--actual); } #map .anticipatory { fill:var(--surface); stroke:var(--anticipatory); stroke-width:2.5; }
+  .legend { font-size:13px; color:var(--text2); display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 0 0; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .rows { list-style:none; margin:10px 0 0; padding:0; border-top:1px solid var(--line); }
+  .rows li { border-bottom:1px solid var(--line); padding:14px 0; display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:4px 28px; }
+  .rows h3 { font-size:16px; margin:0; line-height:1.3; }
+  .rows p { margin:4px 0 0; }
+  .kind { font-weight:600; } .kind.actual { color:var(--actual); } .kind.anticipatory { color:var(--anticipatory); } .kind.general { color:var(--general); }
+  .level b { font-size:20px; font-variant-numeric:tabular-nums; }
+  .wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { text-align:left; padding:8px 10px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--text2); font-weight:600; } .n { text-align:right; font-variant-numeric:tabular-nums; }
+  summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:600; }
+  @media (max-width:720px) { .rows li { grid-template-columns:1fr; } #near thead { display:none; } #near tr { display:block; padding:10px 0; border-bottom:1px solid var(--line); } #near td { display:block; border:0; padding:1px 0; text-align:left; } #near td[data-l]::before { content:attr(data-l) ": "; color:var(--text2); } }
+</style>
+</head>
+<body>
+<main>
+<nav class="paths" aria-label="Noise site"><a href="noise.html">Check a site</a><a href="noise-overview.html" aria-current="page">Understand</a><a href="noise-policy.html">Take action</a></nav>
+<h1>Data center noise complaints by state</h1>
+<p id="lede"></p>
+<p class="sub">Few complaints include a sound reading. Modeled levels are estimates that do not use the complaints, so they cannot confirm or reject one.</p>
+<div class="controls">
+  <label>State<select id="state"></select></label>
+  <label>Type of complaint<select id="class"><option value="actual">Actual: noise people heard</option><option value="anticipatory">Anticipatory: expected noise</option><option value="general">General: no single site</option><option value="">All types</option></select></label>
+</div>
+<svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of the complaint sites listed below"></svg>
+<div class="legend"><span><i style="background:var(--actual)"></i>Actual</span><span><i style="border:2.5px solid var(--anticipatory)"></i>Anticipatory</span><span id="unplaced"></span></div>
+<h2 id="count" aria-live="polite"></h2>
+<p class="sub" id="statenote"></p>
+<ul class="rows" id="sites"></ul>
+<p><button id="more" type="button">Show more</button></p>
+
+<h2 id="near-homes">Data centers near homes</h2>
+<p id="nearlede"></p>
+<div class="controls"><label>Show<select id="nearfilter"><option value="none">No actual complaint found</option><option value="some">With an actual complaint</option><option value="">All</option></select></label></div>
+<div class="wrap"><table id="near"><thead><tr><th>Campus</th><th>Location</th><th class="n">Nearest home (m)</th><th class="n">Homes within 1.5 km</th><th class="n">Modeled dB(A), typical (low to high)</th></tr></thead><tbody></tbody></table></div>
+<p><button id="morenear" type="button">Show more</button></p>
+
+<h2>Definitions</h2>
+<p><b>Actual</b> means someone reported hearing noise from an identified site that is running or being built. <b>Anticipatory</b> means people objected to noise they expect. <b>General</b> means the report names no single site.</p>
+<p>The modeled level is for the loudest home near the campus with cooling and transformers at full load. It leaves out generators, turbines and construction, and was fitted to data centers rather than crypto mines. Each site says when that matters.</p>
+<p id="compare"></p>
+<details><summary>Search coverage</summary><div class="wrap"><table id="coverage"><thead><tr><th>State</th><th class="n">Records</th><th>Notes</th></tr></thead><tbody></tbody></table></div></details>
+<p class="sub">Campuses and homes: © OpenStreetMap contributors. Town locations: US Census Bureau.</p>
+</main>
+<script src="../data/complaint_sites.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+const D = window.COMPLAINT_SITES, S = D.summary, $ = id => document.getElementById(id), PAGE = 20;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link = u => /^https?:\/\//.test(u) ? esc(u) : '#';
+const fmt = n => n.toLocaleString('en-US');
+const KIND = {actual: 'Actual complaint', anticipatory: 'Expected noise', general: 'General concern'};
+const EVIDENCE = {enforcement: 'citation or order', measurement: 'sound reading', lawsuit: 'lawsuit', official_complaint: 'complaint to officials', petition: 'petition', resident_report: 'resident report'};
+const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+let shown = PAGE, shownNear = PAGE;
+
+const picked = () => D.sites.filter(s => (!$('state').value || s.state === $('state').value) && (!$('class').value || s.class === $('class').value))
+  .sort((a, b) => STATES[a.state].localeCompare(STATES[b.state]) || a.id.localeCompare(b.id));
+
+function level(s) {
+  const range = s.home_dba && `<b>${s.home_dba[1]}</b> dB(A) at the loudest home, typical<br>${s.home_dba[0]} to ${s.home_dba[2]} across equipment settings; nearest home ${fmt(s.nearest_home_m)} m`;
+  const caveat = s.fits && s.fits !== 'yes' ? '<br>Fits this complaint? ' + esc(s.fits[0].toUpperCase() + s.fits.slice(1)) + '.' : '';
+  if (s.model === 'full_model') return (s.full_model_dba ? `<b>${s.full_model_dba}</b> dB(A) at the loudest home, detailed model` : 'Detailed model available') + `<br><a href="noise.html?twin=${esc(s.twin)}">Open the site model</a>`;
+  if (s.model === 'screened') return range + caveat;
+  return {no_home: 'Not modeled: the map data shows no home within 1.5 km.', no_footprint: 'Not modeled: no building outline mapped here yet.', not_located: 'Not modeled: only the town is known.', general: 'Not modeled: no single site.'}[s.model];
+}
+
+function sites() {
+  const L = picked(), st = $('state').value, cov = D.coverage.find(c => c.state === st);
+  $('count').textContent = `${fmt(L.length)} ${L.length === 1 ? 'record' : 'records'}${st ? ' in ' + STATES[st] : ''}`;
+  $('statenote').textContent = L.length || !st ? '' : 'The searches found none of this type. That does not mean none exist.' + (cov && cov.note ? ' ' + cov.note : '');
+  $('sites').innerHTML = L.slice(0, shown).map(s => `<li><div><h3>${esc(s.site_name || s.operator || s.city || STATES[s.state])}</h3>
+    <p class="sub"><span class="kind ${s.class}">${KIND[s.class]}</span> · ${esc([s.city, STATES[s.state]].filter(Boolean).join(', '))}${s.facility_type === 'crypto_mine' ? ' · crypto mine' : ''}${s.last_reported ? ' · last reported ' + esc(s.last_reported) : ''}</p>
+    <p>${esc(s.summary)}</p>${s.measured ? `<p>Reported reading: ${esc(s.measured)}</p>` : ''}${s.outcome ? `<p>Outcome: ${esc(s.outcome)}</p>` : ''}
+    <p class="sub">Evidence: ${s.evidence.map(e => EVIDENCE[e]).join(', ')}. Sources: ${s.sources.map(x => `<a href="${link(x.url)}">${esc(x.publisher)}</a>${x.status === 'verified' ? '' : ' (page not opened)'}`).join(', ')}</p></div>
+    <p class="sub level">${level(s)}</p></li>`).join('');
+  $('more').hidden = L.length <= shown;
+  map(L);
+}
+
+let proj, drawn;
+function map(L) {
+  const svg = $('map');
+  if (!window.d3) { svg.style.display = 'none'; return; }
+  proj ||= d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
+  if (!drawn) {
+    drawn = true;
+    fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json').then(r => r.json()).then(us => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), path = d3.geoPath(proj);
+      g.innerHTML = topojson.feature(us, us.objects.states).features.map(path).filter(Boolean).map(d => `<path class="state" d="${d}"/>`).join('');
+      svg.insertBefore(g, svg.firstChild);
+    }).catch(() => {});
+  }
+  let dots = svg.querySelector('#dots');
+  if (!dots) { dots = document.createElementNS('http://www.w3.org/2000/svg', 'g'); dots.id = 'dots'; svg.appendChild(dots); }
+  const r = Math.max(5, 5 * 975 / (svg.clientWidth || 975) * .8), placed = L.filter(s => s.lat != null && proj([s.lon, s.lat]));
+  dots.innerHTML = placed.map(s => { const p = proj([s.lon, s.lat]); return `<circle class="${s.class}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(s.site_name)}, ${esc(s.city)}</title></circle>`; }).join('');
+  const town = placed.filter(s => s.location_precision === 'city').length;
+  $('unplaced').textContent = `${town} of ${placed.length} dots mark the town, not the site. ${L.length - placed.length} not placed.`;
+}
+
+function near() {
+  const f = $('nearfilter').value, st = $('state').value, has = r => r.complaints.some(c => c.class === 'actual');
+  const L = D.near_homes.filter(r => (!st || r.state === st) && (!f || has(r) === (f === 'some')));
+  $('near').tBodies[0].innerHTML = L.slice(0, shownNear).map(r => {
+    const n = (r.name || r.operator || 'Unnamed data center').split('; ');
+    return `<tr><td>${esc(n[0])}${n.length > 1 ? ` and ${n.length - 1} more` : ''}</td><td>${esc([r.near && 'near ' + r.near, r.state].filter(Boolean).join(', '))}</td><td class="n" data-l="Nearest home, m">${fmt(r.nearest_home_m)}</td><td class="n" data-l="Homes within 1.5 km">${fmt(r.homes_1500m)}</td><td class="n" data-l="Modeled dB(A)">${r.home_dba[1]} (${r.home_dba[0]} to ${r.home_dba[2]})</td></tr>`;
+  }).join('') || '<tr><td colspan="5">None in this selection.</td></tr>';
+  $('morenear').hidden = L.length <= shownNear;
+}
+
+$('lede').textContent = `Published reports describe ${S.class.actual} sites in ${S.states_with_actual.length} states where people heard noise, and ${S.class.anticipatory} more where people objected to noise they expect. ${S.model.full_model + S.model.screened} of all these sites are modeled.`;
+$('nearlede').textContent = `${fmt(S.near_homes)} of ${fmt(S.campuses_screened)} mapped campuses have a home candidate within ${D.near_m} m, and ${fmt(S.beside_homes)} within ${D.beside_m} m. ${fmt(S.near_homes_over_50)} of the ${fmt(S.near_homes)} are modeled above 50 dB(A) at the loudest home. An actual complaint was found and matched for ${S.near_homes_with_actual_complaint}; complaints placed only by town cannot be matched. The state choice above applies here too.`;
+const a = D.comparison.with_complaint, b = D.comparison.others;
+$('compare').textContent = `The ${a.campuses} modeled campuses with a matching complaint have a median of ${a.median_typical_dba} dB(A) at the loudest home, against ${b.median_typical_dba} for the other ${fmt(b.campuses)}. That is a small, self-selected group, so it does not show the screen predicts complaints.`;
+$('state').innerHTML = '<option value="">All states</option>' + Object.entries(STATES).sort((x, y) => x[1].localeCompare(y[1])).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('coverage').tBodies[0].innerHTML = D.coverage.slice().sort((x, y) => STATES[x.state].localeCompare(STATES[y.state])).map(c => `<tr><td>${STATES[c.state]}</td><td class="n">${c.records}</td><td>${esc(c.note)}</td></tr>`).join('');
+const redraw = () => { shown = shownNear = PAGE; sites(); near(); };
+$('state').onchange = $('class').onchange = redraw;
+$('nearfilter').onchange = () => { shownNear = PAGE; near(); };
+$('more').onclick = () => { shown += 40; sites(); };
+$('morenear').onclick = () => { shownNear += 40; near(); };
+redraw();
+</script>
+</body>
+</html>

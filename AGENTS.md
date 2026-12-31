@@ -1,12 +1,15 @@
-# Project scope: datacenternoise
+# datacenternoise
 
-The only canonical local folder for this repository is `../datacenternoise`.
 Acoustic screening, site and national noise studies, proposal screening and noise evidence.
+Shared rules, including privacy and commit rules, are in `../AGENTS.md`. This repository is public.
 
-Do project-specific work here. Preserve concurrent changes. Do not create helper clones, checkouts, or worktrees.
-The private coordinator is `../datacentermodeling`; shared navigation, Vercel routes, integration locks and production releases belong there. Other domain work belongs in its own named sibling folder.
+- Work in the one canonical folder, `../datacenternoise`. No helper clones, extra checkouts or worktrees. Preserve other sessions' changes.
+- Navigation, Vercel routes, integration locks and releases belong to `../datacentermodeling`. Other topics belong in their own sibling folder.
+- Use the coordinator's workspace for commands that need both noise and twin inputs. Published files go in its dist directory, never in source.
+- Keep private research and archives out. Scan staged changes for secrets and personal data before every commit.
+- Run the relevant tests, review pull requests and never merge failing checks.
+- A model, confidence label or passing test never proves how a site operates or whether it complies. A complaint never changes a model.
+- MacBook Air: do not install the digital-twin sibling or run full integration builds.
+- Page text: plain labels and short sentences. No slogans, question headings or "X, explained" titles. Check changed text with `../coding-best-practices/tools/slop_writing.py` when it is available.
 
-Scan every staged change for secrets and sensitive data before committing. Keep private research and archives out of this public repository. Run relevant tests, review pull requests, and never merge failing checks.
-Use the coordinator integration workspace for commands needing both noise and twin inputs. Generated publication files belong under the coordinator dist directory, not in either source tree. Evidence confidence and software checks do not establish measured operation.
-
-Mac mini: this repository is installed in its canonical folder. MacBook Air: use the same canonical folder; do not install the digital-twin sibling or run full integration builds locally.
+How-to: `.claude/skills/noise-complaints/SKILL.md` and `docs/`.

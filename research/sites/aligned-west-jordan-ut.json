@@ -1,0 +1,768 @@
+{
+ "title": "Aligned campus, West Jordan UT: a real site, estimated",
+ "subtitle": "Three buildings with 170 cooling units and 82 generators counted on imagery, across the street from homes.",
+ "lat": 40.5861,
+ "lon": -111.96973,
+ "height_m": 9,
+ "roof_height_m": 12,
+ "fence": [
+  [
+   -135,
+   62
+  ],
+  [
+   125,
+   62
+  ],
+  [
+   170,
+   -155
+  ],
+  [
+   170,
+   -602
+  ],
+  [
+   80,
+   -602
+  ],
+  [
+   -35,
+   -365
+  ],
+  [
+   -135,
+   -60
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Building 1",
+   "poly": [
+    [
+     -92,
+     -61
+    ],
+    [
+     92,
+     -61
+    ],
+    [
+     92,
+     61
+    ],
+    [
+     -92,
+     61
+    ]
+   ],
+   "h": 9
+  },
+  {
+   "name": "Building 2",
+   "poly": [
+    [
+     54,
+     -378
+    ],
+    [
+     146,
+     -378
+    ],
+    [
+     146,
+     -160
+    ],
+    [
+     54,
+     -160
+    ]
+   ],
+   "h": 9
+  },
+  {
+   "name": "Building 3, north part",
+   "poly": [
+    [
+     37,
+     -517
+    ],
+    [
+     137,
+     -517
+    ],
+    [
+     137,
+     -379.5
+    ],
+    [
+     37,
+     -379.5
+    ]
+   ],
+   "h": 12
+  },
+  {
+   "name": "Building 3, south part",
+   "poly": [
+    [
+     85,
+     -597
+    ],
+    [
+     137,
+     -597
+    ],
+    [
+     137,
+     -517.5
+    ],
+    [
+     85,
+     -517.5
+    ]
+   ],
+   "h": 12
+  }
+ ],
+ "cooling": [
+  {
+   "label": "Building 1 west unit",
+   "from": [
+    -107,
+    31
+   ],
+   "to": [
+    -107,
+    -43
+   ],
+   "count": 10,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 1 southwest unit",
+   "from": [
+    -106.6,
+    -70.5
+   ],
+   "to": [
+    -67.5,
+    -70.5
+   ],
+   "count": 8,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 1 southwest unit, row 2",
+   "from": [
+    -108,
+    -87
+   ],
+   "to": [
+    -68.5,
+    -87
+   ],
+   "count": 8,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 1 south unit",
+   "from": [
+    -36.8,
+    -102.5
+   ],
+   "to": [
+    30.5,
+    -102.5
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 1 south unit, row 2",
+   "from": [
+    -15.3,
+    -117
+   ],
+   "to": [
+    29.5,
+    -117
+   ],
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -14.5,
+    -193
+   ],
+   "to": [
+    -14.5,
+    -211
+   ],
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -14.5,
+    -240
+   ],
+   "to": [
+    -14.5,
+    -259
+   ],
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -14.5,
+    -277.5
+   ],
+   "to": [
+    -14.5,
+    -325
+   ],
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -0.3,
+    -193
+   ],
+   "to": [
+    -0.3,
+    -211
+   ],
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -0.3,
+    -240
+   ],
+   "to": [
+    -0.3,
+    -259
+   ],
+   "count": 4,
+   "position_basis": "Estimated positions along visible equipment rows"
+  },
+  {
+   "label": "Building 2 unit",
+   "from": [
+    -0.3,
+    -277.5
+   ],
+   "to": [
+    -0.3,
+    -325
+   ],
+   "count": 9,
+   "position_basis": "Estimated positions along visible equipment rows"
+  }
+ ],
+ "roof": [
+  {
+   "label": "Building 3 roof unit",
+   "from": [
+    56.4,
+    -390
+   ],
+   "to": [
+    56.4,
+    -462
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit",
+   "from": [
+    75.7,
+    -390
+   ],
+   "to": [
+    75.7,
+    -462
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit",
+   "from": [
+    98.9,
+    -390
+   ],
+   "to": [
+    98.9,
+    -462
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit",
+   "from": [
+    118.5,
+    -390
+   ],
+   "to": [
+    118.5,
+    -462
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit, middle",
+   "from": [
+    67,
+    -488.5
+   ],
+   "to": [
+    120,
+    -488.5
+   ],
+   "count": 10,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit, south",
+   "from": [
+    98.9,
+    -519
+   ],
+   "to": [
+    98.9,
+    -587
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  },
+  {
+   "label": "Building 3 roof unit, south",
+   "from": [
+    118.5,
+    -519
+   ],
+   "to": [
+    118.5,
+    -587
+   ],
+   "count": 13,
+   "position_basis": "Estimated positions along visible rooftop arrays"
+  }
+ ],
+ "gens": [
+  {
+   "label": "Building 1 generator",
+   "points": [
+    [
+     3,
+     -74
+    ],
+    [
+     27,
+     -74
+    ],
+    [
+     3,
+     -82
+    ],
+    [
+     27,
+     -82
+    ],
+    [
+     61,
+     -73
+    ],
+    [
+     68,
+     -73
+    ],
+    [
+     75,
+     -73
+    ],
+    [
+     82,
+     -73
+    ],
+    [
+     103,
+     -33
+    ],
+    [
+     103,
+     -40
+    ],
+    [
+     103,
+     -46
+    ],
+    [
+     103,
+     -52
+    ],
+    [
+     103,
+     -63
+    ],
+    [
+     103,
+     -67
+    ],
+    [
+     103,
+     -71.5
+    ]
+   ],
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 2 generator",
+   "from": [
+    20,
+    -164
+   ],
+   "to": [
+    20,
+    -180
+   ],
+   "count": 4,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 2 generator, row 2",
+   "from": [
+    20,
+    -214
+   ],
+   "to": [
+    20,
+    -231
+   ],
+   "count": 4,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 2 generator, row 3",
+   "from": [
+    20,
+    -238
+   ],
+   "to": [
+    20,
+    -245
+   ],
+   "count": 2,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 2 generator, row 4",
+   "from": [
+    20,
+    -279
+   ],
+   "to": [
+    20,
+    -351
+   ],
+   "count": 9,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 3 west generator",
+   "from": [
+    22,
+    -386
+   ],
+   "to": [
+    22,
+    -460
+   ],
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 3 east generator",
+   "from": [
+    151,
+    -386
+   ],
+   "to": [
+    151,
+    -460
+   ],
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 3 enclosed generator",
+   "from": [
+    148,
+    -482
+   ],
+   "to": [
+    148,
+    -510
+   ],
+   "count": 6,
+   "position_basis": "Estimated generator positions in visible yards"
+  },
+  {
+   "label": "Building 3 southeast generator",
+   "from": [
+    151,
+    -520
+   ],
+   "to": [
+    151,
+    -596
+   ],
+   "count": 14,
+   "position_basis": "Estimated generator positions in visible yards"
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    -128,
+    62
+   ],
+   "to": [
+    -128,
+    -48
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -118,
+    -59
+   ],
+   "to": [
+    -118,
+    -92
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -118,
+    -92
+   ],
+   "to": [
+    -63,
+    -102
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -41,
+    -96
+   ],
+   "to": [
+    -41,
+    -112
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -41,
+    -112
+   ],
+   "to": [
+    -17,
+    -125
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -17,
+    -125
+   ],
+   "to": [
+    46,
+    -125
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    46,
+    -125
+   ],
+   "to": [
+    46,
+    -62.5
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    56,
+    -86
+   ],
+   "to": [
+    119.5,
+    -86
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    119.5,
+    -86
+   ],
+   "to": [
+    119.5,
+    -27
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -30,
+    -190
+   ],
+   "to": [
+    -30,
+    -324
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    -30,
+    -324
+   ],
+   "to": [
+    6,
+    -362
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    6,
+    -362
+   ],
+   "to": [
+    50,
+    -362
+   ],
+   "h": 5
+  },
+  {
+   "from": [
+    162,
+    -380
+   ],
+   "to": [
+    162,
+    -598
+   ],
+   "h": 6
+  }
+ ],
+ "mitigations": [
+  "quiet",
+  "wall",
+  "berm",
+  "veg",
+  "night"
+ ],
+ "default_limit": {
+  "dba": 50,
+  "preset": "state-night-50"
+ },
+ "ordinance": {
+  "text": "Salt Lake County Health Regulation 21: 50 dB(A) at night and 60 by day at a single-family home, or 5 and 10 dB above background if that is higher. The copy we read is a 2025 draft; adoption is not confirmed.",
+  "url": "https://www.utah.gov/pmn/files/1346283.pdf",
+  "citation": "Regulation 21, proposed text"
+ },
+ "notes": "A real data center modeled from outside. Equipment was counted by eye on imagery and every unit is assumed to run at full load, which overstates mild nights and part-full buildings. The southern building looks new in the imagery and may not be fully in use. The county took readings in 2026 but had not released them.",
+ "config": [
+  {
+   "element": "Cooling units",
+   "count": 170,
+   "level": "99 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "82 in ground yards and 88 on the roof of the southern building. Counted by eye on Esri World Imagery; the image date is not shown, so newer equipment may be missing. No equipment list was found, so the sound level is a class average."
+  },
+  {
+   "element": "Diesel generators",
+   "count": 82,
+   "level": "111 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Counted on the same imagery. The 2022 state air order allows more, 132 engines from 699 kW to 3,100 kW."
+  },
+  {
+   "element": "State air order",
+   "count": 132,
+   "level": "",
+   "basis": "reported",
+   "note": "Generators allowed, each limited to 100 hours a year. Later changes were not checked.",
+   "url": "https://daqpermitting.utah.gov/DocViewer?IntDocID=133004&contentType=application%2Fpdf",
+   "source": "Utah DAQ order DAQE-AN159390004-22"
+  },
+  {
+   "element": "Yard walls",
+   "count": "",
+   "level": "",
+   "basis": "estimated",
+   "note": "Walls around the yards are visible; 5 to 6 m high is estimated from shadows."
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "known",
+   "note": "Homes mapped in OpenStreetMap.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "source": "OpenStreetMap"
+  }
+ ],
+ "rotation_deg": 0.0,
+ "imagery": "Esri World Imagery, zoom 19, read 2026-12-30; capture date not recorded",
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-111.96973%2C40.5861%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-111.97132688%2C40.58065401%2C-111.96771911%2C40.58666088&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 800900,
+    "provider": "Salt Lake County",
+    "acquired": "2025-05-01",
+    "native_resolution_m": 0.0762
+   },
+   {
+    "id": 800887,
+    "provider": "Salt Lake County",
+    "acquired": "2025-03-30",
+    "native_resolution_m": 0.0762
+   }
+  ],
+  "note": "The reference views corroborate the main equipment rows and rooftop arrays. Most model positions are evenly spaced along those rows. Equipment ratings, installed counts by phase and operating load remain uncertain.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}"
+ },
+ "id": "aligned-west-jordan-ut"
+}
