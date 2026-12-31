@@ -859,7 +859,7 @@ const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? '
 const setbackText = d => d === 0 ? 'No samples above' : fmtDist(d);
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
-const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Benchmark line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
+const LAYERS = [['sat', 'Satellite context'], ['noise', 'Noise colours'], ['contour', 'Benchmark line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
 if (Q.get('layers')) {
   const want = Q.get('layers').split(',');
@@ -1871,7 +1871,7 @@ function main() {
     ml.innerHTML = '<b>Layers</b> ' + LAYERS.filter(([key]) => key !== 'sat' || SAT).map(([key, lb]) => '<label><input type="checkbox" data-l="' + key + '"' + (LAY[key] ? ' checked' : '') + '> ' + lb + '</label>').join('')
       + (SAT ? ' <label>Imagery <select id="satdate">' + SAT.frames.map((fr, i) => '<option value="' + i + '"' + (i === SAT.frames.length - 1 ? ' selected' : '') + '>' + fr.date + '</option>').join('') + '</select></label>'
         + ' <label>Noise over imagery <input id="sata" type="range" min="0" max="100" value="' + Math.round(SATA * 100) + '" style="width:90px" aria-label="Noise colour opacity over imagery"></label>'
-        + '<span style="flex-basis:100%;color:var(--mute)">Imagery: Sentinel-2, ' + (SAT.res_m || 10) + ' m pixels. ' + esc(SAT.attribution) + ' Placed from the site origin in OpenStreetMap; expect up to about one pixel of offset.</span>' : '');
+        + '<span style="flex-basis:100%;color:var(--mute)">Sentinel-2 context · ' + (SAT.res_m || 10) + ' m pixels. ' + esc(SAT.attribution) + ' Alignment can vary. Use high-resolution aerial imagery to identify individual equipment.</span>' : '');
     ml.onchange = e => { const t = e.target; if (t.dataset.l) LAY[t.dataset.l] = t.checked; if (t.id === 'satdate') SATF = +t.value; if (t.id === 'sata') SATA = t.value / 100; draw(); };
     ml.oninput = e => { if (e.target.id === 'sata') { SATA = e.target.value / 100; draw(); } }; }
   $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); }); draw(); };
