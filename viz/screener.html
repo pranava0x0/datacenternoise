@@ -436,7 +436,7 @@
     <div class="stack result-detail">
       <section class="card" id="wall-study" aria-labelledby="wall-title">
         <div class="wall-head">
-          <h2 id="wall-title">How much do yard walls change the level?</h2>
+          <h2 id="wall-title">Effect of yard walls</h2>
           <div class="seg" id="wall-side" role="group" aria-label="Model side at 150 m">
             <button type="button" data-side="W" aria-pressed="false">West</button>
             <button type="button" data-side="E" aria-pressed="true">East</button>
@@ -448,7 +448,7 @@
         <div id="wall-output" aria-live="polite"></div>
         <p class="hint">Reduction equals the displayed level without walls minus the level with walls. Bars scale to the largest change on this side. Other mitigations stay as selected. Walls surround cooling and running generator groups, except generators already in a courtyard. These modeled A-weighted levels include all running sources, before rating adjustments or exemptions. The fixed point lies beyond the fence midpoint and may differ from your evaluated receivers.</p>
         <details class="settings">
-          <summary>Why the same wall can give different reductions</summary>
+          <summary>Reasons wall reductions vary</summary>
           <p>The default formula adds a separate reflection term. The general formula accounts for ground by frequency band. Where a screen intervenes, both take the larger of ground and screen losses in each band. A wall can change which term controls the loss, so hard ground can give a higher level without walls and a lower one with walls.</p>
           <p>G is the ground factor. The <a href="https://epawebapp.epa.ie/licences/lic_eDMS/090151b2808ec433.pdf#page=176">Clonshaugh data centre filing, Appendix C</a> assumes G = 0.5 off site and receivers at 1.6 or 4 m. This screener applies one factor across each path in the general formula and uses 1.5 m receivers.</p>
           <p>The mixed setting uses the same G = 0.5 and +2 dB as a <a href="https://eta-publications.lbl.gov/sites/default/files/lbnl_webinar_sound_modeling_-_20180302_final_with_sup_slides.pdf#page=21">Berkeley Lab wind survey</a>. <a href="https://eta-publications.lbl.gov/sites/default/files/in_the_shadow_of_wind_energy_journal_article_open_acess.pdf#page=12">Haac et al., footnote 13</a> describe a modeled maximum one-hour level at 4 m for wind turbines. This screener calculates a static scenario. The uniform offset cancels in each paired reduction. It provides no hourly observations or calibrated uncertainty range for a data center.</p>
@@ -457,7 +457,7 @@
       </section>
       <div class="row2" style="grid-template-columns:repeat(auto-fit, minmax(min(100%,320px), 1fr)); gap:14px">
         <section class="card" aria-labelledby="h-mit">
-          <h2 id="h-mit">How do the sampled distances compare?</h2>
+          <h2 id="h-mit">Sampled distances compared</h2>
           <p class="hint" style="margin-bottom:8px"><b id="mitlim"></b>. Each row replaces the selected mitigations. The five combined exclude the generator courtyard. Wall and berm heights stay fixed.</p>
           <p class="hint">Every 50 m (headline every 25 m), from each fence midpoint out to 1,500 m. The table shows the first distance from which all remaining samples meet the target on all four sides. Profiles include all running sources even for exempt or daytime runs. They cannot establish a continuous boundary or equipment setback.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-mit">

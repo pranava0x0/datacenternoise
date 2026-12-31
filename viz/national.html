@@ -175,11 +175,11 @@
 </section>
 </details>
 
-<details class="national-info"><summary>Browse local reports</summary>
+<details class="national-info"><summary>Local reports</summary>
 <section id="s-cases">
   <h2>Documented noise actions</h2>
   <p class="sub" id="casesub"></p>
-  <p class="sub"><a href="complaints.html">See noise complaints by state</a>, with the modeled level where one exists.</p>
+  <p class="sub"><a href="complaints.html">See noise complaints by state</a>, with modeled levels for some sites.</p>
   <div class="controls" role="group" aria-label="Filter cases">
     <span class="seg" id="cf">
       <button data-v="all" aria-pressed="true">All</button>
@@ -192,7 +192,7 @@
 </section>
 </details>
 
-<details class="national-info"><summary>Browse all campuses & export CSV</summary>
+<details class="national-info"><summary>All campuses and CSV export</summary>
 <section id="s-camps">
   <h2>Campuses, loudest first</h2>
   <p class="sub">Distance runs from a building outline to the nearest eligible point. The highest modelled level and equipment range can come from another point. The screen samples up to 30 candidates per campus, or 60 when residential edges are included. The CSV lists the selected distance in <code>nearest_receiver_m</code> and keeps <code>nearest_home_m</code> fixed at the nearest tagged or probable home across all rules. Search by the name or operator as tagged in OpenStreetMap. Some entries tagged as data centers are office or mixed-use buildings with a server room; the OSM link shows what is mapped.</p>
@@ -217,6 +217,7 @@
 <div id="tip" role="tooltip"></div>
 <script src="../data/noise-national.js"></script>
 <script src="../data/noise-cases.js"></script>
+<script src="../data/site_pages.js"></script>
 <script src="results-layout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>

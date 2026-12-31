@@ -4,14 +4,14 @@
  "actions": [
   {
    "id": "night-limit",
-   "title": "Set a night limit in numbers, at the property line",
+   "title": "Set a numeric night limit at the property line",
    "who": [
     "local",
     "state"
    ],
    "why": "{resolved_no} of {heard} complaint sites are still unresolved, and places without a usable limit have little to enforce.",
-   "ask": "Set a maximum of 45 to 50 dB(A) from 10 pm to 7 am at any residential property line, measured with the facility at full load.",
-   "model": "At {over_50} of {grid_homes} detailed sites on grid power, the loudest home is modeled above 50 dB(A). {over_55} are above 55, a common county limit. A cap can also be too high to help: near the Niagara Falls crypto mine, the loudest home is modeled at {niagara_peak} dB(A), under the city's 65 dB cap that followed the complaints.",
+   "ask": "Set a maximum of 45 dB(A) from 10 pm to 7 am at any residential property line, measured with the facility at full load. Use 40 in quiet rural areas and 50 in dense cities.",
+   "model": "At {over_50} of {grid_homes} detailed sites on grid power, the loudest mapped home is modeled above 50 dB(A), and {over_55} are above 55. At the Niagara Falls mine, the estimate for normal running reaches {niagara_peak} dB(A) at the loudest home. Checking a property-line rule takes a reading at the property line, under the conditions the rule sets.",
    "rules": [
     [
      "Henry County, VA: 50 dB(A) at the property line, day and night",
@@ -22,7 +22,7 @@
      "https://app.leg.wa.gov/wac/default.aspx?cite=173-60-040"
     ]
    ],
-   "caution": "45 to 50 is our reading of current rules and guidance. It is not a proven comfort level. A quiet rural area may need a limit tied to its own background sound.",
+   "caution": "These numbers are our reading of current rules and guidance. They are not a proven comfort level. Measure the background sound first, then adjust.",
    "cases": [
     "tn-crossville-bitcoin",
     "ny-north-tonawanda-digipower",
@@ -31,7 +31,7 @@
   },
   {
    "id": "tone",
-   "title": "Cover hums and tones, not just loudness",
+   "title": "Regulate hums and tones",
    "who": [
     "local",
     "state"
@@ -58,7 +58,7 @@
   },
   {
    "id": "exemptions",
-   "title": "Close exemptions for cooling equipment",
+   "title": "End exemptions for cooling equipment",
    "who": [
     "local",
     "state"
@@ -97,7 +97,7 @@
      "https://www.wdbj7.com/2026/08/26/henry-county-adopts-stringent-regulations-data-centers/"
     ]
    ],
-   "caution": "Ask for the operating load, weather and microphone positions with each result. A test at partial load says little.",
+   "caution": "Ask for the operating load, weather and microphone positions with each result. A partial-load test does not show the full-load level.",
    "cases": [
     "ga-atlanta-250-williams",
     "pa-pin-oak-ridgway",
@@ -111,7 +111,7 @@
     "local",
     "agreement"
    ],
-   "why": "In our models, quieter machines cut noise at homes at every site. Walls help a lot at some sites and barely at others.",
+   "why": "Quieter machines cut noise at homes at every modeled site. Walls help a lot at some sites and barely at others.",
    "ask": "Write guaranteed maximum sound power for coolers, transformers and generators into the approval, along with a night fan-speed setting.",
    "model": "At the loudest home on grid power, quieter equipment lowers the level {cut_quiet_min} to {cut_quiet_max} dB and slower night fans {cut_night_min} dB. Walls around equipment yards give {cut_wall_min} to {cut_wall_max} dB. Based on {cut_quiet_n} sites.",
    "rules": [
@@ -129,11 +129,11 @@
   },
   {
    "id": "setback",
-   "title": "Measure setbacks from equipment, and pair them with a limit",
+   "title": "Measure setbacks from the equipment and add a limit",
    "who": [
     "local"
    ],
-   "why": "A fixed distance can be too much at one site and too little at the next.",
+   "why": "The distance needed varies widely between sites.",
    "ask": "Set a minimum distance from outdoor equipment to residential lot lines. Allow less only when a certified study shows the night limit is met.",
    "model": "To get below 50 dB(A) on every side, our {grid_sites} modeled sites on grid power need from {clear_50_min} to {clear_50_max} m past the fence. A flat 500 ft (152 m) falls short at {short_500_at_50} of them, and 1,000 ft (305 m) at {short_1000_at_50}.",
    "rules": [
@@ -196,7 +196,7 @@
      "https://oregon.public.law/rules/oar_340-035-0035"
     ]
    ],
-   "caution": "Large campuses can be under construction for years, so a temporary exemption may last much longer than it sounds.",
+   "caution": "Large campuses can be under construction for years, so a temporary exemption may last just as long.",
    "cases": [
     "sc-spartanburg-northmark",
     "md-quantum-frederick-adamstown",
@@ -205,7 +205,7 @@
   },
   {
    "id": "enforcement",
-   "title": "Fund monitoring and make penalties grow",
+   "title": "Fund monitoring and raise penalties for repeat violations",
    "who": [
     "local",
     "agreement",
@@ -233,14 +233,14 @@
   },
   {
    "id": "scope",
-   "title": "Name crypto mines and on-site power, before the next proposal",
+   "title": "Cover crypto mines and on-site power in the code",
    "who": [
     "local",
     "state"
    ],
    "why": "{crypto} of the {heard} sites are crypto mines, and gas turbines or engines are now part of some projects.",
    "ask": "Define data centers, crypto mines and on-site power plants in the code, with one noise rule for all of them. Adopt it before a permit is filed.",
-   "model": "With on-site gas turbines, the loudest home is modeled at 57 dB(A) in Sterling, VA and 70 dB(A) in Southaven, MS. The Southaven estimate is for the turbine plant alone.",
+   "model": "With on-site gas turbines, the loudest home is modeled at 57 dB(A) in Sterling, VA and 53 dB(A) in Southaven, MS. The Southaven estimate covers the turbine plant only.",
    "rules": [
     [
      "Illinois: night limits do not apply to existing sources",
@@ -274,7 +274,7 @@
    "place": "Henrico County, VA",
    "feet": 500,
    "label": "500 ft",
-   "what": "Recommended in county guidelines, from residential lot lines.",
+   "what": "County guideline measured from residential lot lines.",
    "confidence": "reported",
    "url": "https://henrico.gov/pdfs/planning/datacenters/DataCenterGuidelinesComprehensivePlanAmendment.Adopted.6.10.25.pdf"
   },
@@ -289,7 +289,7 @@
    "place": "Mesa, AZ",
    "feet": 400,
    "label": "400 ft",
-   "what": "Residential separation, from a secondary source.",
+   "what": "Residential separation reported by a secondary source.",
    "confidence": "reported",
    "url": "https://cityrulelookup.com/data-centers/noise-limits/mesa-az"
   },

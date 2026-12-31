@@ -1,0 +1,1433 @@
+{
+ "note": "The noise rule at homes in each place where people reported data center noise or we modeled a campus, read November and December 2026. density: people per square mile where the typical resident within a mile of the site lives, 2020 Census block groups. read: primary means we read the rule's own text.",
+ "updated": "2026-12-30",
+ "background": {
+  "source": "FTA Transit Noise and Vibration Impact Assessment Manual, Report 0123 (2018), Table 4-17, p. 52",
+  "url": "https://www.transit.dot.gov/sites/fta.dot.gov/files/docs/research-innovation/118131/transit-noise-and-vibration-impact-assessment-manual-fta-report-no-0123_0.pdf",
+  "rows": [
+   [
+    100,
+    35,
+    25
+   ],
+   [
+    300,
+    40,
+    30
+   ],
+   [
+    1000,
+    45,
+    35
+   ],
+   [
+    3000,
+    50,
+    40
+   ],
+   [
+    10000,
+    55,
+    45
+   ],
+   [
+    30000,
+    60,
+    50
+   ],
+   [
+    null,
+    65,
+    55
+   ]
+  ]
+ },
+ "power": {
+  "AR": [
+   "Arkansas limits what local governments can do about crypto mines.",
+   "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT851.pdf"
+  ],
+  "MT": [
+   "Montana bars local rules that treat crypto mines differently from data centers.",
+   "https://mca.legmt.gov/bills/mca/title_0760/chapter_0020/part_0100/section_0030/0760-0020-0100-0030.html"
+  ],
+  "SC": [
+   "South Carolina bars decibel limits aimed only at crypto mines in industrial zones.",
+   "https://www.scstatehouse.gov/sess126_2025-2026/bills/163.htm"
+  ],
+  "TX": [
+   "Texas counties cannot set general noise limits. Cities can.",
+   "https://statutes.capitol.texas.gov/Docs/PE/htm/PE.42.htm"
+  ],
+  "WV": [
+   "West Virginia exempts certified data centers from local noise rules.",
+   "https://www.wvlegislature.gov/bill_status/bills_text.cfm?billdoc=hb2014+sub1+enr.htm&i=2014&sesstype=RS&yr=2025"
+  ]
+ },
+ "areas": [
+  {
+   "place": "Arkansas County, AR",
+   "state": "AR",
+   "sites": [
+    "ar-dewitt-jones-digital"
+   ],
+   "twins": [],
+   "density": 33,
+   "status": "numeric",
+   "day": 65,
+   "night": 55,
+   "where": "Not confirmed",
+   "adopted": "2023-07",
+   "url": "https://www.ualrpublicradio.org/local-regional-news/2024-05-05/crypto-company-wins-judgment-in-lawsuit-against-arkansas-county",
+   "read": "secondary",
+   "pending": "May 2024 consent decree bars the county from discriminatory rules against crypto mines.",
+   "note": "65/55 is the July 2023 county limit as reported by Arkansas Business (seen in a search excerpt, not on the linked page); the ordinance was not read. The stricter 55/45 amendment of October 2023 was blocked in federal court, and one outside source says the county's older ordinance has no decibel threshold.",
+   "rule": "general code"
+  },
+  {
+   "place": "Faulkner County, AR",
+   "state": "AR",
+   "sites": [
+    "ar-greenbrier-newrays"
+   ],
+   "twins": [],
+   "density": 234,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "night_hours": "8 pm to 8 am",
+   "where": "Property line of the receiving property, meter at least 4 ft high",
+   "adopted": "2025-05-02",
+   "citation": "Ord. 23-20 as amended by Ord. 25-12, Art. 5",
+   "url": "https://www.faulknercountyar.gov/wp-content/uploads/2025/04/PO-25-12-DataCenter-.pdf",
+   "read": "primary",
+   "note": "The text read is the proposed version of 25-12; it was reported adopted 'as amended' on 2025-05-02 and the final text was not read. The 2023 original used a 10 pm to 8 am night; the proposed limits name cryptocurrency data centers.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Chandler, AZ",
+   "state": "AZ",
+   "sites": [
+    "az-chandler-cyrusone"
+   ],
+   "twins": [
+    "cyrusone-chandler-az"
+   ],
+   "density": 5232,
+   "status": "relative",
+   "where": "Property line of the nearest home or home lot",
+   "adopted": "2022-12-08",
+   "citation": "City Code 35-2214, Ord. 5033",
+   "url": "https://www.chandleraz.gov/sites/default/files/departments/development-services/PLH22-0053-Ordinance-No-5033-Data-Center.pdf",
+   "read": "primary",
+   "note": "New data centers may not be louder than the background measured before they were built. Yearly studies follow for five years.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Phoenix, AZ",
+   "state": "AZ",
+   "sites": [
+    "az-phoenix-menlo-ahwatukee"
+   ],
+   "twins": [],
+   "density": 5932,
+   "status": "numeric",
+   "day": 55,
+   "night": 45,
+   "night_hours": "10 pm to 7 am",
+   "where": "Property line of the nearest residentially zoned property",
+   "adopted": "2025-07-02",
+   "citation": "Zoning Ordinance 647 (Ord. G-7396, Z-TA-2-25-Y)",
+   "url": "https://phoenix.municipal.codes/ZO/647",
+   "read": "secondary",
+   "pending": "Landowner claims against the city over the 2025 data center rules were reported in 2026.",
+   "note": "55 day/45 night is the adopted rule; '5% over ambient' was the pre-adoption draft. The code page refused direct fetch, so the text was seen in search excerpts, with 45 also reported by AZBEX; a special permit may set a different standard, and facilities not approved under this permit rule may fall only under the general noise code.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "San Jose, CA",
+   "state": "CA",
+   "sites": [
+    "ca-san-jose-great-oaks"
+   ],
+   "twins": [],
+   "density": 7020,
+   "status": "numeric",
+   "day": 55,
+   "night": 55,
+   "where": "Property line shared with land used or zoned residential",
+   "citation": "SJMC 20.50.300, Table 20-135 (industrial districts)",
+   "url": "https://files.ceqanet.lci.ca.gov/260283-2/attachment/xwN2gI76HCEfcyWu-kCr5JJqm1D_3mrr5n75dzuiB26lYqwMO974Uns51ghAlNUiHrFNyNXyeOmZipoQ0",
+   "read": "secondary",
+   "note": "Read from a 2019 environmental noise study for a city project, not the code itself; the table has no day/night split. A conditional or special use permit can allow more, and General Plan EC-1.3 uses 55 dBA DNL for new uses.",
+   "rule": "general code"
+  },
+  {
+   "place": "Santa Clara, CA",
+   "state": "CA",
+   "sites": [],
+   "twins": [
+    "martin-santa-clara-ca"
+   ],
+   "density": 12838,
+   "status": "numeric",
+   "day": 55,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "Closest point on the affected property; residential receiving zones",
+   "adopted": "1988-06-14",
+   "citation": "SCCC 9.10.040, Schedule A; 9.10.060-070",
+   "url": "https://nonoise.org/regulation/ordinance/Santa%20Clara,%20California.pdf",
+   "read": "primary",
+   "note": "Text is a third-party copy current through Ordinance 1946 (2015). Limits adjust in 5 dB steps to reflect differing ambient; emergency generators and city-owned utility facilities, including substations, are exempt.",
+   "rule": "general code"
+  },
+  {
+   "place": "Colorado Springs, CO",
+   "state": "CO",
+   "sites": [
+    "co-colorado-springs-3g-venture"
+   ],
+   "twins": [],
+   "density": 3461,
+   "status": "numeric",
+   "day": 55,
+   "night": 50,
+   "night_hours": "7 pm to 7 am",
+   "where": "At least 25 ft beyond the source property line; residential-zone limit",
+   "citation": "City Code 9.8.103-9.8.105",
+   "url": "https://noisefree.org/wp-content/uploads/2017/12/colorado-springs.pdf",
+   "read": "primary",
+   "note": "Text read is a third-party copy of the code (latest ordinance shown 09-131), so later amendments were not checked. Daytime levels may rise 10 dB for up to 15 minutes an hour.",
+   "rule": "general code"
+  },
+  {
+   "place": "Denver, CO",
+   "state": "CO",
+   "sites": [
+    "co-denver-coresite-elyria-swansea"
+   ],
+   "twins": [],
+   "density": 3074,
+   "status": "numeric",
+   "day": 55,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "At or within the property line of the receiving residential premises",
+   "citation": "DRMC 36-6, Table A",
+   "url": "https://nonoise.org/lawlib/cities/ordinances/Denver,%20Colorado.pdf",
+   "read": "primary",
+   "note": "Text is a third-party copy of the code dated June 2016, so later amendments were not checked. If background sound already exceeds the limit, the background becomes the limit.",
+   "rule": "general code"
+  },
+  {
+   "place": "Parker, CO",
+   "state": "CO",
+   "sites": [
+    "co-parker-flexential"
+   ],
+   "twins": [],
+   "density": 2736,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "night_hours": "7 pm to 7 am",
+   "where": "100 ft from the source property line; limit is written for commercial and mixed-use areas",
+   "adopted": "2021",
+   "citation": "PMC 6.03.040-6.03.050 (Ord. 5.59.2)",
+   "url": "https://www.parkerpolice.org/DocumentCenter/View/24044/Noise-Regulations",
+   "read": "primary",
+   "note": "The ordinance text read is the unsigned 2021 bill; it has no residential-zone limit. The town has said publicly (seen in a search excerpt) that the data center must meet 60/55 and may be louder during power outages; state law C.R.S. 25-12-103 sets 55/50 for residential zones as a nuisance standard.",
+   "rule": "general code"
+  },
+  {
+   "place": "Adel, GA",
+   "state": "GA",
+   "sites": [
+    "ga-adel-blockstream"
+   ],
+   "twins": [],
+   "density": 208,
+   "status": "not_checked",
+   "url": "https://www.ewg.org/research/proof-problems-bitcoin-minings-pollution-toll-us-communities/georgia",
+   "read": "secondary",
+   "pending": "Crypto mine moratorium extended repeatedly; a noise ordinance (Ord. 24-03) was tabled in June 2024.",
+   "note": "City code not opened. A 2019 memorandum with the operator, not an ordinance, reportedly caps noise at 60 decibels measured 500 ft from the mine (EWG).",
+   "rule": "general code"
+  },
+  {
+   "place": "Atlanta, GA",
+   "state": "GA",
+   "sites": [
+    "ga-atlanta-250-williams"
+   ],
+   "twins": [],
+   "density": 10933,
+   "status": "words",
+   "where": "Plainly audible inside residential zoning districts beyond a set distance from the source property",
+   "low_freq": "Plainly audible test includes low-frequency reverberations",
+   "adopted": "2017-10-25",
+   "citation": "Code ch. 74, art. IV, 74-131 and 74-136",
+   "url": "http://atlantacityga.iqm2.com/Citizens/FileOpen.aspx?Type=30&ID=204428&MeetingID=2572",
+   "read": "primary",
+   "pending": "Data center special use permit ordinance 25-O-1063 was adopted June 2025; no noise rule seen in it.",
+   "note": "Text read is a 2018 amending draft: commercial noise limited past 300 ft by day and 100 ft at night. A code mirror shows 100 ft for the day case, so the current distances are unconfirmed; no decibel limit found.",
+   "rule": "general code"
+  },
+  {
+   "place": "Columbia County, GA",
+   "state": "GA",
+   "sites": [
+    "ga-harlem-google-pumpkin-center"
+   ],
+   "twins": [],
+   "density": 250,
+   "status": "numeric",
+   "day": 70,
+   "night": 70,
+   "where": "Data center property line, not the home",
+   "adopted": "2025-12-02",
+   "citation": "Ord. 25-07, Code ch. 90 (DC district, 90-101)",
+   "url": "https://www.wrdw.com/2026/07/25/no-wells-noise-limits-columbia-county-outlines-rules-google-data-centers/",
+   "read": "secondary",
+   "pending": "On 2026-12-01 commissioners directed staff to draft data center zoning changes.",
+   "note": "Reported as one limit with no separate night figure. One August 2026 account says it was cut to 65 dB, and one project was conditioned at 65; Harlem's own code was not opened and it is not confirmed whether any of the site is inside Harlem.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Fayetteville, GA",
+   "state": "GA",
+   "sites": [
+    "ga-fayetteville-qts"
+   ],
+   "twins": [],
+   "density": 250,
+   "status": "words",
+   "where": "Reported: audible more than 50 ft from the source",
+   "url": "https://thecitizen.com/2026/12/02/qtss-neighbors-make-noise-complaints-to-the-city/",
+   "read": "secondary",
+   "pending": "City considering a sound study; new data centers banned citywide since 2026-03-05 (Ord. 26-0-12).",
+   "note": "Code would not open. The audibility wording is as cited by a resident's advocate in local news; city officials also took decibel readings, and no decibel limit was confirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Aurora, IL",
+   "state": "IL",
+   "sites": [
+    "il-aurora-cyrusone"
+   ],
+   "twins": [
+    "cyrusone-aurora-il"
+   ],
+   "density": 1834,
+   "status": "numeric",
+   "day": 56,
+   "night": 46,
+   "night_hours": "7 pm to 7 am",
+   "where": "At the data center's property line",
+   "adopted": "2026-03-24",
+   "citation": "Code 49-104.3(c)(25), O26-022",
+   "url": "https://aleainstitute.ai/work/noise-vibration-rules-data-centers/",
+   "read": "secondary",
+   "note": "The adopted amendment says 56 and 46. The posted exhibit says 57 and 47. It covers new data centers, so check whether the existing campus is bound by it.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Chicago, IL",
+   "state": "IL",
+   "sites": [
+    "il-chicago-digital-realty-printers-row"
+   ],
+   "twins": [],
+   "density": 13847,
+   "status": "numeric",
+   "night": 55,
+   "night_hours": "8 pm to 8 am",
+   "where": "Nearest adjacent public way or property, 100 ft or more from the source (70 dB(A) at 10 ft or more)",
+   "adopted": "2011-11-16",
+   "citation": "MCC 8-32-090",
+   "url": "https://nonoise.org/regulation/ordinance/Chicago,%20Illinois.pdf",
+   "read": "primary",
+   "pending": "Draft data center noise rules are out for comment until 2027-01-24 (proposed limits not read); a data center moratorium ordinance was introduced September 2026.",
+   "note": "The limit for mechanical equipment is set at 100 feet, not at homes, applies only 8 pm to 8 am, and excludes emergency generators. Text is a third-party copy, so later amendments were not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Jeffersonville, IN",
+   "state": "IN",
+   "sites": [
+    "in-jeffersonville-meta"
+   ],
+   "twins": [],
+   "density": 2932,
+   "status": "not_checked",
+   "url": "https://www.lpm.org/news/2026-08-26/jeffersonville-data-center-zoning-explained-how-meta-got-approved",
+   "read": "secondary",
+   "pending": "One-year data center moratorium from August 2026 and zoning rewrite; neither covers Meta's River Ridge campus.",
+   "note": "City noise chapter not opened; old local news mentions overnight residential noise rules. The Meta site's land use is controlled by the River Ridge Development Authority, and no noise standard of the authority was checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Lebanon, IN",
+   "state": "IN",
+   "sites": [
+    "in-lebanon-meta"
+   ],
+   "twins": [],
+   "density": 2191,
+   "status": "relative",
+   "where": "Property line",
+   "citation": "Code ch. 131, 131.19",
+   "url": "https://lebanon.in.gov/wp-content/uploads/2025/01/Project-Domino_Noise-Modeling-Results-Memo_20250807-final.pdf",
+   "read": "secondary",
+   "note": "Read as summarized in a search excerpt of a 2025 noise memo for a city project; the code and the memo would not open. It reportedly covers pumps, fans and air conditioning; any annexation or project-specific terms for the Meta campus were not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "St. Joseph County, IN",
+   "state": "IN",
+   "sites": [
+    "in-new-carlisle-aws"
+   ],
+   "twins": [
+    "aws-new-carlisle-in"
+   ],
+   "density": 40,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "night_hours": "10 pm to 7 am",
+   "where": "At the industrial boundary closest to the person complaining",
+   "low_freq": "70 dB(C) by day and 65 at night at homes",
+   "adopted": "2026-04-28",
+   "citation": "County Code 130.03, Ord. 22-26",
+   "url": "https://library.municode.com/in/st._joseph_county/codes/code_of_ordinances",
+   "read": "secondary",
+   "note": "Farm land with a home on it gets 65 by day and 60 at night.",
+   "rule": "general code"
+  },
+  {
+   "place": "Wolfe County, KY",
+   "state": "KY",
+   "sites": [
+    "ky-wolfe-county-artemis"
+   ],
+   "twins": [],
+   "density": 31,
+   "status": "not_checked",
+   "url": "https://www.lex18.com/news/lex-18-investigates/the-market-collapsed-after-3-years-of-operation-wolfe-county-bitcoin-operation-shuts-down",
+   "read": "secondary",
+   "pending": "News reports the mine has shut down (date not shown).",
+   "note": "No county code is posted online. News reports say the county has no zoning and no noise ordinance covering industrial operations.",
+   "rule": "general code"
+  },
+  {
+   "place": "Richland Parish, LA",
+   "state": "LA",
+   "sites": [
+    "la-holly-ridge-meta-hyperion"
+   ],
+   "twins": [],
+   "status": "not_checked",
+   "read": "secondary",
+   "note": "No parish code found online (none on Municode) and searches surfaced no parish noise ordinance. This is not a finding that none exists.",
+   "rule": "general code"
+  },
+  {
+   "place": "Lowell, MA",
+   "state": "MA",
+   "sites": [
+    "ma-lowell-markley"
+   ],
+   "twins": [
+    "markley-lowell-ma"
+   ],
+   "density": 12524,
+   "status": "numeric",
+   "day": 50,
+   "night": 40,
+   "night_hours": "10 pm to 7 am",
+   "compare": 45,
+   "compare_why": "A violation starts 5 dB over the limit, so 40 works like 45.",
+   "where": "At any point on a property boundary; single/two-family districts",
+   "adopted": "1996-12-10; limits added 2006-03-28",
+   "citation": "Lowell Code ch. 204, s. 204-3B",
+   "url": "https://lowellma.gov/DocumentCenter/View/741/Lowell-City-Ordinance---Chapter-204-NOISE-PDF",
+   "read": "primary",
+   "pending": "Data center moratorium and zoning work reported in 2026; court paused Markley expansion in August 2026.",
+   "note": "A violation needs an exceedance of 5 dB or more over the table (6-10 pm 45; multifamily 60/55/50). Background above the table raises the limit to background plus 5. Uses existing at adoption that already exceeded get a measured baseline instead; city copy is a 2015 print, later amendments not checked. State MassDEP 10 dB policy is separate.",
+   "rule": "general code"
+  },
+  {
+   "place": "Frederick County, MD",
+   "source_level": "state rule",
+   "state": "MD",
+   "sites": [
+    "md-quantum-frederick-adamstown"
+   ],
+   "twins": [],
+   "density": 374,
+   "status": "numeric",
+   "day": 65,
+   "night": 55,
+   "where": "On the neighbor's property line",
+   "tone": "Limits drop 5 dB for a steady tone",
+   "citation": "COMAR 26.02.03.02",
+   "url": "https://regs.maryland.gov/us/md/exec/comar/26.02.03.02",
+   "read": "primary",
+   "note": "The numbers are the state rule. We did not check for a stricter county rule.",
+   "rule": "general code"
+  },
+  {
+   "place": "Dafter Township, MI",
+   "state": "MI",
+   "sites": [
+    "mi-dafter-odessa-mine"
+   ],
+   "twins": [],
+   "density": 47,
+   "status": "not_checked",
+   "url": "https://insideclimatenews.org/news/10102025/michigan-upper-peninsula-bitcoin-mine-noise-litigation/",
+   "read": "secondary",
+   "pending": "Township reported to be considering a noise ordinance and data center rules; school lawsuit pending in circuit court.",
+   "note": "Township code did not open (site did not resolve). Late 2025 reporting says neither the township nor the county had a noise limit; no later adoption found in searches.",
+   "rule": "general code"
+  },
+  {
+   "place": "Dowagiac, MI",
+   "state": "MI",
+   "sites": [
+    "mi-dowagiac-hyperscale"
+   ],
+   "twins": [
+    "dowagiac-mi"
+   ],
+   "density": 126,
+   "status": "numeric",
+   "day": 65,
+   "night": 55,
+   "where": "Residential areas",
+   "adopted": "2026-03 (ordinance number and date not confirmed)",
+   "url": "https://www.fox17online.com/news/local-news/michigan/neighbors-say-noise-from-dowagiac-data-center-is-24-7-and-upending-their-lives",
+   "read": "secondary",
+   "pending": "City sound study approved August 2026; violation notices challenged; class action filed.",
+   "note": "Figures are from news only; the code host refused automated fetches. One search summary gives daytime as starting 7:01 am and ending 10 pm, not confirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Hamlin Township (Eaton County), MI",
+   "state": "MI",
+   "sites": [
+    "mi-hamlin-township-bitcoin-trailer"
+   ],
+   "twins": [],
+   "density": 98,
+   "status": "none_found",
+   "adopted": "Zoning ordinance revised 2026-08-21",
+   "citation": "Hamlin Township Zoning Ordinance",
+   "url": "https://hamlineatonmi.gov/wp-content/uploads/2026/11/FINALZoningOrdinance-Updated-8-21-26.pdf",
+   "read": "primary",
+   "note": "No general noise limit in the zoning ordinance; only use-specific limits (solar, wind) and nuisance review for conditional uses. A separate police-power noise ordinance was not located. A same-named township in Mason County has its own noise rules, which do not apply.",
+   "rule": "general code"
+  },
+  {
+   "place": "Saline Township, MI",
+   "state": "MI",
+   "sites": [
+    "mi-saline-township-related-oracle"
+   ],
+   "twins": [
+    "related-oracle-saline-mi"
+   ],
+   "density": 1166,
+   "status": "numeric",
+   "day": 55,
+   "night": 55,
+   "where": "At property lines",
+   "citation": "Consent judgment, Washtenaw County",
+   "url": "https://planetdetroit.org/2025/10/saline-data-center-settlement/",
+   "read": "secondary",
+   "pending": "A township noise ordinance at 65 dB was under review in June 2026.",
+   "note": "The limit comes from a court settlement and binds one project. The township has no data center rule.",
+   "rule": "one project, by court order"
+  },
+  {
+   "place": "Van Buren Charter Township, MI",
+   "state": "MI",
+   "sites": [
+    "mi-van-buren-google"
+   ],
+   "twins": [],
+   "density": 2373,
+   "status": "numeric",
+   "day": 67,
+   "night": 67,
+   "where": "Boundary property line adjacent to residential or agricultural use",
+   "tone": "Board may require muffling of intermittent or high-frequency noise below the limit",
+   "adopted": "Zoning ordinance effective 2017-06-02, amended 2025-08-27",
+   "citation": "Zoning Ordinance Art. 8, subsection (K) Noise",
+   "url": "https://cms9files.revize.com/vanburentwp/Document_Center/Department/Municipal%20Services/1-12-26%20Data%20Center%20FAQ%20Updated.pdf",
+   "read": "primary",
+   "note": "Read as the ordinance excerpt reproduced in the township's January 2026 data center FAQ; the full ordinance link did not open. Where normal street traffic exceeds 65 dBA the use may equal the traffic level.",
+   "rule": "general code"
+  },
+  {
+   "place": "Glencoe, MN",
+   "source_level": "state rule",
+   "state": "MN",
+   "sites": [
+    "mn-glencoe-revolve-labs"
+   ],
+   "twins": [],
+   "density": 468,
+   "status": "numeric",
+   "day": 60,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "Outdoors at the point of human activity nearest the source, residential (NAC 1)",
+   "citation": "Minn. R. 7030.0040 subp. 2; 7030.0020; 7030.0060",
+   "url": "https://www.revisor.mn.gov/rules/7030.0040/",
+   "read": "primary",
+   "note": "The numbers are the state rule. The city's Chapter 7 and zoning code, as searched, set no decibel limit for industrial sources; zoning uses general noise and performance language.",
+   "rule": "general code"
+  },
+  {
+   "place": "Southaven, MS",
+   "state": "MS",
+   "sites": [
+    "ms-southaven-xai-turbines"
+   ],
+   "twins": [
+    "xai-southaven-colonial-hills"
+   ],
+   "density": 2091,
+   "status": "words",
+   "where": "Any location within city limits",
+   "tone": "Tonal content is a factor, no penalty",
+   "adopted": "1993-02-16; exterior dBA table repealed 2007-01-02",
+   "citation": "Code of Ordinances s. 10-121; s. 10-93(11)",
+   "url": "https://library.municode.com/ms/southaven/codes/code_of_ordinances?nodeId=CO_TITXOF_CH2NOCO",
+   "read": "primary",
+   "pending": "Residents' suits over turbine noise (2026); operator reported to be building a noise wall.",
+   "note": "Normal operations in M-1/M-2 industrial districts are exempt up to 70 dBA at the property boundary. Above that the general words standard applies; some secondary sites wrongly present 70 dB as a general limit. Zoning of the turbine parcel not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Missoula County, MT",
+   "state": "MT",
+   "sites": [
+    "mt-bonner-hyperblock"
+   ],
+   "twins": [],
+   "density": 11,
+   "status": "numeric",
+   "day": 55,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "On the receiving property at the point closest to the source; residential districts",
+   "citation": "Missoula County Zoning Regulations s. 6.6, Table 12",
+   "url": "https://www.missoulacounty.gov/media/x05onoqa/chapter-6-site-design-standards.pdf",
+   "read": "primary",
+   "pending": "Countywide data center moratorium from 2026-07-09 to 2027-07-08; draft study proposes new standards. State Right to Compute Act limits restrictions.",
+   "note": "Other receiving zones: agricultural 70/65, mixed use 65/60. Legacy districts take the most restrictive comparable standard; Bonner parcel zoning and the section's adoption date were not checked. Montana law bars rules on crypto mines that data centers do not face.",
+   "rule": "general code"
+  },
+  {
+   "place": "Cherokee County, NC",
+   "state": "NC",
+   "sites": [
+    "nc-murphy-harshaw-road-mine"
+   ],
+   "twins": [],
+   "density": 191,
+   "status": "words",
+   "where": "Anywhere in the county",
+   "adopted": "1999-11-01",
+   "citation": "Cherokee County Noise Ordinance s. 1",
+   "url": "https://www.cherokeecounty-nc.gov/DocumentCenter/View/1908/Cherokee-County-Noise-Ordinance",
+   "read": "primary",
+   "pending": "Crypto mining moratorium and a 2026 federal suit reported; a 2022 decibel proposal was reported, adoption not found.",
+   "note": "The county-hosted copy is the 1999 ordinance; normal business operation is a factor in judging a violation. Farming is exempt. Later amendments were not confirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Conover, NC",
+   "state": "NC",
+   "sites": [
+    "nc-conover-microsoft"
+   ],
+   "twins": [],
+   "density": 802,
+   "status": "words",
+   "night_hours": "8 pm to 7 am (business noise clause)",
+   "where": "Effect on persons in a dwelling or citizens of the city",
+   "adopted": "1981-11-02",
+   "citation": "Code of Ordinances s. 16-13",
+   "url": "https://library.municode.com/nc/conover/codes/code_of_ordinances?nodeId=PTIICOOR_CH16OF_S16-13NO",
+   "read": "primary",
+   "note": "Subsection (15) names plants and factories making disturbing noise between 8 pm and 7 am. Zoning appendix performance standards and whether the site is inside city limits were not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Forest City, NC",
+   "state": "NC",
+   "sites": [
+    "nc-forest-city-meta"
+   ],
+   "twins": [],
+   "density": 262,
+   "status": "words",
+   "where": "Anywhere in town; effect on residents",
+   "adopted": "Code 1987; amended 1996",
+   "citation": "Code of Ordinances s. 12-76",
+   "url": "https://library.municode.com/nc/forest_city/codes/code_of_ordinances?nodeId=PTIICOOR_CH12NUABVEABPR_ARTIVNO",
+   "read": "primary",
+   "note": "Code codified through November 2025. No decibel limit in the noise article; only the general provisions of the development ordinance were searched besides it. Whether the Meta site is inside town limits was not confirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Williams County, ND",
+   "state": "ND",
+   "sites": [
+    "nd-williston-atlas-power"
+   ],
+   "twins": [],
+   "density": 8,
+   "status": "words",
+   "where": "Industrial noise to be contained within the Heavy Industrial district",
+   "adopted": "2024-01-02; amended 2024-08-20",
+   "citation": "Williams County Zoning Ordinance, ch. 6-16 and Heavy Industrial district standards",
+   "url": "https://storage.googleapis.com/proudcity/williamscountynd/2024/08/williams-county-zoning-ord-and-sub-regs-7.21.26-f33b9ded.pdf",
+   "read": "primary",
+   "note": "No decibel limit. New data centers need a conditional use permit, an acoustic study and a one-mile setback from homes. The county told the legislature in 2025 it has no noise ordinance. News places the site in the county, outside Williston.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Kearney, NE",
+   "state": "NE",
+   "sites": [
+    "ne-kearney-crypto-mine"
+   ],
+   "twins": [],
+   "density": 3036,
+   "status": "numeric",
+   "day": 55,
+   "night": 55,
+   "compare": 49,
+   "compare_why": "This is a day-night average. A steady source meets it at about 49 dB(A).",
+   "where": "Data center property line",
+   "low_freq": "Sound study must address low-frequency noise; no limit found",
+   "tone": "Sound study must address tonal noise; no penalty found",
+   "adopted": "2026-09-08",
+   "citation": "City data center code amendments (reported as Ordinances 8819-8822)",
+   "url": "https://cityofkearney.org/DocumentCenter/View/43576/DC-FAQs-for-website?bidId=",
+   "read": "secondary",
+   "pending": "Conditional use permit application for a 368 MW data center to replace the existing crypto mine.",
+   "note": "Read in the city's pre-adoption FAQ, not the ordinance; news reports 55 dB adopted. Ldn adds 10 dB at night, so a steady source meets it only at about 48.6 dBA. It applies to newly permitted data centers; the rule covering the existing mine was not checked. 1,000 ft equipment setback.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Stanton County, NE",
+   "state": "NE",
+   "sites": [
+    "ne-stanton-county-jigowatt"
+   ],
+   "twins": [],
+   "status": "relative",
+   "where": "Property line",
+   "adopted": "Zoning resolution amended through November 2026",
+   "citation": "Zoning Resolution s. 8.13.03",
+   "url": "https://stantoncounty.nebraska.gov/sites/default/files/doc/Zoning%20Regulations%20-%20amended%20Nov%202026.pdf",
+   "read": "primary",
+   "note": "An industrial-use performance standard; no decibel number. Crypto mining facilities and industrial data centers are listed uses (conditional or permitted by district). Whether it binds the existing Jigowatt site was not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Vineland, NJ",
+   "state": "NJ",
+   "sites": [
+    "nj-dataone-vineland"
+   ],
+   "twins": [
+    "dataone-vineland"
+   ],
+   "density": 480,
+   "status": "words",
+   "night_hours": "10 pm to 7 am",
+   "where": "Plainly audible test (25 feet); applies to amplified sound at night, not to industry",
+   "adopted": "2001 rewrite (history seen in a search excerpt)",
+   "citation": "City Code Ch. 469 (industrial exemption; summary gives 469-9); Ch. 473 nuisance code",
+   "url": "https://cityrulelookup.com/cities/vineland-nj/noise",
+   "read": "secondary",
+   "pending": "New Jersey statewide noise rule changes announced, per news; lawsuits pending",
+   "note": "The city chapter exempts normal industrial operation and has no decibel number. The numeric limit that reaches this site is the separate state rule N.J.A.C. 7:29, cited in a county violation notice. City code host refused access; wording comes from a summary and search excerpt.",
+   "rule": "general code"
+  },
+  {
+   "place": "Niagara Falls, NY",
+   "state": "NY",
+   "sites": [
+    "ny-niagara-falls-us-bitcoin",
+    "ny-niagara-falls-blockfusion"
+   ],
+   "twins": [
+    "us-bitcoin-niagara-falls-ny"
+   ],
+   "density": 5140,
+   "status": "numeric",
+   "day": 50,
+   "night": 40,
+   "night_hours": "10 pm to 7 am, and weekends",
+   "where": "Nearest residentially zoned property line",
+   "low_freq": "None in the overlay (no octave-band limits)",
+   "adopted": "2022-09-07",
+   "citation": "Zoning Ordinance 1319.5 (High Energy Use overlay); general limits in City Code Ch. 712",
+   "url": "https://cms3.revize.com/revize/repository/niagarafallsny/Documents/Government/Department/Planning%20And%20Environmental/Block%20Fusion%20FEIS/Final%20Environmental%20Impact%20Statement_7.17.25(12819203.1).pdf",
+   "read": "secondary",
+   "pending": "A developer has asked for a text amendment loosening the high energy use rules",
+   "note": "Read in city-consultant and applicant acoustic reports that restate the code, not in the code. The reported 65 dB is the limit at the facility property line or industrial receptors, not at homes; a 2023 settlement for one mine also used 65 dB. Ch. 712 general limits at residential districts: 55 day, 48 night and Sundays/holidays.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "North Tonawanda, NY",
+   "state": "NY",
+   "sites": [
+    "ny-north-tonawanda-digipower"
+   ],
+   "twins": [
+    "digihost-north-tonawanda-ny"
+   ],
+   "density": 2952,
+   "status": "numeric",
+   "day": 55,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "At or within the boundary of the receiving residential property",
+   "low_freq": "dBC 60 day, 50 night; interior rise over background no more than 3 dBC",
+   "tone": "Limits drop 5 dB for pure tone or impulsive sound",
+   "adopted": "2026-02-17",
+   "citation": "City Code Ch. 61A, 61A-4(B), (C); 61A-5(O)",
+   "url": "https://www.northtonawanda.gov/file-library/100572/CommonCouncilMinutes021426.pdf",
+   "read": "primary",
+   "pending": "Moratorium on new crypto mining and data centers, reported extended in 2026",
+   "note": "A separate HVAC clause (fans, compressors, chillers) caps 45 dBA at residential property lines at all hours, which reads onto mine cooling. The 50 dB night figure quoted in earlier litigation was under the repealed 1976 chapter. A March 2026 task-force summary gives 65/55 dBC, conflicting with the adopted minutes' 60/50.",
+   "rule": "general code"
+  },
+  {
+   "place": "Plattsburgh, NY",
+   "state": "NY",
+   "sites": [
+    "ny-plattsburgh-industrial-park-mine"
+   ],
+   "twins": [],
+   "density": 4392,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "night_hours": "9 pm to 7 am",
+   "where": "Residential district column; measurement point is the property line of the source use",
+   "adopted": "2019-03-14",
+   "citation": "City Code Ch. 206 (L.L. 3 of 2019; search results show it published as Ch. 222), 206-5",
+   "url": "https://www.cityofplattsburgh-ny.gov/sites/cityofplattsburgh.com/files/city-clerk/local-laws/LL-3-2019.pdf",
+   "read": "primary",
+   "pending": "L.L. 4 of 2026 pauses new high energy use facilities for six months; unified development code under review",
+   "note": "Ambiguity: the text says industrial uses are measured at their own property line, where the industrial column is 80 day, 75 night. A 2018 crypto law (news) allows 90 dB at 25 feet from the structure. Daytime-only exceedance allowances apply.",
+   "rule": "general code"
+  },
+  {
+   "place": "Somerset (Niagara County), NY",
+   "state": "NY",
+   "sites": [
+    "ny-somerset-lake-mariner"
+   ],
+   "twins": [],
+   "density": 62,
+   "status": "numeric",
+   "day": 80,
+   "night": 50,
+   "night_hours": "11 pm to 7 am",
+   "where": "On residential property, including the yard",
+   "adopted": "2011-09-13",
+   "citation": "Town Code Ch. 131, 131-3(A); GI district 205-41",
+   "url": "https://prod.aes.com/sites/vault/files/2025-04/Appendix%2024-A_Town%20of%20Somerset%20Local%20Law.pdf",
+   "read": "primary",
+   "pending": "A town sound study was reported sought in 2026",
+   "note": "Read in a 2023 export of the town code filed in a solar permit case. The General Industrial district also limits 65 day, 47 night (6 pm to 7 am) at the nearest lot line; the data center was later approved under a planned development amendment, conditioned on the noise ordinance, so check which district standard applies.",
+   "rule": "general code"
+  },
+  {
+   "place": "Torrey (Yates County), NY",
+   "state": "NY",
+   "sites": [
+    "ny-dresden-greenidge"
+   ],
+   "twins": [],
+   "density": 78,
+   "status": "numeric",
+   "day": 72,
+   "night": 50,
+   "night_hours": "9 pm to 7 am",
+   "where": "Adjoining property line",
+   "adopted": "Text marked updated 2014 (amendments dated 9/9/14)",
+   "citation": "Zoning Law 98.25(C)",
+   "url": "https://www.townoftorrey.org/pdf/document_library/zoning-code-updated-2019.pdf?v=1739941200",
+   "read": "primary",
+   "note": "Applies to all uses in all zoning districts; farm operations and home maintenance devices are excluded. The Greenidge plant is in the town. A Dresden village code was not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "American Township (Allen County), OH",
+   "state": "OH",
+   "sites": [
+    "oh-american-township-google"
+   ],
+   "twins": [],
+   "density": 726,
+   "status": "words",
+   "where": "Not stated",
+   "tone": "Volume, frequency or beat are named factors",
+   "adopted": "Amended 2025-09-08",
+   "citation": "Zoning Resolution 13.16.5",
+   "url": "https://www.amertwp.us/_files/ugd/64b7b9_9c578c089e7d46a7a40dbbf5990baefd.pdf",
+   "read": "primary",
+   "note": "News reports a 60 dB at the property line commitment for the data center at its January 2025 conditional use hearing; that is not a code limit and the permit was not read.",
+   "rule": "general code"
+  },
+  {
+   "place": "Jerome Township (Union County), OH",
+   "state": "OH",
+   "sites": [
+    "oh-jerome-township-aws"
+   ],
+   "twins": [],
+   "density": 210,
+   "status": "words",
+   "where": "Not stated",
+   "adopted": "Performance standard as amended 2024-08-07; data center amendment 2026-03-17",
+   "citation": "Township Zoning Resolution (performance standards; Ch. 670)",
+   "url": "https://aleainstitute.ai/papers/noise-vibration-rules-data-centers/2026-11-30/S6-local-codes-taxonomy-cases.pdf",
+   "read": "secondary",
+   "pending": "New data center moratorium from 2025 reported ended in 2026",
+   "note": "Ohio EPA has no general community noise limit, so the deference sets no number. The township's resolution would not open (403); wording is from a published survey. Ch. 670 reportedly lets the township require noise mitigation.",
+   "rule": "general code"
+  },
+  {
+   "place": "Lancaster, OH",
+   "state": "OH",
+   "sites": [
+    "oh-lancaster-google"
+   ],
+   "twins": [],
+   "density": 94,
+   "status": "relative",
+   "where": "Nearest residential district",
+   "adopted": "2026-11-23",
+   "citation": "Codified Ord. 1147.12 (Permanent Ord. 40-26)",
+   "url": "https://www.lancasterohio.gov/AgendaCenter/ViewFile/Minutes/_11232026-1741",
+   "read": "secondary",
+   "note": "Official minutes quote the zoning administrator on the noise clause, modeled on New Albany's; the adopted text itself was not read. He said the general noise ordinance excludes industrial noise, so the existing campus may not be covered. Complaining neighbors are in a township outside the city.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Monroeville, OH",
+   "state": "OH",
+   "sites": [
+    "oh-monroeville-bitcoin-mine"
+   ],
+   "twins": [],
+   "density": 46,
+   "status": "not_checked",
+   "citation": "Codified Ordinances (Ch. 509 peace disturbance, not read)",
+   "url": "http://monroevilleohio.com/pics/SEPT%208%202026%20COUNCIL%20MTG%20MINS.pdf",
+   "read": "secondary",
+   "pending": "Restated zoning ordinance (Ord. 2026-10) passed 2026-09-08, effective after 30 days; not read",
+   "note": "The code host refused access. September 2026 minutes say a study read 70 decibels at the mine; the quote is the minutes' account of the mayor, not code text.",
+   "rule": "general code"
+  },
+  {
+   "place": "New Albany, OH",
+   "state": "OH",
+   "sites": [
+    "oh-new-albany-google",
+    "oh-new-albany-meta"
+   ],
+   "twins": [],
+   "density": 281,
+   "status": "relative",
+   "where": "Nearest residential district",
+   "tone": "Bars sound objectionable for intermittence, frequency or shrillness",
+   "adopted": "2006-09-05; amended 2025-09-16",
+   "citation": "Codified Ord. 1153.07",
+   "url": "https://datacenters.newalbanyohio.org/wp-content/uploads/2026/08/New-Albany-Data-Center-Zoning-Information-Sheet.pdf",
+   "read": "secondary",
+   "note": "Read in the city's data center fact sheet, which says there is no decibel limit. Dates come from a 2026 survey. Whether campuses zoned under chapter 1154 or planned districts are bound the same way was not checked.",
+   "rule": "general code"
+  },
+  {
+   "place": "Sprigg Township (Adams County), OH",
+   "state": "OH",
+   "sites": [
+    "oh-adams-county-aws"
+   ],
+   "twins": [],
+   "density": 43,
+   "status": "words",
+   "where": "Not stated",
+   "adopted": "2026-11-03 (voter approval; certified 2026-11-09)",
+   "citation": "Zoning Resolution 4.05(B); Art. 5 overlay",
+   "read": "primary",
+   "pending": "Lawsuit over whether the zoning applies to the campus; moratorium push rejected in December 2026",
+   "note": "Read in the resolution attached as an exhibit to a court filing posted by a local TV station (scanned, OCR); link omitted because its file name carries residents' names. Large developments need conditional use approval, where conditions could be set. Construction began before the zoning took effect. Sources conflict on whether a moratorium passed earlier in 2026.",
+   "rule": "general code"
+  },
+  {
+   "place": "Wilmington, OH",
+   "state": "OH",
+   "sites": [],
+   "twins": [
+    "aws-wilmington-oh"
+   ],
+   "density": 305,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "where": "Receiving residential land",
+   "adopted": "2025-01 (O-24-70); replaced by O-26-43 on 2026-08-20",
+   "citation": "Ord. O-24-70 sec. 1.2.c, as re-enacted by O-26-43",
+   "url": "https://docs.google.com/document/d/17an9mwbFO8mDP-YYXKlt1eTTtSsFyERj/export?format=pdf",
+   "read": "secondary",
+   "pending": "Lawsuits and a rezoning appeal pending",
+   "note": "Figures are from the applicant's sound study of O-24-70 and public testimony. O-26-43 replaced O-24-70 after a court order, exempting emergency generators in outages; its text was not read, so that 60/55 carried over is unconfirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Muskogee, OK",
+   "state": "OK",
+   "sites": [
+    "ok-muskogee-polaris"
+   ],
+   "twins": [],
+   "density": 3115,
+   "status": "numeric",
+   "day": 75,
+   "night": 75,
+   "where": "On another property",
+   "adopted": "2014-09-22 (Ord. 3948-A)",
+   "citation": "Code of Ordinances 90-12-07(A)",
+   "url": "https://www.zoneomics.com/code/muskogee-OK/chapter_12",
+   "read": "secondary",
+   "note": "Read in a third-party copy of the zoning code. Same limit all day. Stricter federal, state or county rules would override. Whether the port industrial park and the affected rural homes are inside city zoning was not confirmed.",
+   "rule": "general code"
+  },
+  {
+   "place": "Umatilla, OR",
+   "state": "OR",
+   "sites": [
+    "or-umatilla-amazon"
+   ],
+   "twins": [],
+   "density": 135,
+   "status": "words",
+   "night_hours": "10 pm to 6 am",
+   "where": "Plainly audible inside a neighboring noise-sensitive unit is one presumption factor",
+   "tone": "Abnormal pitch is a factor",
+   "citation": "City Code 4-3-3",
+   "url": "https://codelibrary.amlegal.com/codes/umatillaor/latest/umatilla_or/0-0-0-2001",
+   "read": "secondary",
+   "note": "Seen only as a search excerpt; the code host refused access. City zoning standards were not checked. Oregon's OAR 340-035-0035 industrial noise rule remains on the books but the state program ended in 1991. It was not confirmed whether the affected home is in the city or county.",
+   "rule": "general code"
+  },
+  {
+   "place": "Horton Township, PA",
+   "state": "PA",
+   "sites": [
+    "pa-diversified-longhorn-horton"
+   ],
+   "twins": [],
+   "density": 17,
+   "status": "numeric",
+   "day": 50,
+   "night": 50,
+   "where": "closest property line",
+   "adopted": "2023 (exact date not found)",
+   "citation": "cryptocurrency mining ordinance, number not found",
+   "url": "https://capitalandmain.com/in-rural-pennsylvania-crypto-mining-offers-a-lifeline-for-dying-gas-wells",
+   "read": "secondary",
+   "note": "News report: bitcoin mines must be fully enclosed and stay below 50 decibels at the closest property line; no day or night split reported. The ordinance text was not found, and it covers crypto mines rather than data centers generally.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Ridgway Township, PA",
+   "state": "PA",
+   "sites": [
+    "pa-pin-oak-ridgway"
+   ],
+   "twins": [],
+   "density": 830,
+   "status": "numeric",
+   "day": 45,
+   "night": 45,
+   "where": "200 ft from the nearest outside wall of an occupied dwelling (crypto rule; zoning board may set otherwise)",
+   "low_freq": "data center acoustic study must evaluate low-frequency components; no limit",
+   "tone": "data center study must evaluate tones; no penalty",
+   "adopted": "2023-07-18",
+   "citation": "Ord. 122, Sec. V.5.D (crypto); Ord. 125, Sec. 9.5 (data centers, October 2026)",
+   "url": "https://www.ridgwaytownship.com/s/Ordinance-No-122-c68b.pdf",
+   "read": "primary",
+   "note": "Ord. 125 (https://www.ridgwaytownship.com/s/Ord-125-Data-Centers.pdf) limits data centers to ambient background at a dwelling or 45 dBA at the receiving property line, whichever is most protective. Text was read by OCR.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Salem Township (Luzerne County), PA",
+   "state": "PA",
+   "sites": [
+    "pa-nautilus-susquehanna-salem"
+   ],
+   "twins": [
+    "aws-salem-township-pa"
+   ],
+   "density": 60,
+   "status": "numeric",
+   "day": 70,
+   "night": 70,
+   "where": "receiving properties outside the Special Data Center Overlay District",
+   "adopted": "2025-09-29",
+   "citation": "Ord. 01 of 2025, Sec. 511.5.J; Noise Ordinance of 2024 (adopted 2024-06-25)",
+   "url": "https://www.salemtwp.org/_files/ugd/9bfdbd_86c9213b264a4a6d92614c6975f7e9cc.pdf",
+   "read": "primary",
+   "pending": "Overlay map amendments in 2026; further expansion proposed.",
+   "note": "The general noise ordinance (https://www.salemtwp.org/_files/ugd/9bfdbd_cfda70bba0964f68979a210ed64f2ca6.pdf) sets 55 dBA day and 50 night (10 pm to 7 am) at residential property and names data centers and crypto mining; the overlay replaces this with a 70 dBA ceiling for data center campuses and exempts generation, substations and generator use. Whether the mine site counts as an overlay data center was not confirmed.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Spartanburg County, SC",
+   "state": "SC",
+   "sites": [
+    "sc-spartanburg-northmark"
+   ],
+   "twins": [],
+   "density": 2298,
+   "status": "relative",
+   "where": "locations set by the noise study",
+   "adopted": "2026 (Ord. O-26-26, readopted 2026-10-19; agreement approved November 2026)",
+   "citation": "Development agreement, Art. V; Performance Zoning Ordinance Sec. 2.3.70",
+   "url": "https://www.wspa.com/wp-content/uploads/sites/53/2026/10/Valara-Data-Center-Development-Agreement-Spartanburg-County.pdf",
+   "read": "primary",
+   "pending": "One-year data center moratorium; county drafting data center standards.",
+   "note": "Read from the unsigned proposed agreement for the Pine Street project; the signed copy was not opened. It also applies PZO 2.3.70 as if neighbors were in a restrictive district; the county site refused access, so that table was not read (search excerpts suggest 75 dB day and 70 night, unverified).",
+   "rule": "data center rule"
+  },
+  {
+   "place": "York County, SC",
+   "state": "SC",
+   "sites": [
+    "sc-york-county-qts"
+   ],
+   "twins": [],
+   "density": 621,
+   "status": "not_checked",
+   "citation": "Code of Ordinances ch. 56; ch. 155 performance standards",
+   "url": "https://www.nodatacentersyc.org/library",
+   "read": "secondary",
+   "pending": "Nine-month data center moratorium adopted July 2026; zoning amendments of March 2026 require an acoustical study.",
+   "note": "A decibel limit exists (a citizen library says ch. 56 sets residential limits), but the code host and county sites refused access. A search excerpt of sec. 56.03 shows 60 dBA at the lot line in residential areas; unverified.",
+   "rule": "general code"
+  },
+  {
+   "place": "Crossville, TN",
+   "state": "TN",
+   "sites": [
+    "tn-crossville-bitcoin"
+   ],
+   "twins": [],
+   "density": 765,
+   "status": "numeric",
+   "day": 87,
+   "night": 87,
+   "where": "not stated",
+   "citation": "City Code 11-402",
+   "url": "https://www.mtas.tennessee.edu/system/files/mrln/mknowledge/main/sample%20noise%20ordinance%20decibel%20requirements.pdf",
+   "read": "secondary",
+   "pending": "City weighing a two-year data center moratorium (July 2026).",
+   "note": "Conflicts with the mayor's reported 90 dB. The state municipal advisory service copy of the code says 87 dB, also requiring the noise be detrimental to health or disturb the peace; the copy may be old and the current code page refused access.",
+   "rule": "general code"
+  },
+  {
+   "place": "Washington County, TN",
+   "state": "TN",
+   "sites": [
+    "tn-limestone-red-dog"
+   ],
+   "twins": [],
+   "status": "words",
+   "where": "M-1 industrial permitted-use condition",
+   "citation": "Zoning Resolution 616.1.2",
+   "url": "https://www.washingtoncountytn.org/DocumentCenter/View/2239/616-M-1-Industrial-District---updated-92524-PDF",
+   "read": "primary",
+   "pending": "Data center moratorium in unincorporated areas to mid-2027; staff propose 50 dB at property lines.",
+   "note": "No general decibel limit found in the zoning resolution; its 70 dB limit applies only to wireless towers. A separate county noise resolution was not found.",
+   "rule": "general code"
+  },
+  {
+   "place": "Abilene, TX",
+   "state": "TX",
+   "sites": [],
+   "twins": [
+    "stargate-abilene-tx"
+   ],
+   "density": 36,
+   "status": "not_checked",
+   "citation": "City Code ch. 20; Penal Code 42.01",
+   "url": "https://abilenetx.gov/DocumentCenter/View/3749/Zoning-Districts-PDF",
+   "read": "secondary",
+   "note": "The city code host refused access. A search excerpt of ch. 20 shows only an unreasonable-noise standard, and the zoning district document read has no general decibel limit. State 85 dB presumption applies in the city and in unincorporated Taylor County.",
+   "rule": "general code"
+  },
+  {
+   "place": "Brazoria County, TX",
+   "source_level": "state law",
+   "state": "TX",
+   "sites": [
+    "tx-brazoria-giga-energy"
+   ],
+   "twins": [],
+   "status": "state_only",
+   "day": 85,
+   "night": 85,
+   "where": "near a private residence; measuring point not stated",
+   "citation": "Tex. Penal Code 42.01(c)(2)",
+   "url": "https://tcss.legis.texas.gov/docs/PE/htm/PE.42.htm",
+   "read": "primary",
+   "note": "Site is reported just outside Brazoria city limits, where the county has no zoning or noise ordinance power (https://thefacts.com/news/brazoria-officials-say-compliant-giga-energy-data-center-limits-city-authority/article_cb1fdcfb-6759-4c6a-8407-6caa4d7f06d5.html). The 85 dB is only a presumption, after notice from a magistrate or officer.",
+   "rule": "general code"
+  },
+  {
+   "place": "Dallas, TX",
+   "state": "TX",
+   "sites": [
+    "tx-dallas-joppa"
+   ],
+   "twins": [],
+   "density": 6623,
+   "status": "numeric",
+   "day": 56,
+   "night": 49,
+   "night_hours": "10 pm to 7 am",
+   "where": "bounding lot line of a residential district",
+   "tone": "no tonal penalty; impulsive noise 7 dB stricter",
+   "citation": "Development Code 51A-6.102",
+   "url": "https://dallascityhall.com/departments/pnv/Documents/ZOAC_8.2.2022%20Case%20Report%20STRs_DCA212-002_FINAL.pdf",
+   "read": "primary",
+   "note": "Night value is the 56 dBA limit less the 7 dB night adjustment. Read from a 2022 city staff report reproducing the section; the current code host was not opened. Allowances for intermittent noise also apply.",
+   "rule": "general code"
+  },
+  {
+   "place": "Hood County, TX",
+   "source_level": "state law",
+   "state": "TX",
+   "sites": [
+    "tx-granbury-mara"
+   ],
+   "twins": [
+    "marathon-granbury-tx"
+   ],
+   "density": 92,
+   "status": "state_only",
+   "day": 85,
+   "night": 85,
+   "where": "near a private residence; measuring point not stated",
+   "citation": "Tex. Penal Code 42.01(c)(2)",
+   "url": "https://tcss.legis.texas.gov/docs/PE/htm/PE.42.htm",
+   "read": "primary",
+   "pending": "Private nuisance suits pending; a 2025 vote to incorporate a city to regulate noise failed.",
+   "note": "Texas counties lack noise ordinance power. The 85 dB presumption applies only after notice from a magistrate or peace officer; a jury acquitted on some citations (news report).",
+   "rule": "general code"
+  },
+  {
+   "place": "Salt Lake County Health Department, UT",
+   "state": "UT",
+   "sites": [
+    "ut-west-jordan-aligned"
+   ],
+   "twins": [
+    "aligned-west-jordan-ut"
+   ],
+   "density": 4438,
+   "status": "numeric",
+   "day": 60,
+   "night": 50,
+   "night_hours": "10 pm to 7 am",
+   "where": "receiving property, single-family home",
+   "tone": "pure tone or repetitive impulse: 5 dB stricter day, 10 dB night",
+   "adopted": "2025-11-06",
+   "citation": "Health Regulation 21, sec. 4.2 Table 1, 4.4, 4.7",
+   "url": "https://www.utah.gov/pmn/files/1346283.pdf",
+   "read": "secondary",
+   "note": "Text read is the county's 2025 public-notice draft; a search result of board minutes reports unanimous adoption 2025-11-06, and the final PDF would not open. HVAC is exempt only on single-family property, so data center cooling is covered; multi-family limits are 65/55.",
+   "rule": "general code"
+  },
+  {
+   "place": "Henrico County, VA",
+   "state": "VA",
+   "sites": [
+    "va-qts-white-oak-henrico"
+   ],
+   "twins": [],
+   "density": 187,
+   "status": "words",
+   "adopted": "2025-06-10",
+   "citation": "Data center design guidelines",
+   "url": "https://henrico.gov/pdfs/planning/datacenters/DataCenterGuidelinesComprehensivePlanAmendment.Adopted.6.10.25.pdf",
+   "read": "secondary",
+   "note": "Guidelines call for noise studies before and after construction but give no number.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Loudoun County, VA",
+   "state": "VA",
+   "sites": [
+    "va-aws-microsoft-statesboro-place-ashburn",
+    "va-cloudhq-ashburn",
+    "va-compass-leesburg",
+    "va-vantage-va2-sterling",
+    "va-general-loudoun"
+   ],
+   "twins": [
+    "vantage-va2",
+    "compass-leesburg-va"
+   ],
+   "density": 3117,
+   "status": "numeric",
+   "day": 55,
+   "night": 55,
+   "where": "Nearest point on the neighbor's lot line",
+   "adopted": "2023",
+   "citation": "Zoning Ordinance 7.05.03",
+   "url": "https://www.loudoun.gov/6405/Data-Centers-Noise-and-Air-Quality",
+   "read": "secondary",
+   "pending": "Changes to the noise rules are expected in 2027.",
+   "note": "The same limit applies day and night. A noise study is required before and after construction.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Louisa County, VA",
+   "state": "VA",
+   "sites": [
+    "va-aws-louisa"
+   ],
+   "twins": [],
+   "density": 105,
+   "status": "numeric",
+   "day": 65,
+   "night": 60,
+   "where": "Technology Overlay District standard; measuring point not stated",
+   "adopted": "2023-04-03",
+   "citation": "Code 86-332; also added to ch. 51",
+   "url": "https://tommynturner.com/pdfs/20673455-v1.2.pdf",
+   "read": "secondary",
+   "note": "From an independent case study; county pages refused access. It reports the board-packet text showed 70/65 while the posted approved version shows 65/60. General residential limits are reported as 65/55.",
+   "rule": "data center rule"
+  },
+  {
+   "place": "Prince William County, VA",
+   "state": "VA",
+   "sites": [
+    "va-aws-great-oak-manassas",
+    "va-google-mango-farm-bristow",
+    "va-general-prince-william"
+   ],
+   "twins": [
+    "great-oak-aws-manassas"
+   ],
+   "density": 4180,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "where": "At the source boundary or a home's property",
+   "low_freq": "73 dB(C) by day and 68 at night, for steady tones only",
+   "adopted": "2025-10-28",
+   "citation": "County Code Ch. 14, Ord. 25-62",
+   "url": "https://bristowbeat.com/stories/prince-william-county-updates-noise-ordinance-as-first-step-to-quiet-data-centers,32798",
+   "read": "secondary",
+   "pending": "The board voted on October 20, 2026 to bring back a stricter version.",
+   "note": "The low-frequency limit applies only to steady tones at homes.",
+   "rule": "general code"
+  },
+  {
+   "place": "Virginia Beach, VA",
+   "state": "VA",
+   "sites": [
+    "va-bcause-virginia-beach"
+   ],
+   "twins": [],
+   "density": 5292,
+   "status": "numeric",
+   "day": 65,
+   "night": 55,
+   "night_hours": "10 pm to 7 am",
+   "compare": 70,
+   "compare_why": "This is measured indoors. With a window open, 55 inside is about 70 outside.",
+   "where": "inside the receiving dwelling, 4 ft from the wall, doors and windows closed",
+   "adopted": "2009-05-12, amended 2011-05-24",
+   "citation": "City Code 23-69",
+   "url": "https://www.nonoise.org/lawlib/cities/ordinances/Virginia%20Beach,%20Virginia.pdf",
+   "read": "secondary",
+   "note": "An indoor limit, not a property-line limit. Read from a 2016 copy of the code; the current official page was not opened.",
+   "rule": "general code"
+  },
+  {
+   "place": "Harrison (Calumet County), WI",
+   "state": "WI",
+   "sites": [
+    "wi-harrison-ark"
+   ],
+   "twins": [],
+   "density": 179,
+   "status": "not_checked",
+   "citation": "Village code",
+   "url": "https://www.wbay.com/2026/12/04/harrison-addresses-noise-data-center/",
+   "read": "secondary",
+   "pending": "Draft zoning changes for data centers under consideration.",
+   "note": "The village has a noise ordinance (news report) but its code host refused access, so its limits are unknown.",
+   "rule": "general code"
+  },
+  {
+   "place": "Mount Pleasant, WI",
+   "state": "WI",
+   "sites": [
+    "wi-mount-pleasant-microsoft"
+   ],
+   "twins": [],
+   "density": 1052,
+   "status": "bands",
+   "where": "at the property boundary of the emitting use",
+   "low_freq": "bands 0-75 Hz: 79 dB from BP or M districts, 73 dB from others",
+   "citation": "Sec. 90-450.70, Tables 90-450-2 and 90-450-3",
+   "url": "https://www.zoneomics.com/code/mount-pleasant-WI/chapter_5",
+   "read": "secondary",
+   "note": "BP/M bands from 0-75 Hz up to above 4800 Hz: 79,74,66,59,53,47,41,39 dB; other districts: 73,67,59,52,46,40,34,32. Limits depend on the emitter's district. Third-party copy; official code host refused access.",
+   "rule": "general code"
+  },
+  {
+   "place": "Cheyenne, WY",
+   "state": "WY",
+   "sites": [
+    "wy-cheyenne-cleanspark"
+   ],
+   "twins": [],
+   "density": 15,
+   "status": "numeric",
+   "day": 60,
+   "night": 55,
+   "night_hours": "10 pm to 7 am",
+   "where": "property line next to residential or other non-listed zones, 5 ft high",
+   "adopted": "2025-08-20",
+   "citation": "UDC Zoning Interpretation and Policy Statement, Data Center Sound Levels",
+   "url": "https://www.cheyennecity.org/files/sharedassets/public/v/2/departments/planningdevelopment/website-documents/zi-data-center-discernable-noise-v2.pdf",
+   "read": "primary",
+   "pending": "Council postponed code changes 2026-12-14; advisory committee to propose noise limits.",
+   "note": "Above these levels a data center is reclassified as industrial (a zoning test, not a noise offence); next to non-residential zones 70/65. Generator testing and outages are excluded. Whether it reaches the existing bitcoin mine is unclear; city code ch. 8.56 (reported 80 dB) was not read.",
+   "rule": "data center rule"
+  }
+ ]
+}

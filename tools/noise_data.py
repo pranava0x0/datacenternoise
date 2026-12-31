@@ -38,8 +38,15 @@ def twins(root):
                   if f.startswith("noise-") and f.endswith(".js") and f[6:-3] not in NOT_TWINS)
 
 
+def study_path(root, tid):
+    """The result file the published studies used. Two of the 20 models were rebuilt later from aerial photos, so their
+    original results are kept in research/study-data/ and the published counts can still be reproduced."""
+    kept = os.path.join(str(root), "research", "study-data", "noise-%s.js" % tid)
+    return kept if os.path.exists(kept) else path(root, tid)
+
+
 def studied(root):
-    """The twins in the fixed study set. Sites added from complaints (research/sites/) are outside it, so the published
+    """The 20 twins in the fixed study set. Sites added from complaints (research/sites/) are outside it, so the published
     study counts do not move when a site is added."""
     added = os.path.join(str(root), "research", "sites")
-    return [t for t in twins(root) if not os.path.exists(os.path.join(added, t + ".json"))]
+    return [t for t in twins(root) if not os.path.exists(os.path.join(added, t + ".json")) or study_path(root, t) != path(root, t)]

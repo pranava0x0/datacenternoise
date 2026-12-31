@@ -44,6 +44,26 @@ Two sites were left out. In Murphy, NC, neither published location shows a mine 
 
 These five are outside the fixed 20-model set behind the published studies, so those study counts do not change.
 
+Two older models, Granbury TX and Southaven MS, were rebuilt the same day. Dated aerial photos showed their equipment in the wrong place: the Granbury units sat on the power plant next door, and the Southaven turbines were about 500 m from the permitted address.
+
+## Photos and parts
+
+- **Photos.** Each real site has dated USDA aerial photos from before, during and after construction, where they exist. Pixels are 0.3 to 1 m. `site-imagery.json` records the dates, what each photo shows and how well the model matches. The newest photo is often a year or more old.
+- **Parts list.** [site-components.csv](../research/datasets/site-components.csv) has one row for every equipment group, building, wall and design part at all 25 modeled sites, plus things seen or reported but not modeled. Its ids match the labels on the photos. Most types were set from records or by eye, and every row starts as open for review.
+- **Limit of this evidence.** A photo from above can show where equipment stands. It cannot settle the exact type, sound level or running hours.
+
+## Limits to ask for
+
+`tools/noise_areas.py` compares each local rule with a limit suited to the place.
+
+| Kind of place | Usual night sound (estimate) | Night limit | Day limit |
+|---|---|---|---|
+| Rural or small town | up to 35 dB(A) | 40 | 45 |
+| Suburb or town | 40 to 45 | 45 | 50 |
+| Dense city | 50 or more | 50 | 55 |
+
+The usual sound comes from population density, using Table 4-17 of the [Federal Transit Administration noise manual](https://www.transit.dot.gov/sites/fta.dot.gov/files/docs/research-innovation/118131/transit-noise-and-vibration-impact-assessment-manual-fta-report-no-0123_0.pdf). It does not include highways or industry nearby, so measure first. A steady 55 dB(A) all day and night is about 61 dB as a day-night average, above the 55 that [EPA identified in 1974](https://www.nrc.gov/docs/ML1017/ML101790269.pdf) as protective outdoors at homes. A steady 45 is about 51. The limits are our judgment, not a legal or medical standard.
+
 ## Limits
 
 - News coverage decides what is found. Quiet areas may have complaints that were never published, and agency complaint logs were not searched.

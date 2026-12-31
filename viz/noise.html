@@ -268,9 +268,17 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #mapcard {grid-column:1;grid-row:1/3}
   #side {grid-column:2;grid-row:2;min-width:0}
   #mapcard .note:last-child {margin-top:4px}
+  #photos figure {margin:0} #photos .shot {position:relative;line-height:0;border-radius:8px;overflow:hidden;background:var(--field)}
+  #photos img {width:100%;height:auto;display:block} #marks {position:absolute;inset:0;width:100%;height:100%}
+  #marks polygon {fill:none;stroke-width:3;vector-effect:non-scaling-stroke} #marks .halo {stroke:#fff;stroke-width:6}
+  #marktags span {position:absolute;transform:translate(-50%,-50%);font:700 12px/18px system-ui;color:#fff;padding:0 6px;border-radius:9px;border:1px solid #fff}
+  #photos figcaption {padding-top:8px} #photos figcaption p {margin:4px 0} #stages {display:flex} #stages button {flex:1;min-height:46px;line-height:1.2} #photos #stages small {display:block;font-weight:400;color:inherit}
+  #parts td:first-child {white-space:nowrap}
+  #parts table {width:100%;border-collapse:collapse;font-size:14px} #parts td, #parts th {text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+  #markkey {display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px} #markkey label {display:inline-flex;align-items:center;gap:6px;min-height:36px} #markkey i, #parts i {display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .maphead {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
   .maphead h2 {margin:0 auto 0 0;font-size:16px}
-  .maphead .seg[hidden] {display:none} .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
+  .maphead .seg[hidden] {display:none !important} .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
   .sidetabs {display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}
   .sidetabs button {flex:1;font:inherit;font-weight:600;min-height:44px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer}
   .sidetabs button[aria-selected=true] {color:var(--ink);border-color:var(--good)}
@@ -385,12 +393,20 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Distances</a><span id="copy-status" role="status"></span></div>
     </div>
     <div class="card" id="mapcard">
-      <div class="maphead"><h2>Noise map</h2><div class="seg" id="quickmode" role="group" aria-label="What is running"></div><div class="seg" id="mapview" role="group" aria-label="Map colors"><button data-v="safe" class="on">Over the limit</button><button data-v="bands">Sound level</button></div></div>
+      <div class="maphead"><h2>Noise map</h2><div class="seg" id="mapkind" role="group" aria-label="Map or photos" hidden><button type="button" data-k="map" aria-pressed="true" class="on">Map</button><button type="button" data-k="photos" aria-pressed="false">Aerial photos</button></div><div class="seg" id="quickmode" role="group" aria-label="What is running"></div><div class="seg" id="mapview" role="group" aria-label="Map colors"><button data-v="safe" class="on">Above benchmark</button><button data-v="bands">Sound level</button></div></div>
+      <div id="photos" hidden>
+        <div class="seg" id="stages" role="group" aria-label="Stage of construction"></div>
+        <figure><div class="shot"><img id="shot" alt=""><svg id="marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="marktags"></div></div>
+          <figcaption><div id="markkey"></div><p id="shotnote" aria-live="polite"></p><p id="shotfit"></p><p class="small" id="shotcredit"></p></figcaption></figure>
+        <details><summary>Parts at this site</summary><div id="parts"></div></details>
+      </div>
+      <div id="mapbody">
       <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="legend" id="legend"></div>
       <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
       <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
       <div class="note">Tap or hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
+      </div>
     </div>
     <div id="side">
       <div class="sidetabs" role="tablist" aria-label="About this site">
@@ -402,7 +418,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div id="alternatives"></div>
     <div id="option-info">
       <small id="option-note"></small>
-      <details><summary>What to ask before choosing an option</summary>
+      <details><summary>Questions for the operator</summary>
         <p id="option-description"></p><p id="option-scope"></p>
         <p>dBA weights sound by frequency to reflect hearing sensitivity. Each difference in dB compares the highest modeled level with the original layout under the same operating conditions. A minus sign means a lower maximum. Ask for results at the specific places you use.</p>
         <p>Ask the operator for guaranteed sound power at design load. Check cooling capacity for slower fans, available land for berms and trees, and barrier height and airflow. Moving equipment can shift sound to another neighborhood. These options have not been checked for buildability.</p>
@@ -428,7 +444,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <summary>Compare tradeoffs <span>· Reference design</span></summary>
     <div class="spread">
       <div>
-        <h2>Which plan holds up?</h2>
+        <h2>Plan comparison</h2>
         <select id="plan-design" aria-label="Switch reference design"></select>
         <p>Compare the <b>smallest drop</b> in modeled A-weighted sound across 16 points. Higher is better. Fixed layout, no home measurements.</p>
         <div class="lineup">
@@ -459,12 +475,12 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div class="links"><a id="plan-open">See grid model</a><button type="button" id="plan-copy">Copy comparison</button><span role="status" id="plan-status"></span></div>
       </div>
     </div>
-    <details><summary>How the shortlist works</summary>
+    <details><summary>Shortlist method</summary>
       <p>This comparison is independent of the editor. Each entry uses this example’s original layout and default ground method. At each point subtract the plan level from the original at the same point in the same operating case. Grid uses grid power. Stress takes the smallest drop across both cases and all saved combinations of keeping or removing slower fans and trees. Test runs add one diesel generator. No outage or gas supply case is included.</p>
-      <p>A plan stays if no other allowed plan uses as few or fewer measures and matches or improves both drops, with at least one strict improvement. Ties stay. The first plan maximizes the stress result, then grid, then favors fewer measures. Count measures as separate commitments, not as equal effort or cost. Bars share a scale up to the largest drop in the shortlist. The separate equipment check removes the quiet grade and repeats the stress test with the remaining measures. The table uses A-weighted levels. The C-weighted check gives more weight to low frequencies and can have a different weakest point.</p>
+      <p>A plan stays if no other allowed plan uses as few or fewer measures and matches or improves both drops, with at least one strict improvement. Ties stay. The first plan maximizes the stress result, then grid, then favors fewer measures. The count does not reflect effort or cost. Bars share a scale up to the largest drop in the shortlist. The separate equipment check removes the quiet grade and repeats the stress test with the remaining measures. The table uses A-weighted levels. The C-weighted check gives more weight to low frequencies and can have a different weakest point.</p>
       <p>Numbers use saved tenths. A paired drop can shift by 0.1 dB from rounding alone. Small differences may be immaterial. A zero means no change at stored precision. Negative means louder. These tests do not bound real-world performance.</p>
     </details>
-    <details><summary>What to verify before choosing</summary>
+    <details><summary>Checks before choosing</summary>
       <p id="plan-lead"></p>
       <p id="plan-margin"></p>
       <p>Request directional octave sound power at actual loads. The model assumes downwind propagation with no source directivity or detailed weather gradients. Check the effect of wind, nighttime inversions, terrain and barrier openings on each side. No weather uncertainty interval is available.</p>
@@ -525,7 +541,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
           <p id="distance-home"></p>
         </div>
         <details>
-          <summary>What this means for measurement siting</summary>
+          <summary>Measurement locations</summary>
           <p><b>Four paths sample very little of a site.</b> Each runs straight out from a modeled fence midpoint. The map axes may be rotated. A building at the same fence distance can have different source distances, ground and screening. Confirm microphone height, nearby reflections, terrain, weather and equipment state at the intended receiver.</p>
           <p><a href="https://ilga.gov/commission/jcar/admincode/035/035009100001050R.html">Illinois § 910.105(a–b)</a> illustrates why the origin matters. Its 25 ft separation is from the noise source, which need not be on the property line. <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">Environment Agency guidance</a> calls for evidence of comparable acoustic conditions at a substitute monitoring position.</p>
           <p><b>Fixed check at 50 dBA, without a rating adjustment.</b> Of 19,616 modeled side profiles, 791 went above after an at-or-below sample. Allowing for rounding leaves 769 clear examples, including 7 of 72 on grid power with the original layout and default method. In 286 profiles, the later above-benchmark sample was at least 100 m farther out.</p>
@@ -535,7 +551,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </div>
     <div>
       <div class="card">
-        <h2>What makes it quieter?</h2>
+        <h2>Modeled noise reductions</h2>
         <div class="small">Default formula for all rows · <a href="#ground-study">Compare ground assumptions</a></div>
         <div class="scroll"><table id="cmp"></table></div>
         <div class="note" id="cmpnote"></div>
@@ -546,7 +562,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         <div id="report-counts"></div>
         <p>A distance alone cannot locate a microphone. The records lack a consistent reference point, operating state and averaging period. The map leaves these reports unplotted.</p>
         <details class="settings">
-          <summary>Browse report sources by county</summary>
+          <summary>Report sources</summary>
           <p class="note">These are source leads, including crypto mining examples. Some records share a source. A model link identifies a related site. These records have no verified receiver match.</p>
           <ol id="places"></ol>
         </details>
@@ -558,7 +574,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
         </div>
         <p>The Great Oak model represents 424 fans as 106 groups. Adding the sound energy of four equal independent fans gives about 6 dB more power per group. Neither input is a level at a home.</p>
         <details class="settings">
-          <summary>Why a retrofit effect remains uncertain</summary>
+          <summary>Uncertainty in the retrofit effect</summary>
           <p><a href="https://www.pwcva.gov/assets/2025-03/DCOAG%20Great%20Oak%20Status%20Proposed%20Ordinance%20Levels%20PowerPoint%2020250319.pdf#page=8">Slide 8</a> marks fan work in August 2023 and louver baffles in October 2024. The later chart follows both. Slide 2 raises traffic masking during separate county tests.</p>
           <p>To isolate either change, match the microphone position, running equipment, weather, background and averaging interval before and after. The chart cannot verify a 180 m receiver, isolate facility sound or establish compliance.</p>
           <a href="?twin=great-oak-aws-manassas#sitecard">Inspect the Great Oak assumptions</a>
@@ -593,7 +609,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </div>
     <p class="note">Each comparison uses the selected operating case and original layout at the same receiver. Map mitigations and the optional tonal adjustment stay out of this comparison. These modeled differences cannot establish measured levels or compliance.</p>
     <details>
-      <summary>What changes when we remove the 2 dB adjustment?</summary>
+      <summary>Results without the 2 dB adjustment</summary>
       <p><b>Ground alone.</b> The general formula uses a ground factor G. At G = 0 the model assumes hard ground. At G = 0.5 it assumes mixed ground. The saved mixed setting also adds 2 dB to every source band. Subtracting 2 dB from the total isolates the ground change because every energy term carries the same multiplier.</p>
       <p><b>A different formula.</b> The default uses a separate reflection term and a different ground calculation. Switching to hard ground changes both. Hard ground can give a lower result, especially where a barrier controls the path loss. The saved totals alone cannot identify the cause at a particular point.</p>
       <p><b>Grid power check.</b> Across 18 models, the default exceeded hard ground by at least 1 dB at 127 of 288 fixed points, allowing for rounding. The saved mixed setting did so at 194. Removing its 2 dB adjustment brought that count to zero. The three saved settings spanned both sides of 50 dBA at 39 points. The same happened at 49 of 1,216 mapped home proxies across ten models. These are separate samples. The 50 dBA reference is for this study only.</p>
@@ -602,7 +618,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </section>
   <section class="card wide" id="weighting" aria-labelledby="weight-title" hidden>
     <div class="weight-head">
-      <h2 id="weight-title">Which side has the highest modeled level?</h2>
+      <h2 id="weight-title">Loudest side</h2>
       <label>Distance from fence<select id="weight-distance"></select></label>
     </div>
     <div class="note" id="weight-context"></div>
@@ -643,13 +659,13 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <p><b>What could the totals rule out?</b> On grid power, 159 of 288 fixed points across 18 models fell below 50 dBA. At 125 Hz, all 159 pairs of totals kept the band below 61 dB. At 250 Hz, <b>27 of 159</b> allowed band levels both above and below 53 dB, including 18 with at least 1 dB to spare on each side. All 27 had C−A below 15 dB.</p>
     <p class="note">This fixed study uses modeled fence offsets and is independent of the map settings. The references come from the residential outdoor night column (10 pm to 7 am) in <a href="https://www.wantagetwp.com/municipal/2021/ordinances/ord_21-02.pdf#page=6">Wantage’s published text, Tables I and III</a>. These values illustrate a measurement question. They imply no local applicability or compliance finding.</p>
     <details>
-      <summary>What would a field check need?</summary>
+      <summary>Field check requirements</summary>
       <p><b>Match the receiver and operating state.</b> Equipment sound power describes emission. A microphone measures sound pressure after propagation. Verify the receiving property line, microphone height, equipment load and time window. Separate the source from residual sound. Model fence offsets cannot locate a legal boundary.</p>
       <p><b>Measure the bands.</b> Wantage’s text refers to <a href="https://dep.nj.gov/wp-content/uploads/rules/rules/njac7_29.pdf#page=15">New Jersey’s measurement procedure, § 7:29-2.7</a>. Record calibration and wind, use A/slow for continuous sound and flat, linear or Z settings for octaves. Record band minima and maxima. Stop the octave measurement if variation exceeds ±2 dB in the principal source bands. Use a representative test of at least ten minutes unless the source duration or duty cycle is shorter.</p>
       <p><b>Test tone separately.</b> A whole octave can contain a narrow peak or spread-out noise. Document audibility, masking and persistence. For an engineering check, retain time-matched one-third-octave or finer spectra and narrowband FFT data for suspected lines. <a href="https://www.gov.uk/government/publications/method-implementation-document-mid-for-bs-4142/method-implementation-document-mid-for-bs-4142">England’s Environment Agency, §§ 9.2–9.3</a> discusses these methods and their limits. This is separate guidance. The viewer’s optional +5 dB rating supplies no spectral evidence.</p>
     </details>
     <details>
-      <summary>How the 159 pairs were tested</summary>
+      <summary>Test method for the 159 pairs</summary>
       <p>We used every available grid/base case with the default ISO method, at four distances on each of four sides. For each pair below 50 dBA we varied the energy in eight octaves while preserving both weighted totals. We required the result to hold across ±0.05 dB rounding of each total. The 125 Hz test came first. We added 250 Hz after the negative result.</p>
       <p>Using A alone, 54 pairs could span the 125 Hz reference and 65 could span the 250 Hz reference. Adding C narrowed the possibilities. These mathematical alternatives ignore equipment-specific spectral shapes. The counts cannot validate the model or establish a tone.</p>
     </details>
@@ -657,7 +673,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </details>
   <details class="fold"><summary>Equipment assumptions &amp; site evidence</summary>
   <div class="card wide" id="sitecard" hidden>
-    <h2>This site: what is known, what is assumed</h2>
+    <h2>Known and assumed inputs</h2>
     <div class="grid" style="margin-top:6px">
       <div class="scroll"><table id="cfg"></table></div>
       <div><h2 style="font-size:12px">Modeled levels by source</h2>
@@ -670,7 +686,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   <details class="fold"><summary>Diesel &amp; background sound studies</summary>
   <section class="card wide" id="diesel-study" aria-labelledby="diesel-title" hidden>
     <div class="kicker">Six-site study · Modeled home proxies</div>
-    <h2 id="diesel-title">When could walls beat quieter equipment?</h2>
+    <h2 id="diesel-title">Walls compared with quieter equipment</h2>
     <p>We compared walls alone with quieter equipment alone at the same mapped buildings. The quiet package assumes sound power reductions of 6 dB for cooling equipment, 4 dB for transformers where modeled and 10 dB for diesel generators. What changes if the quiet package leaves generator noise at its original level?</p>
     <div class="study-body">
       <div class="choice">
@@ -683,7 +699,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <p class="note">Each bar counts modeled locations by which option gives a lower A-weighted level. Unresolved includes small differences and cases where rounding could change the classification. The margins are analysis choices, with no audibility or compliance meaning.</p>
     <p class="note">This fixed study is independent of the map controls. The sample includes probable homes with unverified occupancy. Counts describe model points, not people or measured exposure.</p>
     <details>
-      <summary>How we separated modeled diesel noise and compared A and C</summary>
+      <summary>Method for separating diesel noise</summary>
       <p><b>Paired scenarios.</b> We used six sites with complete grid and outage results for the base, walls and quiet equipment. On grid power the model runs cooling and any modeled transformers. The outage adds diesel. The wall case adds screens around equipment groups. The equipment case keeps the original layout and changes the source sound powers. We subtracted grid energy from outage energy, then added that diesel contribution to the quiet grid case. Reapplying the assumed 10 dB diesel reduction reproduced the saved quiet outage levels within rounding at all 1,108 points.</p>
       <p><b>What the source supports.</b> The <a href="https://coalcity-il.gov/wp-content/uploads/2026/10/44a.261016-Project-Heartland-Environmental-Noise-Study_261410.0103_forAHJ-R2.pdf#page=9">Coal City study, Table 7</a> lists 111 dB linear and 101 dBA for the same silenced generator. These are two weightings of one sound power input. They provide no before-and-after test of a 10 dB upgrade at these sites. A reversal means the equipment option is lower on the grid and the wall option is lower in the outage, each by the selected margin even after allowing for rounding.</p>
       <p><b>Why the weighting matters.</b> Home results contain A levels only. At 48 separate model comparisons (four fence directions at 150 m, two operating cases, six sites), the A-weighted reduction exceeded the C-weighted reduction by at least 1 dB in seven, using the stored rounded levels. Three outage comparisons went the other way. Allowing up to 0.2 dB for rounding, only one of the seven still reaches 1 dB. <a href="https://www.fhwa.dot.gov/ENVIRonment/noise/noise_barriers/design_construction/design/design03.cfm">FHWA explains how frequency affects diffraction</a>. Longer wavelengths bend farther into a wall’s shadow. The model assumes the same octave shape for both diesel grades and splits the sound between two heights. These comparisons cannot recover a spectrum at a home.</p>
@@ -691,7 +707,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   </section>
   <section class="card wide" id="ambient" aria-labelledby="ambient-title">
     <div class="eyebrow">Fixed scenario · Walsh-Bowers survey · Santa Clara, California</div>
-    <h2 id="ambient-title">What can a daily average hide?</h2>
+    <h2 id="ambient-title">Limits of a daily average</h2>
     <p>Imagine a facility contributing a steady <strong>50 dB(A) at the receiver for 24 hours</strong>. We added that hypothetical sound to two days of measured ambient noise at each of two monitors. This example is independent of the site and controls above.</p>
     <div class="comparison">
       <div class="example">
@@ -731,7 +747,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     </div>
     <p class="note">The survey measured existing ambient sound before the proposed project. These calculations cannot establish actual facility effects, propagation accuracy, audibility or compliance.</p>
     <details>
-      <summary>How the comparison works and what rounding changes</summary>
+      <summary>Comparison method and rounding</summary>
       <p>LT-1 was on the project parcel. LT-2, south of the site, represented residential surroundings. Both monitors recorded June 29–30, 2022. Existing traffic and industrial sound contribute to the ambient levels.</p>
       <p>We added independent sound energies and compared the resulting levels with ambient alone. For DNL, daytime runs from 07:00 to 22:00 local time. Each of the nine night hours gets a 10 dB adjustment before averaging energy over 24 hours. The hourly comparison has no such adjustment.</p>
       <p>Allowing ±0.5 dB for rounding each ambient input while holding the added source fixed gives about <strong>0.4–0.6 dB for DNL</strong> and <strong>6.5–7.4 dB for the largest hourly rise</strong> at LT-2 on June 30. Bounds round outward to tenths. They cover rounding alone. No C-weighted, spectral or tonal result follows.</p>
@@ -744,7 +760,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="scroll"><table id="opts"></table></div>
     <ul id="optgaps" class="note" style="padding-left:18px"></ul>
   </details>
-  <details class="card wide"><summary>What do the limits say?</summary>
+  <details class="card wide"><summary>Noise limits</summary>
     <div class="grid" style="margin-top:10px">
       <div><div class="scroll"><table id="setback"></table></div><div class="note" id="setnote"></div></div>
       <div><ul id="siting"></ul></div>
@@ -752,15 +768,15 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <h2 style="margin-top:14px">Reference levels</h2>
     <div class="scroll"><table id="reflev"></table></div>
     <div class="note" id="measnote"></div>
-    <h2 style="margin-top:14px">US limits: state rules, then counties and cities with data centers</h2>
+    <h2 style="margin-top:14px">State, county and city limits</h2>
     <div class="scroll"><table id="limits"></table></div>
     <ul id="context" class="note" style="padding-left:18px"></ul>
   </details>
-  <details class="card wide" id="methodsec"><summary>How do the propagation settings compare?</summary>
+  <details class="card wide" id="methodsec"><summary>Propagation settings compared</summary>
     <div class="scroll" style="margin-top:8px"><table id="methods"></table></div>
     <div class="note">The three computed settings use ISO 9613-2 equations with different ground assumptions. The table holds the original layout and operating case fixed. <a href="#ground-study">Compare matched receivers</a>.</div>
   </details>
-  <details class="card wide"><summary>How is a level worked out?</summary>
+  <details class="card wide"><summary>Calculation method</summary>
     <div class="chain" id="chainflow"></div>
     <div class="controls" style="margin-top:4px"><label>Listening point (or click a cross on the map)<select id="recsel"></select></label></div>
     <div class="scroll"><table id="worked" style="max-width:760px"></table></div>
@@ -768,7 +784,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="scroll"><table id="rec"></table></div>
     <div class="note" id="limitnote"></div>
   </details>
-  <details class="card wide"><summary>Where do the numbers come from?</summary>
+  <details class="card wide"><summary>Sources</summary>
     <div class="scroll"><table id="prov"></table></div>
     <h2 style="margin-top:14px">Source comparisons and assumptions</h2>
     <div class="scroll"><table id="srccmp"></table></div>
@@ -777,7 +793,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <h2 style="margin-top:14px">Default method and limits of the model</h2>
     <ul id="model-method"></ul>
   </details>
-  <details class="card wide"><summary>What else does the model show?</summary>
+  <details class="card wide"><summary>Other model results</summary>
     <div class="note">These comparisons use the default ground formula throughout.</div>
     <ul id="findings" style="margin-top:10px"></ul>
   </details>
@@ -793,6 +809,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
 <script src="../data/noise-cases.js" defer></script>
 <script src="results-layout.js" defer></script>
 <script src="../data/sat-overlay.js"></script>
+<script src="../data/site_imagery.js"></script>
 <script src="../data/site_pages.js"></script>
 <script src="../data/source_options.js"></script>
 <script src="../data/noise_mitigation.js"></script>
@@ -856,6 +873,11 @@ const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
 const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
+const AIR = window.SITE_IMAGERY?.sites[TWIN_ID], LAST = AIR?.photos[AIR.photos.length - 1];
+// Pictures for under the noise colors: satellite frames supplied at publication, and the sharper aerial photo.
+const SHOTS = (window.SAT?.[TWIN_ID]?.frames || []).map(f => ({ ...window.SAT[TWIN_ID], ...f, label: f.date + ' satellite', credit: 'Sentinel-2, ' + (window.SAT[TWIN_ID].res_m || 10) + ' m pixels. ' + window.SAT[TWIN_ID].attribution }));
+if (AIR) { const shot = { ...AIR, image: AIR.map, date: LAST.date, label: LAST.date + ' aerial (sharper)', credit: window.SITE_IMAGERY.credit + (LAST.stage === 'running' ? '' : ' Taken before the site was finished.') };
+  LAST.stage === 'running' ? SHOTS.push(shot) : SHOTS.unshift(shot); }
 if (Q.get('layers')) {
   const want = Q.get('layers').split(',');
   if (LAYERS.some(([k]) => want.includes(k))) LAYERS.forEach(([k]) => LAY[k] = want.includes(k));
@@ -1318,6 +1340,7 @@ function main() {
   if (N.kinds.chiller?.name.startsWith('Roof exhaust fan')) sourceNames.chiller = 'roof exhaust fans';
   if (N.twin === 'dowagiac-mi') sourceNames.chiller = 'fan banks';
   if (N.kinds.chiller?.name === 'Mining fan bank') sourceNames.chiller = 'mining fans';
+  if (N.kinds.chiller?.name.startsWith('Gas turbine')) sourceNames.chiller = 'gas turbines';
   if (N.kinds.diesel?.name.startsWith('Gas engine')) sourceNames.diesel = 'gas engines';
   const nearest = nearestHome(N.homes, N.site.fence);
   $('twin').textContent = N.title.replace(': a real site, estimated','');
@@ -1493,7 +1516,7 @@ function main() {
     if (!options.includes(current)) options.push({...current,group:'Custom'});
     const scale = Math.max(1,...options.map(r=>Math.abs(r.change)));
     const change = r => r.change === 0 ? 'No change' : (r.change > 0 ? '+' : '−')+db(Math.abs(r.change))+' dB';
-    output.innerHTML = '<div class="compare-head"><b>What could help?</b><span>Highest vs. original</span></div>'+
+    output.innerHTML = '<div class="compare-head"><b>Modeled fixes</b><span>Highest vs. original</span></div>'+
       options.map(r=>'<button class="option" type="button" aria-pressed="'+(v===r.id)+'" data-option="'+escL(r.id)+'">'+
         '<span><small>'+r.group+(v===r.id?' · Selected':'')+'</small>'+escL(shortName(r.id))+
         (r.higher?'<small class="rise">'+r.higher+' of '+values.length+' points get louder</small>':'')+'</span>'+
@@ -1531,12 +1554,13 @@ function main() {
       + '<a href="complaints.html">All reports by state</a>';
   }
   function renderRules(R) {
+    const area = window.NOISE_PAGES?.areas.areas.find(a => a.twins?.includes(TWIN_ID));
     const homes = R.homes || [], far = L => { const d = ['W', 'E', 'N', 'S'].map(k => sampleSetback(R.profiles?.[k], N.profile_d, L)); return d.some(x => x === null) ? null : Math.max(...d); };
     $('rulecard').innerHTML = '<table><tr><th>If the limit is</th>' + (homes.length ? '<th>Modeled homes over it</th>' : '') + '<th>Distance needed</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L).length;
       return '<tr><td>' + L + ' dB(A)</td>' + (homes.length ? '<td' + (n ? ' class="over"' : '') + '>' + n + ' of ' + homes.length + '</td>' : '') + '<td>' + setbackText(far(L)) + '</td></tr>'; }).join('') + '</table>'
       + '<p class="small" style="margin-top:8px">Distance past the modeled fence on the loudest side, for the scenario on the map.</p>'
-      + (N.ordinance?.text ? '<p><b>Local rule.</b> ' + esc(N.ordinance.text) + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'Source') : '') + '</p>' : '')
-      + '<p style="margin:0"><a href="noise-overview.html#ordinances">Limits in other places</a> · <a href="noise-policy.html">Changes to ask for</a></p>';
+      + (area ? '<p><b>' + esc(area.place) + ': ' + esc(area.headline) + '.</b> ' + esc(area.why) + '</p>' : N.ordinance?.text ? '<p><b>Local rule.</b> ' + esc(N.ordinance.text) + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'Source') : '') + '</p>' : '')
+      + '<p style="margin:0"><a href="noise-overview.html' + (area ? '?place=' + area.slug : '') + '#ordinances">' + (area ? 'See the rule and why' : 'Limits in other places') + '</a> · <a href="noise-policy.html">Changes to ask for</a></p>';
   }
 
   function draw() {
@@ -1567,9 +1591,9 @@ function main() {
     $('weight-context').textContent = [N.modes.find(x => x.id === m).label,
       N.variants.find(x => x.id === v).label, methodLabel].join(' · ');
     $('settings-state').textContent = '· ' + methodLabel + (changed ? ' · ' + changed + (changed === 1 ? ' change' : ' changes') : ' · as modelled') + (PEN ? ' · +5 dB tonal' : '') + (UNIT === 'ft' ? ' · feet' : ' · metres');
-    const SAT = (window.SAT || {})[TWIN_ID];
+    const SAT = SHOTS[SATF < 0 ? SHOTS.length - 1 : SATF];
     c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
-    if (SAT && LAY.sat && SAT.frames.length) { const fr = SAT.frames[SATF < 0 ? SAT.frames.length - 1 : SATF], src = '../' + fr.image;
+    if (SAT && LAY.sat) { const src = '../' + SAT.image;
       const img = SATIMG[src] || (SATIMG[src] = Object.assign(new Image(), { src, onload: () => draw() }));
       if (img.complete && img.naturalWidth) { const b = SAT.bbox, kx = 111320 * Math.cos(SAT.lat * Math.PI / 180), xw = (b[0] - SAT.lon) * kx, xe = (b[2] - SAT.lon) * kx, zs = (b[1] - SAT.lat) * 110540, zn = (b[3] - SAT.lat) * 110540;
         c.save(); c.translate(X(0), Z(0)); c.scale(k, -k); c.rotate(-(SAT.rot || 0) * Math.PI / 180); c.translate(xw, zn); c.scale(1, -1); c.imageSmoothingEnabled = true; c.drawImage(img, 0, 0, xe - xw, zn - zs); c.restore(); } }
@@ -1841,11 +1865,11 @@ function main() {
     const px = (e.clientX - b.left), py = (e.clientY - b.top); t.style.left = Math.min(px + 14, b.width - 290) + 'px'; t.style.top = (py + 14) + 'px'; }
   $('map').addEventListener('mousemove', hover);
   $('map').addEventListener('mouseleave', () => $('tip').hidden = true);
-  { const SAT = (window.SAT || {})[TWIN_ID], ml = $('maplayers');
+  { const SAT = SHOTS.length, ml = $('maplayers');
     ml.innerHTML = '<b>Layers</b> ' + LAYERS.filter(([key]) => key !== 'sat' || SAT).map(([key, lb]) => '<label><input type="checkbox" data-l="' + key + '"' + (LAY[key] ? ' checked' : '') + '> ' + lb + '</label>').join('')
-      + (SAT ? ' <label>Imagery <select id="satdate">' + SAT.frames.map((fr, i) => '<option value="' + i + '"' + (i === SAT.frames.length - 1 ? ' selected' : '') + '>' + fr.date + '</option>').join('') + '</select></label>'
+      + (SAT ? ' <label>Imagery <select id="satdate">' + SHOTS.map((fr, i) => '<option value="' + i + '"' + (i === SHOTS.length - 1 ? ' selected' : '') + '>' + fr.label + '</option>').join('') + '</select></label>'
         + ' <label>Noise over imagery <input id="sata" type="range" min="0" max="100" value="' + Math.round(SATA * 100) + '" style="width:90px" aria-label="Noise colour opacity over imagery"></label>'
-        + '<span style="flex-basis:100%;color:var(--mute)">Imagery: Sentinel-2, ' + (SAT.res_m || 10) + ' m pixels. ' + esc(SAT.attribution) + ' Placed from the site origin in OpenStreetMap; expect up to about one pixel of offset.</span>' : '');
+        + '<span style="flex-basis:100%;color:var(--mute)">' + [...new Set(SHOTS.map(x => esc(x.credit)))].join(' ') + ' Placed from the site origin, so expect small offsets.</span>' : '');
     ml.onchange = e => { const t = e.target; if (t.dataset.l) LAY[t.dataset.l] = t.checked; if (t.id === 'satdate') SATF = +t.value; if (t.id === 'sata') SATA = t.value / 100; draw(); };
     ml.oninput = e => { if (e.target.id === 'sata') { SATA = e.target.value / 100; draw(); } }; }
   $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => x.classList.toggle('on', x === bt)); draw(); };
@@ -1932,6 +1956,36 @@ function main() {
   $('quickmode').hidden = N.modes.length < 2;
   $('quickmode').innerHTML = N.modes.map(x => '<button type="button" data-m="' + x.id + '">' + escL(quickNames[x.id] || x.label) + '</button>').join('');
   $('quickmode').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mode').value = b.dataset.m; $('mode').dispatchEvent(new Event('change', { bubbles: true })); };
+  // Dated aerial photos with outlines of the equipment the model counts. Built by tools/site_imagery.py.
+  if (AIR) {
+    let at = AIR.photos.length - 1, marked = true, blocks = false;
+    const names = window.SITE_IMAGERY.stages, gear = AIR.marks.filter(m => m.kind !== 'building'), halls = AIR.marks.filter(m => m.kind === 'building');
+    const when = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    const dot = m => '<i style="background:' + (KCOL[m.kind] || '#3b4753') + '"></i>';
+    const paint = () => {
+      const p = AIR.photos[at], feet = Math.round(p.pixel_m * 39.37), on = [...(blocks ? halls : []), ...(marked ? gear : [])];
+      $('stages').innerHTML = AIR.photos.map((x, i) => '<button type="button" data-i="' + i + '" class="' + (i === at ? 'on' : '') + '" aria-pressed="' + (i === at) + '">' + names[x.stage] + '<small>' + when(x.date) + '</small></button>').join('');
+      $('shot').src = '../' + p.image; $('shot').alt = names[p.stage] + ', ' + when(p.date) + '. ' + p.note;
+      $('marks').innerHTML = on.flatMap(m => m.rings.map(ring => { const pts = ring.map(q => q.join(',')).join(' '); return '<polygon class="halo" points="' + pts + '"/><polygon points="' + pts + '" stroke="' + (KCOL[m.kind] || '#3b4753') + '"/>'; })).join('');
+      $('marktags').innerHTML = on.map(m => { const xs = m.rings[0].map(q => q[0]), ys = m.rings[0].map(q => q[1]), keep = v => Math.max(3, Math.min(97, v)); return '<span style="left:' + keep((Math.min(...xs) + Math.max(...xs)) / 2) + '%;top:' + keep(m.kind === 'building' ? (Math.min(...ys) + Math.max(...ys)) / 2 : Math.min(...ys)) + '%;background:' + (KCOL[m.kind] || '#3b4753') + '">' + m.id + '</span>'; }).join('');
+      const total = {}; for (const m of gear) { const t = total[m.type] ||= { m, n: 0 }; t.n += m.n; }
+      $('markkey').innerHTML = '<label><input type="checkbox" id="marked"' + (marked ? ' checked' : '') + '> Equipment</label><label><input type="checkbox" id="blocks"' + (blocks ? ' checked' : '') + '> Buildings</label>'
+        + (marked ? Object.entries(total).map(([t, v]) => '<span>' + dot(v.m) + esc(t) + ': ' + v.n + '</span>').join('') : '');
+      $('shotnote').innerHTML = '<b>' + esc(p.note) + '</b>' + ((marked || blocks) && p.stage !== 'running' ? ' Outlines show where the model puts equipment, not what was there on this date.' : '');
+      $('shotfit').textContent = '<b>Model match.</b> ' + AIR.fit.note;
+      $('shotcredit').textContent = window.SITE_IMAGERY.credit + ' Each pixel is about ' + feet + ' inches.';
+    };
+    $('mapkind').hidden = false;
+    $('mapkind').onclick = e => { const b = e.target.closest('button'); if (!b) return; const on = b.dataset.k === 'photos';
+      $('photos').hidden = !on; $('mapbody').hidden = on; $('quickmode').hidden = $('mapview').hidden = on; $('mapcard').querySelector('h2').textContent = on ? 'Aerial photos' : 'Noise map';
+      document.querySelectorAll('#mapkind button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); if (on) paint(); else draw(); };
+    $('stages').onclick = e => { const b = e.target.closest('button'); if (b) { at = +b.dataset.i; paint(); $('stages').children[at].focus({ preventScroll: true }); } };
+    $('markkey').onchange = e => { if (e.target.id === 'marked') marked = e.target.checked; else blocks = e.target.checked; paint(); $(e.target.id).focus({ preventScroll: true }); };
+    $('parts').innerHTML = '<table><tr><th>Label</th><th>What it is</th><th>In model</th></tr>' + gear.map(m => '<tr><td>' + dot(m) + m.id + '</td><td>' + esc(m.type) + '</td><td>' + m.n + '</td></tr>').join('')
+      + halls.map(m => '<tr><td>' + dot(m) + m.id + '</td><td>' + esc(m.type) + (m.name && !/^(Building on the site|Nearby building)$/.test(m.name) ? ': ' + esc(m.name) : '') + '</td><td>1</td></tr>').join('')
+      + AIR.missing.map(m => '<tr><td>' + m.id + '</td><td>' + esc(m.type) + ': ' + esc(m.name) + (m.n ? ' (' + m.n + ')' : '') + '</td><td>No</td></tr>').join('') + '</table><p class="small">One modeled source can stand for several real units.</p>';
+    if (Q.get('view') === 'photos') $('mapkind').lastElementChild.click();
+  }
   const sideTabs = [...document.querySelectorAll('.sidetabs [role=tab]')];
   const showSide = tab => sideTabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
   sideTabs.forEach((t, i) => { t.onclick = () => showSide(t);

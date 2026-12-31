@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import noise_areas
 import noise_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,7 +102,8 @@ def site_rows(complaints):
             if level is not None:
                 cuts[name] = round(peak(data, base) - level, 1)
         rows.append({
-            "twin": tid, "place": place, "state": state, "operator": operator, "mode": mode,
+            "twin": tid, "place": place, "state": state, "operator": operator,
+            "mode": "gas_turbine" if "turbine" in data["kinds"]["chiller"]["name"].lower() else mode,    # a plant modeled as its only source
             "mode_label": next(m["label"] for m in data["modes"] if m["id"] == mode),
             "top_150": max((r for r in data["results"][base]["receivers"] if r["id"][1:] == "150"), key=lambda r: r["dba"])["top"],
             "peak": peak(data, base), "homes": len(data["homes"]),
@@ -154,6 +156,10 @@ def metrics(complaints, sites, limits):
     for cut in ("quiet", "night", "wall", "berm", "veg", "all"):
         v = [s["cuts"][cut] for s in homes if cut in s["cuts"] and "quiet" in s["cuts"]]   # sites with the full set of options
         m["cut_%s_min" % cut], m["cut_%s_max" % cut], m["cut_%s_n" % cut] = min(v), max(v), len(v)
+    fixed = [s["peak"] - s["cuts"]["all"] for s in homes if "all" in s["cuts"]]      # loudest home with every modeled fix
+    m["fixed_n"] = len(fixed)
+    for l in (40, 45, 50):
+        m["fixed_%d" % l] = sum(round(v, 1) <= l for v in fixed)
     for case in ("test", "outage"):
         v = [round(s[case] - s["peak"], 1) for s in homes if s[case] is not None]
         m[case + "_rise_min"], m[case + "_rise_max"], m[case + "_rise_n"] = min(v), max(v), len(v)
@@ -168,6 +174,10 @@ def build():
     authored = json.loads((ROOT / "research/datasets/noise-policy.json").read_text())
     sites = site_rows(complaints)
     m = metrics(complaints, sites, limits["limits"])
+    areas = noise_areas.build(sites)
+    m["areas"] = len(areas["areas"])
+    for v in ("add", "lower", "cap", "keep", "check", "state"):
+        m["areas_" + v] = sum(a["verdict"] == v for a in areas["areas"])
     records = {r["id"]: r for r in complaints["sites"]}
 
     def fill(value):
@@ -207,7 +217,7 @@ def build():
         "heard": {r["id"]: {"name": r["site_name"], "place": ", ".join(filter(None, [r["city"], r["state"]])), "summary": r["summary"],
                             "url": (source := next((x for x in r["sources"] if x["status"] == "verified"), r["sources"][0]))["url"],
                             "publisher": source["publisher"], "twin": r["twin"]} for r in heard},
-        "reference_levels": limits["reference_levels"], "measurement_note": limits["measurement_note"],
+        "areas": areas, "reference_levels": limits["reference_levels"], "measurement_note": limits["measurement_note"],
     }
 
 

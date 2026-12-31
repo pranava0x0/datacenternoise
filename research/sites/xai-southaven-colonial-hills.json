@@ -1,0 +1,209 @@
+{
+ "id": "xai-southaven-colonial-hills",
+ "title": "xAI turbine plant, Southaven MS: a real site, estimated",
+ "subtitle": "41 permitted gas turbines at 2875 Stanton Road.",
+ "lat": 34.98893,
+ "lon": -90.04057,
+ "rotation_deg": 0,
+ "imagery": "Sentinel-2 satellite photo, December 25, 2026, and USDA NAIP aerial photo, August 17, 2025",
+ "height_m": 8,
+ "fence": [
+  [
+   -80,
+   -630
+  ],
+  [
+   300,
+   -630
+  ],
+  [
+   340,
+   -1260
+  ],
+  [
+   -60,
+   -1260
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Plant building",
+   "poly": [
+    [
+     209,
+     -660
+    ],
+    [
+     241,
+     -660
+    ],
+    [
+     241,
+     -683
+    ],
+    [
+     209,
+     -683
+    ]
+   ],
+   "h": 8
+  }
+ ],
+ "cooling": [
+  {
+   "label": "North row turbine",
+   "from": [
+    30,
+    -645
+   ],
+   "to": [
+    30,
+    -900
+   ],
+   "count": 14
+  },
+  {
+   "label": "South row turbine",
+   "from": [
+    115,
+    -965
+   ],
+   "to": [
+    115,
+    -1240
+   ],
+   "count": 14
+  },
+  {
+   "label": "Southwest row turbine",
+   "from": [
+    55,
+    -1105
+   ],
+   "to": [
+    55,
+    -1240
+   ],
+   "count": 13
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    -78,
+    -635
+   ],
+   "to": [
+    -78,
+    -915
+   ],
+   "h": 6
+  },
+  {
+   "from": [
+    -78,
+    -635
+   ],
+   "to": [
+    60,
+    -635
+   ],
+   "h": 6
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Gas turbine package, about 6 MW (Solar Taurus 60 class)",
+   "std": 111,
+   "quiet": 101,
+   "parts": [
+    [
+     3.5,
+     "turbine",
+     -3.0
+    ],
+    [
+     12.0,
+     "exhaust",
+     -3.0
+    ]
+   ],
+   "basis": "std: 85 dB(A) at 1 m from the enclosure (reported, Solar package specification read on a manual mirror), converted over a surface of about 190 m2 (+23 dB) to 108, with the stack and air inlet assumed equal to the enclosure. quiet: 10 dB lower, an assumption; no low-noise package data was found.",
+   "confidence": "estimate",
+   "source_urls": [
+    "https://www.manualsdir.com/manuals/214702/taurus-group-60.html?page=54"
+   ]
+  }
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Gas turbines running",
+   "desc": "All 41 permitted turbines running."
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "berm",
+  "veg"
+ ],
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "ordinance": {
+  "text": "Southaven: no decibel limit covers homes. Industrial districts are exempt up to 70 dB(A) at the property line, and other noise is judged by whether it disturbs people. 55 dB(A) is shown for reference.",
+  "url": "https://library.municode.com/ms/southaven/codes/code_of_ordinances?nodeId=CO_TITXOF_CH2NOCO",
+  "citation": "Southaven Code 10-93(11), 10-121"
+ },
+ "notes": "A power plant modeled from outside. The count is from the state permit. The turbines are spread evenly along rows of equipment seen in a December 2026 satellite photo with 10 m pixels, too coarse to count units. Temporary turbines, reported at 57 to 69 during 2026, are not in the model. Neither is the TVA gas plant to the north. City readings ranged from 39 to 70 dB(A) (reported). We did not adjust the model to match them.",
+ "config": [
+  {
+   "element": "Gas turbines",
+   "count": 41,
+   "level": "111 dB(A) Lw each",
+   "basis": "reported",
+   "note": "41 in the state air permit, in three sizes from 16.5 to 50 MW. All are modeled as 6 MW units, so the larger ones are likely louder. Positions are spread along visible rows.",
+   "url": "https://opc.deq.state.ms.us/ai_info.aspx?ai=12592",
+   "source": "MDEQ enSearch"
+  },
+  {
+   "element": "Sound walls",
+   "count": 2,
+   "level": "6 m",
+   "basis": "assumed",
+   "note": "The company added walls and a dirt berm after complaints (reported). Their place and height are not published. We assume walls on the west and north edges of the north yard.",
+   "url": "https://www.desototimes.com/news/musselwhite-says-xai-complying-with-city-noise-level-reduction-requests/article_183a99ed-cbd9-49be-b4c4-1997dd4bfd4a.html",
+   "source": "DeSoto Times"
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Building outlines from OpenStreetMap and Microsoft, checked against the photo. Use is not confirmed for each one."
+  }
+ ],
+ "not_homes": [
+  [
+   -371.0,
+   -627.0
+  ],
+  [
+   -371.0,
+   -676.0
+  ],
+  [
+   -366.0,
+   -738.0
+  ],
+  [
+   -368.0,
+   -831.0
+  ],
+  [
+   -314.0,
+   -1000.0
+  ]
+ ],
+ "no_night": true
+}

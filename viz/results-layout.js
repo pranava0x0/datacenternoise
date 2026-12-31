@@ -242,6 +242,8 @@
     if (!cases.some(c=>c.twin===m.twin)) add(m.title.split(/:| — /)[0], 'Site study', m.twin+' '+(m.operator||'')+' '+(countyOf[m.twin] ? countyOf[m.twin]+' County' : ''), studyUrl(m.twin), 'Site model', m);
   }
   for(const [id,name] of Object.entries(examples)) add(name,'Reference design',id,studyUrl(id),'Example',{twin:id});
+  for (const a of window.NOISE_PAGES?.areas.areas || [])
+    add(a.place, 'Local noise rule · '+a.headline, a.state+' ordinance rule limit '+(a.source_level||''), 'noise-overview.html?place='+a.slug+'#ordinances', 'Rule', {});
   if (studying) {
     const design = document.getElementById('plan-design');
     if (design) {
@@ -387,14 +389,14 @@
   const library = '<details><summary>All '+modelled.length+' full models</summary><div class="cards">'+
     modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
   const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
-  const chosen=choices.find(r=>!r.target.startsWith('noise.html?')&&r.target===url.searchParams.get('area'));
+  const chosen=choices.find(r=>!/^noise(-overview)?\.html\?/.test(r.target)&&r.target===url.searchParams.get('area'));
   // The page-data file is optional here, so the search still works without it.
   const pages = window.NOISE_PAGES, facts = pages?.metrics;
   const mapped = new Map((pages?.sites || []).map(s=>[s.twin,s]));
   const paths = '<nav class="paths" aria-label="Noise site"><a href="noise.html"'+(site?' aria-current="page"':'')+'>Check a site</a><a href="noise-overview.html">Understand</a><a href="noise-policy.html">Take action</a></nav>';
   const ways = '<div class="ways"><a href="noise-overview.html"><strong>Understand the noise</strong><span>'+
     (facts?facts.heard+' complaint sites, modeling, ordinances, setbacks':'Complaints, models, ordinances and setbacks')+'</span></a>'+
-    '<a href="noise-policy.html"><strong>Change the rules</strong><span>'+(pages?pages.actions.length+' policy actions, each with evidence':'Policy actions with evidence')+'</span></a></div>';
+    '<a href="noise-policy.html"><strong>Change the rules</strong><span>'+(pages?pages.actions.length+' policy actions with evidence':'Policy actions with evidence')+'</span></a></div>';
   host.innerHTML = (studying || chosen || !site ? paths : '') + (studying || chosen ? '<div class="short">'+finder+'</div>' :
     '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Worried about a data center?</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>'+(site?ways:'')) +
     '<div id="places-found"></div><div id="lookup-foot">'+(studying?'':tools+library)+
@@ -424,7 +426,7 @@
       (mapped.size?[...mapped.keys()]:['great-oak-aws-manassas','dowagiac-mi','cyrusone-chandler-az']).map(id=>choices.find(r=>r.item.twin===id)).filter(Boolean);
     const label=!q?(mapped.size?mapped.size+' sites with a noise map':'Explore a local model'):list.length+' result'+(list.length===1?'':'s');
     output.innerHTML='<div class="shelf"><strong role="status">'+label+'</strong>'+(q?'<button id="clear-place">Clear</button>':'<button type="button" data-reading="general" aria-haspopup="dialog">Read a dBA value</button>')+'</div>'+
-      '<div class="cards">'+list.slice(0,limit).map(r=>card(r,q)||'<a class="place" href="'+safe(r.target.startsWith('noise.html?')?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
+      '<div class="cards">'+list.slice(0,limit).map(r=>card(r,q)||'<a class="place" href="'+safe(/^noise(-overview)?\.html\?/.test(r.target)?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
       (list.length>limit?'<button id="more-places">'+(q?'Show more matches':'Show all '+list.length+' sites')+'</button>':list.length?'':'<p>Nothing matched. Try a county or operator, or <a href="screener.html">test a proposal</a>. Missing coverage says nothing about noise.</p>');
   }
   input.oninput=()=>{

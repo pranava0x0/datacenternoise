@@ -169,6 +169,8 @@ def model(S, M):
         "config": S["config"], "default_mode": S.get("default_mode", "grid"), "modes": S.get("modes"), "mitigations": S.get("mitigations"),
         "default_limit": S.get("default_limit"), "ordinance": S["ordinance"],
     }
+    if S.get("no_night"):      # turbines have no cooling fans to slow at night
+        cfg["no_night"] = True
     scene = {"title": S["title"], "types": [{"key": k} for k in TYPES], "groups": groups, "parts": parts}
     return scene, cfg, {"units": units, "blds": blds, "homes": homes, "dropped": dropped, "nearby": kept, "fence": fence}
 

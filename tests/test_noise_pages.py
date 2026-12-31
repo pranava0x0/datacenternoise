@@ -48,7 +48,7 @@ class NoisePages(unittest.TestCase):
     def test_levels_match_the_saved_results(self):
         for site in BUILT["sites"]:
             data = noise_data.load(ROOT, site["twin"])
-            result = data["results"][site["mode"] + "|base"]
+            result = data["results"][(site["mode"] if site["mode"] + "|base" in data["results"] else "grid") + "|base"]
             if data["homes"]:
                 self.assertEqual(site["peak"], max(result["homes"]))
                 self.assertEqual(site["over"]["50"], sum(v > 50 for v in result["homes"]))

@@ -57,5 +57,14 @@ Pick sites with a complaint, a confirmed location and homes nearby.
 
 Set source levels from equipment data, never from the complaint. Sites that need a 3D equipment layout go to the digital-twin project; check its catalog and backlog first.
 
-## 7. Finish
+## 7. Photos and parts
+1. `python3 tools/site_imagery.py sheet <id> --out <folder>` draws every dated public-domain aerial photo of the site. Look at them, then choose a before, a building and a running date in `research/datasets/site-imagery.json`, each with a one-line note on what is visible.
+2. `fetch <id>` saves the photos. Add `fit`: whether the modeled buildings and equipment match the photo, and what is missing. If the equipment is in the wrong place, fix the model.
+3. `python3 tools/site_components.py build` refreshes `research/datasets/site-components.csv`, one row per equipment group, building, wall or design part. Add things seen but not modeled as `observed` rows. Edit only the review columns of other rows. Types are in `component-types.csv`.
+4. `python3 tools/site_components.py changes` lists reviewed differences to put into the model inputs. Then run `site_imagery.py index` to redraw the labels.
+
+## 8. Local rules
+Add the place to `research/datasets/noise-areas.json`: the rule, whether you read its own text, and people per square mile near the site. `python3 tools/noise_areas.py` prints the limit to ask for. Never write "no rule" unless you searched the code and found none.
+
+## 9. Finish
 Run `python3 tools/noise_pages.py` to rebuild `data/site_pages.js`, and re-read the policy text in `research/datasets/noise-policy.json` against the new numbers. Then run `python3 -S -m unittest discover -s tests`, open `viz/complaints.html` at desktop and phone width, and scan staged files for personal data. See `docs/noise-complaints.md` for method and limits.

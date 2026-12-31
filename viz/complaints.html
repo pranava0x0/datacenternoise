@@ -39,7 +39,7 @@
 <nav class="paths" aria-label="Noise site"><a href="noise.html">Check a site</a><a href="noise-overview.html" aria-current="page">Understand</a><a href="noise-policy.html">Take action</a></nav>
 <h1>Data center noise complaints by state</h1>
 <p id="lede"></p>
-<p class="sub">A complaint is a report, not a measured violation. Modeled levels are estimates made without using the complaint, and neither one confirms the other.</p>
+<p class="sub">Few complaints include a sound reading. Modeled levels are estimates that do not use the complaints, so they cannot confirm or reject one.</p>
 <div class="controls">
   <label>State<select id="state"></select></label>
   <label>Type of complaint<select id="class"><option value="actual">Actual: noise people heard</option><option value="anticipatory">Anticipatory: expected noise</option><option value="general">General: no single site</option><option value="">All types</option></select></label>
@@ -54,14 +54,14 @@
 <h2 id="near-homes">Data centers near homes</h2>
 <p id="nearlede"></p>
 <div class="controls"><label>Show<select id="nearfilter"><option value="none">No actual complaint found</option><option value="some">With an actual complaint</option><option value="">All</option></select></label></div>
-<div class="wrap"><table id="near"><thead><tr><th>Campus</th><th>Location</th><th class="n">Nearest home, m</th><th class="n">Homes within 1.5 km</th><th class="n">Modeled dB(A), typical (low to high)</th></tr></thead><tbody></tbody></table></div>
+<div class="wrap"><table id="near"><thead><tr><th>Campus</th><th>Location</th><th class="n">Nearest home (m)</th><th class="n">Homes within 1.5 km</th><th class="n">Modeled dB(A), typical (low to high)</th></tr></thead><tbody></tbody></table></div>
 <p><button id="morenear" type="button">Show more</button></p>
 
-<h2>How to read this</h2>
+<h2>Definitions</h2>
 <p><b>Actual</b> means someone reported hearing noise from an identified site that is running or being built. <b>Anticipatory</b> means people objected to noise they expect. <b>General</b> means the report names no single site.</p>
 <p>The modeled level is for the loudest home near the campus with cooling and transformers at full load. It leaves out generators, turbines and construction, and was fitted to data centers rather than crypto mines. Each site says when that matters.</p>
 <p id="compare"></p>
-<details><summary>What was searched in each state</summary><div class="wrap"><table id="coverage"><thead><tr><th>State</th><th class="n">Records</th><th>Notes</th></tr></thead><tbody></tbody></table></div></details>
+<details><summary>Search coverage</summary><div class="wrap"><table id="coverage"><thead><tr><th>State</th><th class="n">Records</th><th>Notes</th></tr></thead><tbody></tbody></table></div></details>
 <p class="sub">Campuses and homes: © OpenStreetMap contributors. Town locations: US Census Bureau.</p>
 </main>
 <script src="../data/complaint_sites.js"></script>

@@ -101,9 +101,10 @@ class SourceProvenance(unittest.TestCase):
             self.assertTrue(publication_script(script) == script, tid)
             if not studied:    # sites added from complaints are outside the pinned result set
                 continue
+            script = Path(noise_data.study_path(ROOT, tid)).read_text()    # what the published studies used
             raw = script.split(',"results":', 1)[1].split(',"profile_d":', 1)[0]
             digest.update((tid + '\0' + raw + '\n').encode())
-            count += len(data['results'])
+            count += len(json.loads(raw))
         self.assertEqual((count, generic, labeled), (4904, 19, 7))
         self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1,
                                          'dowagiac-mi': 5, 'great-oak-aws-manassas': 4})

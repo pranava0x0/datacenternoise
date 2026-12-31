@@ -1,0 +1,779 @@
+{
+ "id": "marathon-granbury-tx",
+ "title": "MARA bitcoin mine, Granbury TX: a real site, estimated",
+ "subtitle": "138 mining containers counted on a 2024 aerial photo, next to homes on the east side.",
+ "lat": 32.33768,
+ "lon": -97.73461,
+ "rotation_deg": 0,
+ "imagery": "USDA NAIP aerial photo, July 16, 2024",
+ "height_m": 3,
+ "fence": [
+  [
+   205,
+   640
+  ],
+  [
+   455,
+   640
+  ],
+  [
+   505,
+   520
+  ],
+  [
+   505,
+   365
+  ],
+  [
+   400,
+   280
+  ],
+  [
+   290,
+   280
+  ]
+ ],
+ "buildings": [
+  {
+   "name": "Site control units",
+   "poly": [
+    [
+     403,
+     599
+    ],
+    [
+     430,
+     599
+    ],
+    [
+     430,
+     611
+    ],
+    [
+     403,
+     611
+    ]
+   ],
+   "h": 3
+  },
+  {
+   "name": "Power plant condenser",
+   "poly": [
+    [
+     66,
+     82
+    ],
+    [
+     173,
+     143
+    ],
+    [
+     95,
+     280
+    ],
+    [
+     -12,
+     219
+    ]
+   ],
+   "h": 25
+  }
+ ],
+ "cooling": [
+  {
+   "label": "Mining container",
+   "points": [
+    [
+     261,
+     600
+    ],
+    [
+     273,
+     600
+    ],
+    [
+     304,
+     600
+    ],
+    [
+     315.5,
+     600
+    ],
+    [
+     346.5,
+     600
+    ],
+    [
+     358,
+     600
+    ],
+    [
+     261,
+     576
+    ],
+    [
+     273,
+     576
+    ],
+    [
+     304,
+     576
+    ],
+    [
+     315.5,
+     576
+    ],
+    [
+     346.5,
+     576
+    ],
+    [
+     358,
+     576
+    ],
+    [
+     387.5,
+     576
+    ],
+    [
+     399,
+     576
+    ],
+    [
+     428.5,
+     576
+    ],
+    [
+     440,
+     576
+    ],
+    [
+     231,
+     553
+    ],
+    [
+     261,
+     553
+    ],
+    [
+     273,
+     553
+    ],
+    [
+     304,
+     553
+    ],
+    [
+     315.5,
+     553
+    ],
+    [
+     346.5,
+     553
+    ],
+    [
+     358,
+     553
+    ],
+    [
+     387.5,
+     553
+    ],
+    [
+     399,
+     553
+    ],
+    [
+     428.5,
+     553
+    ],
+    [
+     440,
+     553
+    ],
+    [
+     231,
+     529
+    ],
+    [
+     261,
+     529
+    ],
+    [
+     273,
+     529
+    ],
+    [
+     304,
+     529
+    ],
+    [
+     315.5,
+     529
+    ],
+    [
+     346.5,
+     529
+    ],
+    [
+     358,
+     529
+    ],
+    [
+     387.5,
+     529
+    ],
+    [
+     399,
+     529
+    ],
+    [
+     428.5,
+     529
+    ],
+    [
+     440,
+     529
+    ],
+    [
+     469,
+     529
+    ],
+    [
+     261,
+     506
+    ],
+    [
+     273,
+     506
+    ],
+    [
+     304,
+     506
+    ],
+    [
+     315.5,
+     506
+    ],
+    [
+     346.5,
+     506
+    ],
+    [
+     358,
+     506
+    ],
+    [
+     387.5,
+     506
+    ],
+    [
+     399,
+     506
+    ],
+    [
+     428.5,
+     506
+    ],
+    [
+     440,
+     506
+    ],
+    [
+     469,
+     506
+    ],
+    [
+     261,
+     482
+    ],
+    [
+     273,
+     482
+    ],
+    [
+     304,
+     482
+    ],
+    [
+     315.5,
+     482
+    ],
+    [
+     346.5,
+     482
+    ],
+    [
+     358,
+     482
+    ],
+    [
+     387.5,
+     482
+    ],
+    [
+     399,
+     482
+    ],
+    [
+     428.5,
+     482
+    ],
+    [
+     440,
+     482
+    ],
+    [
+     469,
+     482
+    ],
+    [
+     480,
+     482
+    ],
+    [
+     261,
+     459
+    ],
+    [
+     273,
+     459
+    ],
+    [
+     304,
+     459
+    ],
+    [
+     315.5,
+     459
+    ],
+    [
+     346.5,
+     459
+    ],
+    [
+     358,
+     459
+    ],
+    [
+     387.5,
+     459
+    ],
+    [
+     399,
+     459
+    ],
+    [
+     428.5,
+     459
+    ],
+    [
+     440,
+     459
+    ],
+    [
+     469,
+     459
+    ],
+    [
+     480,
+     459
+    ],
+    [
+     273,
+     435
+    ],
+    [
+     304,
+     435
+    ],
+    [
+     315.5,
+     435
+    ],
+    [
+     346.5,
+     435
+    ],
+    [
+     358,
+     435
+    ],
+    [
+     387.5,
+     435
+    ],
+    [
+     399,
+     435
+    ],
+    [
+     428.5,
+     435
+    ],
+    [
+     440,
+     435
+    ],
+    [
+     469,
+     435
+    ],
+    [
+     480,
+     435
+    ],
+    [
+     273,
+     412
+    ],
+    [
+     304,
+     412
+    ],
+    [
+     315.5,
+     412
+    ],
+    [
+     346.5,
+     412
+    ],
+    [
+     358,
+     412
+    ],
+    [
+     387.5,
+     412
+    ],
+    [
+     399,
+     412
+    ],
+    [
+     428.5,
+     412
+    ],
+    [
+     440,
+     412
+    ],
+    [
+     469,
+     412
+    ],
+    [
+     480,
+     412
+    ],
+    [
+     304,
+     389
+    ],
+    [
+     315.5,
+     389
+    ],
+    [
+     346.5,
+     389
+    ],
+    [
+     358,
+     389
+    ],
+    [
+     387.5,
+     389
+    ],
+    [
+     399,
+     389
+    ],
+    [
+     428.5,
+     389
+    ],
+    [
+     440,
+     389
+    ],
+    [
+     469,
+     389
+    ],
+    [
+     480,
+     389
+    ],
+    [
+     304,
+     366
+    ],
+    [
+     315.5,
+     366
+    ],
+    [
+     346.5,
+     366
+    ],
+    [
+     358,
+     366
+    ],
+    [
+     387.5,
+     366
+    ],
+    [
+     399,
+     366
+    ],
+    [
+     428.5,
+     366
+    ],
+    [
+     440,
+     366
+    ],
+    [
+     469,
+     366
+    ],
+    [
+     480,
+     366
+    ],
+    [
+     304,
+     342
+    ],
+    [
+     315.5,
+     342
+    ],
+    [
+     346.5,
+     342
+    ],
+    [
+     358,
+     342
+    ],
+    [
+     387.5,
+     342
+    ],
+    [
+     399,
+     342
+    ],
+    [
+     428.5,
+     342
+    ],
+    [
+     440,
+     342
+    ],
+    [
+     304,
+     320
+    ],
+    [
+     315.5,
+     320
+    ],
+    [
+     346.5,
+     320
+    ],
+    [
+     358,
+     320
+    ],
+    [
+     387.5,
+     320
+    ],
+    [
+     399,
+     320
+    ],
+    [
+     428.5,
+     320
+    ],
+    [
+     440,
+     320
+    ],
+    [
+     304,
+     296
+    ],
+    [
+     315.5,
+     296
+    ],
+    [
+     346.5,
+     296
+    ],
+    [
+     358,
+     296
+    ],
+    [
+     387.5,
+     296
+    ],
+    [
+     399,
+     296
+    ]
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "from": [
+    450,
+    618
+   ],
+   "to": [
+    498,
+    520
+   ],
+   "h": 7.3
+  },
+  {
+   "from": [
+    498,
+    520
+   ],
+   "to": [
+    503,
+    500
+   ],
+   "h": 7.3
+  },
+  {
+   "from": [
+    503,
+    500
+   ],
+   "to": [
+    503,
+    372
+   ],
+   "h": 7.3
+  },
+  {
+   "from": [
+    503,
+    372
+   ],
+   "to": [
+    478,
+    338
+   ],
+   "h": 7.3
+  }
+ ],
+ "kind_overrides": {
+  "chiller": {
+   "name": "Mining container with exhaust fans",
+   "std": 107,
+   "quiet": 97,
+   "confidence": "estimate",
+   "parts": [
+    [
+     2.0,
+     "fan",
+     0.0
+    ]
+   ],
+   "basis": "No published sound power for a mining container was found. Estimate: about 500 miners in each container, 75 to 82 dB(A) at 1 m each in maker and seller listings, or about 83 dB(A) sound power at the low end, with half the sound leaving the container: 83 + 27 - 3 = 107 dB(A). It could be 5 dB higher or lower. The quieter case is 10 dB lower, the low end of what container sellers offer. The spectrum is a generic fan shape. Same value as our other mining sites, not fitted to any reading here. Some containers may use quieter liquid cooling, which would lower it.",
+   "source_urls": [
+    "https://support.bitmain.com/hc/en-us/articles/900000064803-T17-Specifications"
+   ]
+  }
+ },
+ "mode_labels": {
+  "grid": {
+   "label": "Normal operation: mining fans",
+   "desc": "All container fans running day and night."
+  }
+ },
+ "mitigations": [
+  "quiet",
+  "night",
+  "wall",
+  "berm",
+  "veg"
+ ],
+ "default_limit": {
+  "dba": 55,
+  "preset": "county-night"
+ },
+ "ordinance": {
+  "text": "Hood County: Texas counties cannot set general decibel limits, and state law presumes noise unreasonable only above 85 dB. 55 dB(A) is shown for reference.",
+  "url": "https://www.texastribune.org/2025/10/09/texas-hood-county-crypto-noise-incorporate-city",
+  "citation": "Texas Tribune, October 9, 2025"
+ },
+ "notes": "A bitcoin mine modeled from outside. Container count and positions come from a 2024 photo; the sound level of each container is an estimate. A study by a third party reported about 58 dB on average, a county study 35 to 53 dB, and a constable 85 dB or more. We did not adjust the model to match any of them. About 50 more containers stand in a second yard to the west, most with no transformer beside them. They look stored, so they are left out.",
+ "config": [
+  {
+   "element": "Mining containers",
+   "count": 138,
+   "level": "107 dB(A) Lw each",
+   "basis": "estimated",
+   "note": "Counted by eye on the July 2024 USDA photo. Sound level estimated from miner ratings."
+  },
+  {
+   "element": "Sound wall",
+   "count": 1,
+   "level": "24 ft",
+   "basis": "reported",
+   "note": "Height as reported. The line follows the wall seen on the east side in the photo.",
+   "url": "https://www.texastribune.org/2025/10/09/texas-hood-county-crypto-noise-incorporate-city",
+   "source": "Texas Tribune"
+  },
+  {
+   "element": "Power plant",
+   "count": 2,
+   "level": "",
+   "basis": "assumed",
+   "note": "The two gas plants next door also make noise. They are not in the model."
+  },
+  {
+   "element": "Homes",
+   "count": "",
+   "level": "",
+   "basis": "assumed",
+   "note": "Building outlines from OpenStreetMap and Microsoft, checked against the photo. Use is not confirmed for each one."
+  }
+ ],
+ "not_homes": [
+  [
+   93.3,
+   687.0
+  ],
+  [
+   289.8,
+   906.4
+  ],
+  [
+   864.2,
+   1174.7
+  ],
+  [
+   918.9,
+   1094.4
+  ]
+ ]
+}

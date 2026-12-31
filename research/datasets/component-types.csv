@@ -1,0 +1,57 @@
+type,label,group,noise,runs,seen_from_above,easily_confused_with
+data_center_building,Data center building,building,none,none,"Large flat roof with rows of equipment on it or in yards beside it",warehouse
+support_building,Support building,building,none,none,"Small building inside the fence, often offices or security",warehouse
+power_plant_building,Power plant building,building,some,varies,"Tall block with stacks, large ducts or a cooling structure",other_building
+warehouse,Warehouse,building,none,none,"Large flat roof, truck docks, few roof units",data_center_building
+other_building,Other building,building,none,none,"Any other building that blocks or reflects sound",support_building
+air_cooled_chiller,Air-cooled chiller,cooling,loud,always,"Long box with two rows of round fans on top",dry_cooler|condenser_group
+dry_cooler,Dry cooler,cooling,loud,always,"Long box with round fans and no compressor section",air_cooled_chiller
+cooling_tower,Cooling tower,cooling,loud,always,"One or two very large fans per cell, often with a visible plume",air_cooled_chiller
+condenser_group,Outdoor condensers for packaged cooling,cooling,loud,always,"Rows of low units with fans beside a wall",air_cooled_chiller
+roof_exhaust_fan,Roof exhaust fan,cooling,loud,always,"Regular grid of small round caps on a roof",air_handler
+air_handler,Rooftop or wall air handler,cooling,some,always,"Boxes or louvers along a roof or wall",roof_exhaust_fan
+wall_fan_bank,Fan wall,cooling,loud,always,"Hard to see from above. Look for louvers or hoods along a wall",air_handler
+mining_container,Mining container with fans,cooling,loud,always,"Shipping containers in tight rows",modular_data_center|battery_storage
+modular_data_center,Modular or container data center,building,some,always,"Container-sized boxes joined to power and cooling units",mining_container
+crah,Indoor air handler,cooling,some,always,"Inside, not visible",
+cdu,Coolant distribution unit,cooling,some,always,"Inside, not visible",
+pump,Pump or pump skid,cooling,some,always,"Inside or in a small yard shed",
+pipe_loop,Cooling pipes and headers,cooling,none,always,"Pipe runs between yards and buildings",
+diesel_generator,Diesel generator,power_generation,loud,backup,"Long enclosure in a yard with an exhaust stack or silencer at one end",gas_engine_generator|battery_storage
+gas_engine_generator,Gas engine generator,power_generation,loud,varies,"Like a diesel enclosure, with gas piping and larger radiators",diesel_generator
+gas_turbine,Gas turbine,power_generation,loud,varies,"Trailer or skid with a large air intake and one tall stack",gas_engine_generator
+steam_turbine,Steam turbine,power_generation,some,varies,"Inside a turbine hall next to a boiler or heat recovery unit",power_plant_building
+combined_cycle_plant,Combined-cycle gas power plant,power_generation,loud,varies,"Turbines with large heat recovery boxes and a long condenser",simple_cycle_plant
+simple_cycle_plant,Simple-cycle or older power plant,power_generation,loud,varies,"Turbines or boilers with stacks and no large condenser",combined_cycle_plant
+fuel_cell,Fuel cells,power_generation,some,always,"Rows of identical low cabinets",battery_storage
+solar_array,Solar panels,power_generation,none,none,"Dark parallel rows across open ground",
+wind_turbine,Wind turbine,power_generation,some,varies,"Tall tower with a long thin shadow",
+nuclear_plant,Nuclear plant,power_generation,some,always,"Containment domes and large cooling towers",
+hydro_plant,Hydroelectric plant,power_generation,some,varies,"Building on a dam or river bank",
+substation,Substation,power_delivery,some,always,"Fenced gravel yard with line towers and large transformers",switchgear
+substation_transformer,Large substation transformer,power_delivery,some,always,"Box with cooling fins inside a substation yard",pad_transformer
+pad_transformer,Pad transformer,power_delivery,some,always,"Small box on a pad beside a building or generator",switchgear
+switchgear,Outdoor switchgear,power_delivery,none,none,"Plain cabinet or small building near transformers",pad_transformer
+busway,Busway and distribution,power_delivery,none,always,"Inside, not visible",
+ups,Uninterruptible power supply,energy_storage,some,always,"Inside, not visible",
+battery_storage,Battery storage,energy_storage,some,varies,"Rows of identical white containers with wide aisles",mining_container|diesel_generator
+fuel_tank,Fuel tank,fuel,none,none,"Round or long tank, often inside a low wall",water_tank
+gas_yard,Gas metering or compressor yard,fuel,some,varies,"Small fenced yard with exposed pipes",substation
+water_tank,Water tank,water,none,none,"Large round tank",fuel_tank
+water_treatment,Water treatment,water,some,varies,"Small ponds, round basins or a pump house",
+stormwater_pond,Stormwater pond,water,none,none,"Pond near the edge of the site",
+noise_wall,Noise wall or yard screen,noise_control,none,none,"Thin straight line with a shadow around a yard",
+berm,Earth berm,noise_control,none,none,"Long grassed ridge",
+exhaust_silencer,Exhaust silencer,noise_control,none,none,"Cylinder on top of a generator or stack",
+emissions_control,Exhaust cleaning unit,power_generation,some,varies,"Large box between a turbine and its stack",gas_turbine
+compute_rack,Compute rack,it,some,always,"Inside, not visible",
+network_rack,Network or support rack,it,some,always,"Inside, not visible",
+cable_tray,Cable tray or network cabling,it,none,none,"Inside, not visible",
+unknown,Not identified,other,some,varies,"Seen on a photo or named in a record, type not settled",
+exhaust_stack,Exhaust stack,power_generation,loud,varies,"Round opening or tall pipe with a thin shadow",
+low_voltage_gear,Switchboard or power panel,power_delivery,none,always,"Inside, not visible",
+rack_power,Rack power shelf or busbar,power_delivery,none,always,"Inside, not visible",
+thermal_tank,Cold water storage or buffer tank,cooling,none,none,"Tall round tank near the cooling yard",water_tank
+server_tray,Server or switch tray,it,some,always,"Inside, not visible",
+aisle_containment,Aisle containment or pod frame,cooling,none,none,"Inside, not visible",
+building_part,"Floor, wall, door or frame",building,none,none,"Part of a building",

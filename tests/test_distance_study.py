@@ -50,7 +50,7 @@ result.homes=[];
 assert.equal(match(),null);
 const hash = require('node:crypto').createHash('sha256');
 for(const id of JSON.parse(fs.readFileSync(0,'utf8'))) {
-  const text = fs.readFileSync('data/noise-'+id+'.js','utf8');
+  const text = fs.readFileSync((fs.existsSync('research/study-data/noise-'+id+'.js') ? 'research/study-data' : 'data')+'/noise-'+id+'.js','utf8');
   const data = JSON.parse(text.slice(text.indexOf('=')+1).trim().slice(0,-1));
   const nearest = nearestHome(data.homes,data.site.fence);
   for(const r of Object.values(data.results)) {
@@ -104,7 +104,7 @@ class ProfileStudy(unittest.TestCase):
             h.update((json.dumps(values, separators=(',', ':')) + '\n').encode())
 
         for tid in ids:
-            raw = Path(noise_data.path(ROOT, tid)).read_text()
+            raw = Path(noise_data.study_path(ROOT, tid)).read_text()
             data = json.loads(raw.removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
             self.assertEqual(data['profile_d'], list(range(0, 2001, 20)))
             point = nearest(data)

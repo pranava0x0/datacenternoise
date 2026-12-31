@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Data center noise explained</title>
+<title>Data center noise: complaints, models and limits</title>
 <link rel="stylesheet" href="noise-pages.css">
 <style>
   .bars { display:grid; gap:2px; }
@@ -27,6 +27,16 @@
   .steps b.num { display:block; font:500 30px/1.15 Georgia,serif; font-variant-numeric:tabular-nums; }
   .steps b.num small { font:500 14px system-ui; }
   .steps p { font-size:14px; margin:2px 0 0; }
+  .pick { display:flex; align-items:center; gap:10px; margin-bottom:12px; } .pick label { font-weight:600; white-space:nowrap; }
+  .pick select { flex:1; min-width:0; max-width:420px; min-height:46px; border:1px solid var(--line); border-radius:10px; background:var(--panel); padding:0 10px; font-size:16px; }
+  .ask { font:500 22px/1.2 Georgia,serif; text-wrap:balance; margin:0 0 8px; }
+  .scale { display:grid; gap:0; margin:12px 0; }
+  .scale div { display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr) 62px; gap:10px; align-items:center; min-height:34px; font-size:14px; border-top:1px solid var(--line); line-height:1.2; }
+  .scale i { position:relative; height:2px; background:var(--track); } .scale i::after { content:""; position:absolute; left:var(--at); top:-5px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--bar); }
+  .scale .goal { font-weight:700; } .scale .goal i::after { background:var(--green); width:16px; height:16px; margin-left:-8px; top:-7px; }
+  .scale b { text-align:right; font-variant-numeric:tabular-nums; }
+  .fair { width:100%; border-collapse:collapse; margin-bottom:10px; } .fair th { text-align:left; font-size:13px; color:var(--mute); font-weight:600; } .fair td, .fair th { padding:7px 6px 7px 0; border-bottom:1px solid var(--line); }
+  .fair td + td, .fair th + th { text-align:right; } .fair td + td { font:500 22px Georgia,serif; } .fair tr[data-here] td:first-child { font-weight:700; }
   .ladder { display:grid; gap:0; }
   .rung { display:grid; grid-template-columns:56px minmax(0,1fr); gap:10px; align-items:center; border-bottom:1px solid var(--line); padding:5px 0; }
   .rung > b { font:500 24px Georgia,serif; text-align:right; font-variant-numeric:tabular-nums; }
@@ -60,7 +70,7 @@
 <body>
 <main>
 <nav class="paths" aria-label="Noise site"><a href="noise.html">Check a site</a><a href="noise-overview.html" aria-current="page">Understand</a><a href="noise-policy.html">Take action</a></nav>
-<h1>Data center noise, explained</h1>
+<h1>Data center noise</h1>
 <div class="tabs" role="tablist" aria-label="Topics">
   <button role="tab" data-tab="findings" id="t-findings" aria-controls="p-findings">Findings</button>
   <button role="tab" data-tab="modeling" id="t-modeling" aria-controls="p-modeling">Modeling</button>
@@ -73,63 +83,75 @@
   <div class="seg" id="grouppick" role="group" aria-label="Question"></div>
   <div class="groups" id="groups"></div>
   <div class="card" style="margin-top:14px">
-    <div class="head"><h2 id="reportshead" aria-live="polite"></h2><a href="complaints.html">All reports by state</a></div>
+    <div class="head"><h2 id="reportshead" aria-live="polite"></h2><a href="complaints.html">All complaint records</a></div>
     <div class="reports" id="reports"></div>
     <button id="morereports" class="seg" type="button" style="min-height:44px;padding:0 14px;align-items:center">Show more</button>
   </div>
-  <p class="sub" style="margin-top:12px">Counts come from published reports, so places without news coverage are missing. A site can appear in several bars. A complaint is not a measured violation.</p>
+  <p class="sub" style="margin-top:12px">Counts come from published reports, so places without news coverage are missing. A site can appear in several bars. Few complaints include a sound reading.</p>
 </section>
 
 <section role="tabpanel" id="p-modeling" aria-labelledby="t-modeling" hidden>
   <div class="card">
-    <h2>From one group of fans to a sound level 150 m away</h2>
-    <p class="sub">A real example from our <a href="noise.html?twin=great-oak-aws-manassas">Great Oak model</a> in Manassas, VA.</p>
+    <h2>Example calculation 150 m from the fence</h2>
+    <p class="sub">Rooftop fans in the <a href="noise.html?twin=great-oak-aws-manassas">Great Oak model</a>, Manassas, VA.</p>
     <ol class="steps" id="steps"></ol>
   </div>
   <div class="two" style="margin-top:14px">
-    <div class="card"><h2>What the models include</h2>
+    <div class="card"><h2>Included in the models</h2>
       <ul><li>Cooling units, transformers and generators at each modeled site, using published equipment sound levels.</li>
       <li>Distance, air, ground, buildings, walls, berms and trees, using the ISO 9613-2 method.</li>
       <li>Mapped homes, and up to 36 saved combinations of fixes.</li></ul>
       <p class="sub" id="twolevels" style="margin:8px 0 0"></p></div>
-    <div class="card"><h2>What they leave out</h2>
+    <div class="card"><h2>Left out of the models</h2>
       <ul><li>Construction, traffic and other background sound.</li>
       <li>Hills, changing wind and still nights that carry sound farther.</li>
       <li>Whether a hum stands out. That needs a finer measurement.</li></ul>
-      <p style="margin:8px 0 0">Treat every level as an estimate, never as proof that a site meets or breaks a rule. Equipment details at real sites are often estimated from photos and permits.</p></div>
+      <p style="margin:8px 0 0">Every level is an estimate and cannot prove that a site meets or breaks a rule. Equipment details at real sites are often estimated from photos and permits.</p></div>
   </div>
-  <details><summary>How complaints and models fit together</summary>
-    <p>They are kept apart on purpose. A complaint never changes a modeled level, and a modeled level never confirms or rejects a complaint. Someone can be kept awake by a tone at a site that meets its limit.</p>
+  <details><summary>Complaints and modeled levels</summary>
+    <p>A complaint never changes a modeled level, and a modeled level never confirms or rejects a complaint. Someone can be kept awake by a tone at a site that meets its limit.</p>
     <p id="compare"></p></details>
 </section>
 
 <section role="tabpanel" id="p-ordinances" aria-labelledby="t-ordinances" hidden>
-  <p class="lede">Most night limits we found fall between 45 and 55 dB(A). Pick a place to see its rule.</p>
+  <div class="pick"><label for="place">Your area</label><select id="place"></select></div>
   <div class="two">
-    <div class="card"><h2>Night limits near homes, dB(A)</h2><div class="ladder" id="ladder"></div>
-      <p class="sub" style="margin:10px 0 0">Dashed outline: we have not confirmed it in the ordinance itself.</p></div>
-    <div><div class="card" id="rule" aria-live="polite"></div></div>
+    <div class="card" id="area" aria-live="polite"></div>
+    <div class="card"><h2>Recommended limits at homes</h2>
+      <table class="fair" id="fair"></table>
+      <p id="fairwhy"></p>
+      <p id="fairreal"></p>
+      <p class="sub" style="margin:0">These are our recommendations, based on federal and World Health Organization guidance. They have no legal force. Measure the background sound before setting one.</p></div>
   </div>
-  <details><summary>Why two limits with the same number can differ</summary><p id="measnote"></p></details>
+  <details id="compare-rules"><summary>Night limits in other places</summary>
+    <div class="two">
+      <div class="card"><h2>dB(A) at night near homes</h2><div class="ladder" id="ladder"></div>
+        <p class="sub" style="margin:10px 0 0">Dashed outline: we have not confirmed it in the ordinance itself.</p></div>
+      <div><div class="card" id="rule" aria-live="polite"></div></div>
+    </div></details>
+  <details><summary>Basis for the recommended limits</summary>
+    <p>We estimate the usual night sound from how many people live near the site, using a <span id="fta"></span> table. It describes streets away from highways, so the real background can be higher or lower.</p>
+    <p>Quiet places get a lower limit because a new steady sound stands out more there. Model results were not used to set the limits.</p></details>
+  <details><summary>Measurement rules behind each number</summary><p id="measnote"></p></details>
 </section>
 
 <section role="tabpanel" id="p-setbacks" aria-labelledby="t-setbacks" hidden>
   <p class="lede" id="setlede" aria-live="polite"></p>
   <div class="two">
-    <div class="card"><div class="head"><h2>Distance each site needs</h2>
+    <div class="card"><div class="head"><h2>Distance needed by site</h2>
       <div class="seg" id="limitpick" role="group" aria-label="Sound limit"><button data-l="45">45 dB</button><button data-l="50">50 dB</button><button data-l="55">55 dB</button></div></div>
       <div class="dist" id="dist" style="margin-top:8px"></div>
       <p class="sub" style="margin:8px 0 0">Meters past the modeled fence on the loudest side, original layout. Dashed line: a 500 ft (152 m) setback.</p></div>
-    <div class="card"><h2>What places require</h2><ul class="setrules" id="setrules"></ul></div>
+    <div class="card"><h2>Setback rules</h2><ul class="setrules" id="setrules"></ul></div>
   </div>
-  <p style="margin-top:12px">Distance is one tool. Quieter equipment lowered our modeled levels by <span id="quiet"></span> dB, which shrinks the distance needed. <a href="noise-policy.html#setback">What to ask for</a></p>
+  <p style="margin-top:12px">Quieter equipment lowered our modeled levels by <span id="quiet"></span> dB, which shrinks the distance needed. <a href="noise-policy.html#setback">What to ask for</a></p>
 </section>
 </main>
 <script src="../data/site_pages.js"></script>
 <script src="noise-pages.js"></script>
 <script>
 'use strict';
-$('lede').textContent = `People reported hearing noise at ${M.heard} data center and crypto mine sites in ${M.heard_states} states. Most describe constant sound from cooling equipment, and few cases are known to be fixed.`;
+$('lede').textContent = `People reported hearing noise at ${M.heard} data center and crypto mine sites in ${M.heard_states} states. Cooling equipment is the most common source. ${M.resolved_yes} sites are reported fixed.`;
 
 let group = 0, bar = 0, shown = 3;
 function findings() {
@@ -159,6 +181,40 @@ $('steps').innerHTML = [
 ].map(([n, u, t]) => `<li><b class="num">${n} <small>${u.split(' ')[0]}</small></b><p><b>${u.replace(/^dB(\(A\))? /, '').replace(/^./, c => c.toUpperCase())}.</b> ${t}</p></li>`).join('');
 $('twolevels').textContent = `We model ${M.sites} real sites in detail. A simpler screen covers ${M.campuses} US campuses from building outlines, and counts cooling and transformers only.`;
 $('compare').textContent = `Of the ${M.sites} real sites with a detailed model, ${M.sites_reported} also have reports from people who heard noise. Each site page shows both side by side.`;
+
+const A = P.areas, fair = $('fair'), place = $('place'), states = [...new Set(A.areas.map(a => a.state))];
+place.innerHTML = '<option value="">My area is not listed</option>' + states.map(st => `<optgroup label="${st}">${A.areas.filter(a => a.state === st).map(a => `<option value="${a.slug}">${esc(a.place)}</option>`).join('')}</optgroup>`).join('');
+function area(id) {
+  const a = A.areas.find(x => x.slug === id); place.value = a ? id : '';
+  fair.innerHTML = '<tr><th>Kind of place</th><th>Night</th><th>Day</th></tr>' + A.limits.map(l => `<tr${a?.kind === l.id ? ' data-here' : ''}><td>${esc(l.label)}${a?.kind === l.id ? ` <span class="tag">${esc(a.place.split(',')[0])}</span>` : ''}</td><td>${l.night}</td><td>${l.day}</td></tr>`).join('');
+  if (!a) {
+    $('area').innerHTML = `<h2>Any area</h2><p class="ask">Find your local noise rule first</p><p>Look for a number in dB(A), a separate night limit, and whether it covers cooling equipment.</p>
+      <ul><li><b>No rule?</b> Ask for one, with the numbers in the table.</li><li><b>Only words like “unreasonable noise”?</b> Ask to add a number.</li><li><b>A higher number?</b> Ask to lower it.</li></ul>
+      <p style="margin:10px 0 0">Of the ${M.areas} areas we checked, ${M.areas_add} need a number, ${M.areas_lower} have a limit we would lower, and ${M.areas_keep} have one to keep. We could not check ${M.areas_check}.</p>`;
+    return;
+  }
+  const rows = [], now = a.compare ?? a.night;
+  if (a.usual_night != null) rows.push(['Usual night sound (estimate)', a.usual_night]);
+  rows.push(['Night limit to ask for', a.ask_night, 'goal']);
+  if (now != null) rows.push([a.status === 'state_only' ? 'State threshold now' : 'Night limit now', now]);
+  for (const m of a.models) if (m.homes) { const n = a.models.length > 1 ? `${m.place}: ` : '';
+    rows.push([n + (n ? 'l' : 'L') + 'oudest home, modeled', m.now]); if (m.best != null) rows.push([n + (n ? 'w' : 'W') + 'ith every modeled fix', m.best]); }
+  const num = v => Number.isInteger(v) ? v : v.toFixed(0);
+  const rule = {words: 'No number, only words', relative: 'Compared with the background, no fixed number', none_found: 'No rule found', not_checked: 'Not checked', bands: 'Separate limits for each pitch range', state_only: `State law only: ${a.night} dB`}[a.status]
+    || [a.day != null ? `${a.day} by day` : '', a.night != null ? `${a.night} at night` : ''].filter(Boolean).join(', ') + ' dB(A)';
+  $('area').innerHTML = `<h2>${esc(a.place)}</h2><p class="ask">${esc(a.headline)}</p><p>${esc(a.why)}${a.compare_why ? ' ' + esc(a.compare_why) : ''}</p>
+    ${a.power ? `<p><b>Limit on local power.</b> ${esc(a.power)} ${out(a.power_url, 'Source')}</p>` : ''}
+    <div class="scale" role="img" aria-label="${esc(rows.map(r => `${r[0]}: ${num(r[1])} dB(A)`).join('; '))}">${rows.map(([t, v, c]) => `<div class="${c || ''}"><span>${esc(t)}</span><i style="--at:${Math.max(0, Math.min(100, (v - 20) / .7))}%"></i><b>${num(v)} dB</b></div>`).join('')}</div>
+    <p style="margin:0 0 4px"><b>Rule now${a.source_level ? ` (${esc(a.source_level)})` : ''}:</b> ${esc(rule)}. ${a.url ? out(a.url, a.citation && a.citation.length < 60 ? a.citation : 'Source') : ''} <span class="tag">${a.read === 'primary' ? 'read in the rule' : 'reported'}</span></p>
+    ${a.pending ? `<p style="margin:0 0 4px"><b>Changing:</b> ${esc(a.pending)}</p>` : ''}
+    <details><summary>Details of this rule</summary><dl>${[['Where it is measured', a.where], ['Night hours', a.night_hours], ['Low-frequency sound', a.low_freq], ['Tones', a.tone], ['Adopted', a.adopted], ['Applies to', a.rule], ['Note', a.note]].filter(x => x[1]).map(([t, v]) => `<dt><b>${t}</b></dt><dd style="margin:0 0 6px">${esc(v)}</dd>`).join('')}</dl></details>
+    <p style="margin:0">${a.models.map(m => `<a href="noise.html?twin=${esc(m.twin)}">${esc(m.place)} noise map</a> · `).join('')}<a href="noise-policy.html">What to ask for</a></p>`;
+}
+place.onchange = () => { area(place.value); history.replaceState(null, '', (place.value ? '?place=' + place.value : location.pathname || '?') + '#ordinances'); };
+area(new URLSearchParams(location.search).get('place') || '');
+$('fairwhy').innerHTML = `<b>55 at night is too lenient for most homes.</b> A data center runs all night. A steady 55 day and night averages about 61 once night sound is counted more heavily. Federal guidance puts 55 on that scale as the level that protects homes. A steady 45 averages about 51.`;
+$('fairreal').innerHTML = `<b>Most modeled sites could reach 45, but only with several fixes together.</b> With every fix we modeled, the loudest home drops to 45 or below at ${M.fixed_45} of ${M.fixed_n} grid-powered sites and to 40 or below at ${M.fixed_40}. Cost was not checked.`;
+$('fta').innerHTML = out(A.background.url, 'Federal Transit Administration');
 
 const night = P.limits.filter(l => l.night != null), other = P.limits.filter(l => l.night == null);
 let rule = Math.max(0, P.limits.findIndex(l => l.place === 'Henry County, VA'));

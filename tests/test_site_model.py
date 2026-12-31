@@ -20,7 +20,7 @@ class SiteModel(unittest.TestCase):
             _, _, facts = site_model.model(site, area)
             self.assertEqual(site_model.problems(site, facts), [], sid)
             self.assertIn("OpenStreetMap", area["source"])
-            self.assertIn("read 20", site["imagery"])
+            self.assertRegex(site["imagery"], r"read 20\d\d|aerial photo, \w+ \d+, 20\d\d")
             self.assertIn(sid, noise_pages.SITES)
             self.assertIn(sid, model_complaints.FULL_MODELS.values())
 
@@ -42,7 +42,10 @@ class SiteModel(unittest.TestCase):
             self.assertTrue(site_model.in_poly(((x0 + x1) / 2, (z0 + z1) / 2), shape))
 
     def test_studies_keep_their_fixed_set(self):
-        self.assertEqual(set(noise_data.twins(ROOT)) - set(noise_data.studied(ROOT)), set(site_model.ids()))
+        rebuilt = {sid for sid in site_model.ids() if noise_data.study_path(ROOT, sid) != noise_data.path(ROOT, sid)}
+        self.assertEqual(rebuilt, {"marathon-granbury-tx", "xai-southaven-colonial-hills"})
+        self.assertEqual(set(noise_data.twins(ROOT)) - set(noise_data.studied(ROOT)), set(site_model.ids()) - rebuilt)
+        self.assertEqual(len(noise_data.studied(ROOT)), 20)
 
 
 if __name__ == "__main__":

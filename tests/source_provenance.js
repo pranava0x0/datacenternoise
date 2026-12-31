@@ -37,17 +37,21 @@ assert.ok(start >= 0 && end > start);
 const compare = new vm.Script(html.slice(start, end));
 const digest = require('node:crypto').createHash('sha256');
 let count = 0;
-// Sites added from complaints are checked too, but stay outside the pinned totals.
-const added = id => fs.existsSync('research/sites/' + id + '.json');
+// Sites added from complaints are checked too, but stay outside the pinned totals. Two rebuilt sites are pinned on
+// the original results that the published studies used.
+const original = id => 'research/study-data/noise-' + id + '.js';
+const added = id => fs.existsSync('research/sites/' + id + '.json') && !fs.existsSync(original(id));
 for (const file of fs.readdirSync('data').filter(f => /^noise-.*\.js$/.test(f) &&
     !['noise-cases.js', 'noise-national.js'].includes(f)).sort()) {
   vm.runInContext(read('data/' + file), ctx);
   const n = ctx.window.NOISE;
-  const levels = Object.entries(n.kinds).map(([id, k]) => [id, k.std, k.quiet, k.parts]);
-  const ids = ['modes', 'variants', 'mitigations', 'layouts'].map(key => n[key].map(v => v.id));
   if (!added(n.twin)) {
-    digest.update(JSON.stringify([n.twin, levels, ids, n.results]));
-    count += Object.keys(n.results).length;
+    let pinned = n;
+    if (fs.existsSync(original(n.twin))) { const o = {window:{}}; vm.runInNewContext(read(original(n.twin)), o); pinned = o.window.NOISE; }
+    const std = Object.entries(pinned.kinds).map(([id, k]) => [id, k.std, k.quiet, k.parts]);
+    const keys = ['modes', 'variants', 'mitigations', 'layouts'].map(key => pinned[key].map(v => v.id));
+    digest.update(JSON.stringify([pinned.twin, std, keys, pinned.results]));
+    count += Object.keys(pinned.results).length;
   }
   assert.equal(n.kinds.xfmr.confidence, 'estimate');
   for (const [i, expected] of [60, 60, 56].entries()) {

@@ -22,7 +22,7 @@ const {groundPairs, groundStudy} = Function('$','Q','fmtDist',defs+'return {grou
 const table = el('ground-matrix'), choice = el('ground-compare'), rows = [];
 let tested = false;
 for(const tid of JSON.parse(fs.readFileSync(0,'utf8'))) {
-  const raw = fs.readFileSync('data/noise-'+tid+'.js','utf8');
+  const raw = fs.readFileSync((fs.existsSync('research/study-data/noise-'+tid+'.js') ? 'research/study-data' : 'data')+'/noise-'+tid+'.js','utf8');
   const data = JSON.parse(raw.slice(raw.indexOf('=')+1).trim().slice(0,-1));
   const view = groundStudy(data);
   assert.equal(choice.value, 'iso');
@@ -95,7 +95,7 @@ class GroundSensitivity(unittest.TestCase):
             self.assertLessEqual(b-20,h)
 
         for tid in ids:
-            raw = Path(noise_data.path(ROOT, tid)).read_text()
+            raw = Path(noise_data.study_path(ROOT, tid)).read_text()
             n = json.loads(raw.removeprefix(noise_data.PREFIX).strip().removesuffix(';'))
             for mode in n['modes']:
                 m = mode['id']

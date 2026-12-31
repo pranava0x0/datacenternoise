@@ -1,0 +1,886 @@
+{
+ "note": "Aerial photos shown under each noise map. lat and lon are the model origin. A person chose each date and wrote what the photo shows.",
+ "sites": {
+  "aws-new-carlisle-in": {
+   "lat": 41.67862,
+   "lon": -86.47267,
+   "photos": [
+    {
+     "date": "2022-06-16",
+     "stage": "before",
+     "note": "Farm fields.",
+     "camera_m": 0.6,
+     "pixel_m": 3.65,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-09-01",
+     "stage": "running",
+     "note": "Buildings finished at the north and south ends. Work continues between them.",
+     "camera_m": 0.6,
+     "pixel_m": 2.19,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -86.4888589,
+    41.6600747,
+    -86.4553265,
+    41.699445
+   ],
+   "close": [
+    -86.4826046,
+    41.6647789,
+    -86.4618566,
+    41.6945062
+   ],
+   "close_m": [
+    1725.1,
+    3286.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The finished buildings match. Unit positions are assumed, and some buildings were still going up."
+   }
+  },
+  "aws-salem-township-pa": {
+   "lat": 41.08373,
+   "lon": -76.14759,
+   "photos": [
+    {
+     "date": "2019-08-05",
+     "stage": "before",
+     "note": "Farm fields.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2022-06-15",
+     "stage": "building",
+     "note": "The building shell is up. No cooling equipment is visible yet.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -76.1518804,
+    41.0771894,
+    -76.1346948,
+    41.0908677
+   ],
+   "close": [
+    -76.1456831,
+    41.0818936,
+    -76.1410583,
+    41.0860826
+   ],
+   "close_m": [
+    388.1,
+    463.1
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "The building shell matches. Equipment positions are assumed because none was visible yet."
+   }
+  },
+  "aws-wilmington-oh": {
+   "lat": 39.4215,
+   "lon": -83.852,
+   "photos": [
+    {
+     "date": "2025-07-03",
+     "stage": "before",
+     "note": "Farm fields, before any work.",
+     "camera_m": 0.6,
+     "pixel_m": 1.83,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -83.862931,
+    39.4157102,
+    -83.8315335,
+    39.4309084
+   ],
+   "close": [
+    -83.8568841,
+    39.4204144,
+    -83.837696,
+    39.4260238
+   ],
+   "close_m": [
+    1650.1,
+    620.1
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "Equipment positions come from plans. The photo was taken before work began."
+   }
+  },
+  "cyrusone-aurora-il": {
+   "lat": 41.79716,
+   "lon": -88.24369,
+   "photos": [
+    {
+     "date": "2014-06-13",
+     "stage": "before",
+     "note": "The first building, with fields to the west.",
+     "camera_m": 1.0,
+     "pixel_m": 1.0,
+     "covered": 1.0
+    },
+    {
+     "date": "2017-07-02",
+     "stage": "building",
+     "note": "The second building going up.",
+     "camera_m": 1.0,
+     "pixel_m": 1.0,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-09-14",
+     "stage": "running",
+     "note": "Three buildings. The newest, to the west, has equipment on both sides.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -88.2551372,
+    41.7890634,
+    -88.2348576,
+    41.8032121
+   ],
+   "close": [
+    -88.2488713,
+    41.7937676,
+    -88.2412191,
+    41.7984723
+   ],
+   "close_m": [
+    635.1,
+    520.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The buildings match. Unit positions are assumed."
+   }
+  },
+  "cyrusone-chandler-az": {
+   "lat": 33.26897,
+   "lon": -111.88198,
+   "photos": [
+    {
+     "date": "2015-06-01",
+     "stage": "before",
+     "note": "Two early buildings. The rest is bare ground.",
+     "camera_m": 1.0,
+     "pixel_m": 1.0,
+     "covered": 1.0
+    },
+    {
+     "date": "2017-06-02",
+     "stage": "building",
+     "note": "Three more buildings going up.",
+     "camera_m": 0.6,
+     "pixel_m": 0.81,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-06-07",
+     "stage": "running",
+     "note": "The full campus, with cooling on roofs and in yards.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -111.8898768,
+    33.2603306,
+    -111.8741691,
+    33.2778627
+   ],
+   "close": [
+    -111.88429,
+    33.2650348,
+    -111.8797768,
+    33.2730867
+   ],
+   "close_m": [
+    420.1,
+    890.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The buildings match, but the model puts cooling units on only three roofs. The photo shows rows of units beside nearly every building, so the model may read low."
+   }
+  },
+  "dataone-vineland": {
+   "lat": 39.42746,
+   "lon": -75.01693,
+   "photos": [
+    {
+     "date": "2023-08-20",
+     "stage": "before",
+     "note": "Farm fields and a ball field.",
+     "camera_m": 0.3,
+     "pixel_m": 0.51,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-08-04",
+     "stage": "building",
+     "note": "The building shell is up. No equipment yard is visible yet.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": -39.0,
+   "bbox": [
+    -75.0279816,
+    39.4187594,
+    -75.0056123,
+    39.4362724
+   ],
+   "close": [
+    -75.0194761,
+    39.4254323,
+    -75.0142585,
+    39.4296073
+   ],
+   "close_m": [
+    448.6,
+    461.5
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "Equipment positions come from plans. The photo was taken before the equipment yards were built."
+   }
+  },
+  "dowagiac-mi": {
+   "lat": 41.9932,
+   "lon": -86.09877,
+   "photos": [
+    {
+     "date": "2020-07-01",
+     "stage": "before",
+     "note": "The old factory.",
+     "camera_m": 0.6,
+     "pixel_m": 0.64,
+     "covered": 1.0
+    },
+    {
+     "date": "2022-09-01",
+     "stage": "building",
+     "note": "New roof units and an electrical yard on the north side. The photo is hazy.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-07-27",
+     "stage": "running",
+     "note": "Equipment is lined up along the west wall and faces homes.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -86.1072307,
+    41.9856733,
+    -86.0896325,
+    42.0002925
+   ],
+   "close": [
+    -86.1009456,
+    41.9903775,
+    -86.0959893,
+    41.9955798
+   ],
+   "close_m": [
+    410.1,
+    575.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The photo shows about seven large units along the west wall, facing homes. The model spreads 36 units over the roof, so it may read low to the west."
+   }
+  },
+  "great-oak-aws-manassas": {
+   "lat": 38.73541,
+   "lon": -77.50553,
+   "photos": [
+    {
+     "date": "2018-11-11",
+     "stage": "before",
+     "note": "Cleared ground and woods. No buildings yet.",
+     "camera_m": 0.6,
+     "pixel_m": 0.92,
+     "covered": 1.0
+    },
+    {
+     "date": "2021-09-03",
+     "stage": "building",
+     "note": "Two buildings are finished and a third is going up.",
+     "camera_m": 0.6,
+     "pixel_m": 0.75,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-06-23",
+     "stage": "running",
+     "note": "Four buildings with equipment in the yards between them. A longer building next door is being finished to the north.",
+     "camera_m": 0.3,
+     "pixel_m": 0.55,
+     "covered": 1.0
+    }
+   ],
+   "rot": 40.3,
+   "bbox": [
+    -77.5186532,
+    38.7254247,
+    -77.4920659,
+    38.7463103
+   ],
+   "close": [
+    -77.5101164,
+    38.7320551,
+    -77.5005761,
+    38.7395442
+   ],
+   "close_m": [
+    828.4,
+    827.9
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The four buildings match. The photo shows equipment in the yards between them, while the model spreads generators around the building edges. The longer building to the north blocks sound in the model, but its own equipment is not modeled."
+   }
+  },
+  "marathon-granbury-tx": {
+   "lat": 32.33768,
+   "lon": -97.73461,
+   "photos": [
+    {
+     "date": "2020-10-01",
+     "stage": "before",
+     "note": "An empty field beside the gas power plant.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2022-07-06",
+     "stage": "building",
+     "note": "Mining containers set in rows. The sound wall is not built yet.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-07-16",
+     "stage": "running",
+     "note": "The same rows, with a sound wall along the east side.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -97.7388097,
+    32.3347851,
+    -97.7227021,
+    32.3490334
+   ],
+   "close": [
+    -97.733281,
+    32.3394893,
+    -97.7283903,
+    32.3441935
+   ],
+   "close_m": [
+    460.0,
+    520.0
+   ],
+   "fit": {
+    "match": "good",
+    "note": "Containers are counted and placed from this photo. About 50 more in a yard to the west look stored and are left out."
+   }
+  },
+  "martin-santa-clara-ca": {
+   "lat": 37.367525,
+   "lon": -121.94644,
+   "photos": [
+    {
+     "date": "2024-05-29",
+     "stage": "before",
+     "note": "The industrial yard the project would replace.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -121.9584776,
+    37.3573658,
+    -121.9343572,
+    37.3778651
+   ],
+   "close": [
+    -121.9480789,
+    37.3656886,
+    -121.9447768,
+    37.3693537
+   ],
+   "close_m": [
+    292.1,
+    405.1
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "Equipment positions come from plans. The photo shows the site as it was."
+   }
+  },
+  "related-oracle-saline-mi": {
+   "lat": 42.1239,
+   "lon": -83.8821,
+   "photos": [
+    {
+     "date": "2024-10-03",
+     "stage": "before",
+     "note": "Farm fields, before any work.",
+     "camera_m": 0.6,
+     "pixel_m": 1.47,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -83.8978451,
+    42.1123205,
+    -83.8701338,
+    42.133815
+   ],
+   "close": [
+    -83.891547,
+    42.1170247,
+    -83.8766491,
+    42.1289666
+   ],
+   "close_m": [
+    1230.1,
+    1320.1
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "Equipment positions come from plans. The photo was taken before work began."
+   }
+  },
+  "stargate-abilene-tx": {
+   "lat": 32.5013,
+   "lon": -99.7859,
+   "photos": [
+    {
+     "date": "2022-07-26",
+     "stage": "before",
+     "note": "Ranch land with a small substation.",
+     "camera_m": 0.6,
+     "pixel_m": 2.38,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-09-30",
+     "stage": "building",
+     "note": "The first buildings going up in the northeast corner.",
+     "camera_m": 0.6,
+     "pixel_m": 1.95,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -99.8028356,
+    32.490218,
+    -99.7689005,
+    32.5124453
+   ],
+   "close": [
+    -99.7972969,
+    32.4949222,
+    -99.7745024,
+    32.5076874
+   ],
+   "close_m": [
+    2140.1,
+    1411.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The first buildings match. The rest were not built yet, so their positions come from plans. The ten gas turbines stand just outside this photo."
+   }
+  },
+  "vantage-va2": {
+   "lat": 38.99795,
+   "lon": -77.43023,
+   "photos": [
+    {
+     "date": "2021-09-03",
+     "stage": "before",
+     "note": "Woods and a parking lot.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2023-10-11",
+     "stage": "building",
+     "note": "Steel frame going up.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-08-10",
+     "stage": "running",
+     "note": "Finished building with rooftop cooling rows, and generators along two sides.",
+     "camera_m": 0.3,
+     "pixel_m": 0.33,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -77.4386101,
+    38.9911651,
+    -77.4206478,
+    39.0044635
+   ],
+   "close": [
+    -77.4325995,
+    38.9958693,
+    -77.4268195,
+    38.9996875
+   ],
+   "close_m": [
+    500.1,
+    422.1
+   ],
+   "fit": {
+    "match": "good",
+    "note": "Rooftop cooling and generators line up closely, but unit positions are approximate."
+   }
+  },
+  "xai-southaven-colonial-hills": {
+   "lat": 34.98893,
+   "lon": -90.04057,
+   "photos": [
+    {
+     "date": "2023-08-20",
+     "stage": "before",
+     "note": "Four empty gravel pads with a few small buildings. Woods to the south.",
+     "camera_m": 0.6,
+     "pixel_m": 0.88,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-08-17",
+     "stage": "building",
+     "note": "Work trucks and trailers on the pads, a new building to the northeast, and ground cleared to the south.",
+     "camera_m": 0.3,
+     "pixel_m": 0.72,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -90.0480261,
+    34.9721035,
+    -90.0301314,
+    34.9887129
+   ],
+   "close": [
+    -90.0423244,
+    34.9768077,
+    -90.0359648,
+    34.9839544
+   ],
+   "close_m": [
+    580.0,
+    790.0
+   ],
+   "fit": {
+    "match": "unseen",
+    "note": "The address and the northeast building match. No rows of turbines are visible yet, so their positions come from later reports and imagery."
+   }
+  },
+  "markley-lowell-ma": {
+   "lat": 42.62999,
+   "lon": -71.30448,
+   "photos": [
+    {
+     "date": "2014-07-12",
+     "stage": "before",
+     "note": "The old warehouse, before the cooling and generator yards.",
+     "camera_m": 1.0,
+     "pixel_m": 1.0,
+     "covered": 1.0
+    },
+    {
+     "date": "2021-10-24",
+     "stage": "building",
+     "note": "Rooftop cooling and a generator row are in on the south side. Ground is being cut on the east side.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-08-11",
+     "stage": "running",
+     "note": "New equipment rows on the north and east sides, close to homes.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -71.3127215,
+    42.6240012,
+    -71.2959699,
+    42.6369196
+   ],
+   "close": [
+    -71.3063725,
+    42.6287054,
+    -71.3023677,
+    42.6322064
+   ],
+   "close_m": [
+    328.0,
+    387.0
+   ],
+   "fit": {
+    "match": "good",
+    "note": "Rooftop cooling and the generator yards line up with the photo."
+   }
+  },
+  "digihost-north-tonawanda-ny": {
+   "lat": 43.04834,
+   "lon": -78.85371,
+   "photos": [
+    {
+     "date": "2019-10-05",
+     "stage": "before",
+     "note": "The gas power plant alone, with lawn beside the road.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2021-09-02",
+     "stage": "building",
+     "note": "Pads being laid on the lawn.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-05-31",
+     "stage": "running",
+     "note": "Rows of mining containers between the plant and the road.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -78.8620689,
+    43.0425864,
+    -78.8434826,
+    43.0544916
+   ],
+   "close": [
+    -78.8556768,
+    43.0472906,
+    -78.8499977,
+    43.0497513
+   ],
+   "close_m": [
+    462.0,
+    272.0
+   ],
+   "fit": {
+    "match": "good",
+    "note": "The container rows line up with the photo."
+   }
+  },
+  "aligned-west-jordan-ut": {
+   "lat": 40.5861,
+   "lon": -111.96973,
+   "photos": [
+    {
+     "date": "2018-08-28",
+     "stage": "before",
+     "note": "The first building, with an empty field to the south.",
+     "camera_m": 0.6,
+     "pixel_m": 0.92,
+     "covered": 1.0
+    },
+    {
+     "date": "2021-11-05",
+     "stage": "building",
+     "note": "A second building is up. Ground is cleared for the third.",
+     "camera_m": 0.6,
+     "pixel_m": 0.75,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-07-07",
+     "stage": "running",
+     "note": "The three buildings have cooling on roofs and in yards.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": 0,
+   "bbox": [
+    -111.9784241,
+    40.5752261,
+    -111.9605272,
+    40.5921431
+   ],
+   "close": [
+    -111.9722732,
+    40.5799303,
+    -111.9667728,
+    40.5873846
+   ],
+   "close_m": [
+    465.0,
+    824.0
+   ],
+   "fit": {
+    "match": "good",
+    "note": "Rooftop cooling and yard equipment line up with the photo."
+   }
+  },
+  "compass-leesburg-va": {
+   "lat": 39.0431,
+   "lon": -77.53909,
+   "photos": [
+    {
+     "date": "2016-07-11",
+     "stage": "before",
+     "note": "Pasture and woods.",
+     "camera_m": 1.0,
+     "pixel_m": 1.0,
+     "covered": 1.0
+    },
+    {
+     "date": "2018-11-11",
+     "stage": "building",
+     "note": "The site graded.",
+     "camera_m": 0.6,
+     "pixel_m": 0.71,
+     "covered": 1.0
+    },
+    {
+     "date": "2025-08-10",
+     "stage": "running",
+     "note": "Four finished buildings with equipment yards. A fifth, larger one is nearly done.",
+     "camera_m": 0.3,
+     "pixel_m": 0.52,
+     "covered": 1.0
+    }
+   ],
+   "rot": 34.7,
+   "bbox": [
+    -77.5522735,
+    39.0328241,
+    -77.5272027,
+    39.0530921
+   ],
+   "close": [
+    -77.5438523,
+    39.0393696,
+    -77.5355998,
+    39.0464716
+   ],
+   "close_m": [
+    713.5,
+    785.1
+   ],
+   "fit": {
+    "match": "good",
+    "note": "The four finished buildings match. The fifth, nearly done in this photo, is not in the model."
+   }
+  },
+  "us-bitcoin-niagara-falls-ny": {
+   "lat": 43.0821,
+   "lon": -79.03082,
+   "photos": [
+    {
+     "date": "2019-08-03",
+     "stage": "before",
+     "note": "The closed power plant.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2021-10-19",
+     "stage": "building",
+     "note": "Part of the plant is gone and the first containers are in.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    },
+    {
+     "date": "2024-05-31",
+     "stage": "running",
+     "note": "Mining containers in the cleared yard.",
+     "camera_m": 0.6,
+     "pixel_m": 0.6,
+     "covered": 1.0
+    }
+   ],
+   "rot": -6.5,
+   "bbox": [
+    -79.0399163,
+    43.0752697,
+    -79.0217142,
+    43.0892154
+   ],
+   "close": [
+    -79.0328378,
+    43.0804865,
+    -79.0289291,
+    43.0839254
+   ],
+   "close_m": [
+    317.8,
+    380.1
+   ],
+   "fit": {
+    "match": "partial",
+    "note": "The 18 northern containers show in the photo. The 8 to the south do not, so they may have been added later or removed."
+   }
+  }
+ }
+}
