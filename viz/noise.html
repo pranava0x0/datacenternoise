@@ -876,11 +876,11 @@ const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? '
 const setbackText = d => d === 0 ? 'No samples above' : fmtDist(d);
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
-const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Benchmark line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
+const LAYERS = [['sat', 'Photo'], ['noise', 'Noise colours'], ['contour', 'Benchmark line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
 const AIR = window.SITE_IMAGERY?.sites[TWIN_ID], LAST = AIR?.photos[AIR.photos.length - 1];
 // Pictures for under the noise colors: satellite frames supplied at publication, and the sharper aerial photo.
-const SHOTS = (window.SAT?.[TWIN_ID]?.frames || []).map(f => ({ ...window.SAT[TWIN_ID], ...f, label: f.date + ' satellite', credit: 'Sentinel-2, ' + (window.SAT[TWIN_ID].res_m || 10) + ' m pixels. ' + window.SAT[TWIN_ID].attribution }));
+const SHOTS = (window.SAT?.[TWIN_ID]?.frames || []).map(f => ({ ...window.SAT[TWIN_ID], ...f, label: f.date + ' satellite', credit: 'Sentinel-2 satellite context, ' + (window.SAT[TWIN_ID].res_m || 10) + ' m pixels. ' + window.SAT[TWIN_ID].attribution }));
 if (AIR) { const shot = { ...AIR, image: AIR.map, date: LAST.date, label: LAST.date + ' aerial (sharper)', credit: window.SITE_IMAGERY.credit + (LAST.stage === 'running' ? '' : ' Taken before the site was finished.') };
   LAST.stage === 'running' ? SHOTS.push(shot) : SHOTS.unshift(shot); }
 if (Q.get('layers')) {
@@ -1895,7 +1895,7 @@ function main() {
     ml.innerHTML = '<b>Layers</b> ' + LAYERS.filter(([key]) => key !== 'sat' || SAT).map(([key, lb]) => '<label><input type="checkbox" data-l="' + key + '"' + (LAY[key] ? ' checked' : '') + '> ' + lb + '</label>').join('')
       + (SAT ? ' <label>Imagery <select id="satdate">' + SHOTS.map((fr, i) => '<option value="' + i + '"' + (i === SHOTS.length - 1 ? ' selected' : '') + '>' + fr.label + '</option>').join('') + '</select></label>'
         + ' <label>Noise over imagery <input id="sata" type="range" min="0" max="100" value="' + Math.round(SATA * 100) + '" style="width:90px" aria-label="Noise colour opacity over imagery"></label>'
-        + '<span style="flex-basis:100%;color:var(--mute)">' + [...new Set(SHOTS.map(x => esc(x.credit)))].join(' ') + ' Placed from the site origin, so expect small offsets.</span>' : '');
+        + '<span style="flex-basis:100%;color:var(--mute)">' + [...new Set(SHOTS.map(x => esc(x.credit)))].join(' ') + ' Alignment can vary.</span>' : '');
     ml.onchange = e => { const t = e.target; if (t.dataset.l) LAY[t.dataset.l] = t.checked; if (t.id === 'satdate') SATF = +t.value; if (t.id === 'sata') SATA = t.value / 100; draw(); };
     ml.oninput = e => { if (e.target.id === 'sata') { SATA = e.target.value / 100; draw(); } }; }
   $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); }); draw(); };
