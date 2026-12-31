@@ -279,6 +279,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   .maphead {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
   .maphead h2 {margin:0 auto 0 0;font-size:16px}
   .maphead .seg[hidden] {display:none !important} .maphead .seg {margin:0} .maphead .seg button {min-height:40px;font-size:13px;font-weight:600}
+  #equipment-evidence p {margin:6px 0 0}
+  #equipment-evidence a, #equipment-evidence button {min-height:44px;display:inline-flex;align-items:center;margin-right:12px}
+  #download-equipment {font:inherit;font-weight:600;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;cursor:pointer}
   .sidetabs {display:flex;border-bottom:1px solid var(--line);margin-bottom:10px}
   .sidetabs button {flex:1;font:inherit;font-weight:600;min-height:44px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer}
   .sidetabs button[aria-selected=true] {color:var(--ink);border-color:var(--good)}
@@ -312,6 +315,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #option-info summary {cursor:pointer;color:var(--accent);padding:10px 0;min-height:44px}
   .local-actions {display:flex;flex-wrap:wrap;align-items:center;gap:0 15px;margin:0 0 8px;font-size:13px}
   .local-actions :is(button,a) {min-height:44px;display:inline-flex;align-items:center}
+  #equipment-link[hidden] {display:none}
   #copy-status:empty {display:none}
   .local-actions button,#alternatives [data-reset] {background:#12594f;color:white;font:inherit;font-weight:600;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
   #evcard {margin:5px 0 10px}
@@ -390,10 +394,10 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <div class="resident-lead">
       <div id="local-level" aria-live="polite"></div>
       <div id="local-source"></div>
-      <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Distances</a><span id="copy-status" role="status"></span></div>
+      <div class="local-actions"><button id="local-share" aria-label="Copy scenario link" type="button">Copy link</button><a href="#study-editor">Edit scenario</a><a href="#map-study">Distances</a><a id="equipment-link" href="#equipment-evidence" hidden>Equipment evidence</a><span id="copy-status" role="status"></span></div>
     </div>
     <div class="card" id="mapcard">
-      <div class="maphead"><h2>Noise map</h2><div class="seg" id="mapkind" role="group" aria-label="Map or photos" hidden><button type="button" data-k="map" aria-pressed="true" class="on">Map</button><button type="button" data-k="photos" aria-pressed="false">Aerial photos</button></div><div class="seg" id="quickmode" role="group" aria-label="What is running"></div><div class="seg" id="mapview" role="group" aria-label="Map colors"><button data-v="safe" class="on">Above benchmark</button><button data-v="bands">Sound level</button></div></div>
+      <div class="maphead"><h2>Noise map</h2><div class="seg" id="mapkind" role="group" aria-label="Map or photos" hidden><button type="button" data-k="map" aria-pressed="true" class="on">Map</button><button type="button" data-k="photos" aria-pressed="false">Aerial photos</button></div><div class="seg" id="quickmode" role="group" aria-label="What is running"></div><div class="seg" id="mapview" role="group" aria-label="Map colors"><button type="button" data-v="safe" class="on" aria-pressed="true">Above benchmark</button><button type="button" data-v="bands" aria-pressed="false">Sound level</button></div></div>
       <div id="photos" hidden>
         <div class="seg" id="stages" role="group" aria-label="Stage of construction"></div>
         <figure><div class="shot"><img id="shot" alt=""><svg id="marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="marktags"></div></div>
@@ -403,6 +407,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
       <div id="mapbody">
       <div style="position:relative"><canvas id="map" width="1100" height="1020"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="legend" id="legend"></div>
+      <details class="settings" id="equipment-evidence" hidden><summary>Equipment and aerial evidence</summary><div id="equipment-imagery" class="small"></div></details>
       <details class="settings" id="map-settings"><summary>Map layers &amp; imagery</summary><div id="maplayers" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0"></div></details>
       <div class="note">Map features where used · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>). Building outlines may also come from <a href="https://github.com/microsoft/GlobalMLBuildingFootprints#license">Microsoft Global ML Building Footprints</a>. A footprint alone cannot establish residential use.</div>
       <div class="note">Tap or hover over anything. Axes: metres from the fence. The black line marks the chosen benchmark.</div>
@@ -871,7 +876,7 @@ const fmtDist = dd => dd === null ? 'n/a' : dd === Infinity ? (UNIT === 'ft' ? '
 const setbackText = d => d === 0 ? 'No samples above' : fmtDist(d);
 const fmtDistDelta = dlt => UNIT === 'ft' ? Math.round(Math.abs(dlt) * 3.28084).toLocaleString('en-US') + ' ft' : Math.abs(dlt) + ' m';
 // map layers: which overlays to draw, and the dated satellite frame under them (real sites only)
-const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Limit line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
+const LAYERS = [['sat', 'Satellite'], ['noise', 'Noise colours'], ['contour', 'Benchmark line'], ['context', 'Roads and woods'], ['plant', 'Buildings and walls'], ['sources', 'Noise sources'], ['homes', 'Homes'], ['points', 'Listening points']];
 const LAY = Object.fromEntries(LAYERS.map(([k]) => [k, true])); let SATF = -1, SATA = 0.55; const SATIMG = {};
 const AIR = window.SITE_IMAGERY?.sites[TWIN_ID], LAST = AIR?.photos[AIR.photos.length - 1];
 // Pictures for under the noise colors: satellite frames supplied at publication, and the sharper aerial photo.
@@ -1556,7 +1561,7 @@ function main() {
   function renderRules(R) {
     const area = window.NOISE_PAGES?.areas.areas.find(a => a.twins?.includes(TWIN_ID));
     const homes = R.homes || [], far = L => { const d = ['W', 'E', 'N', 'S'].map(k => sampleSetback(R.profiles?.[k], N.profile_d, L)); return d.some(x => x === null) ? null : Math.max(...d); };
-    $('rulecard').innerHTML = '<table><tr><th>If the limit is</th>' + (homes.length ? '<th>Modeled homes over it</th>' : '') + '<th>Distance needed</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L).length;
+    $('rulecard').innerHTML = '<table><tr><th>Benchmark</th>' + (homes.length ? '<th>Modeled homes above</th>' : '') + '<th>Modeled setback</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L).length;
       return '<tr><td>' + L + ' dB(A)</td>' + (homes.length ? '<td' + (n ? ' class="over"' : '') + '>' + n + ' of ' + homes.length + '</td>' : '') + '<td>' + setbackText(far(L)) + '</td></tr>'; }).join('') + '</table>'
       + '<p class="small" style="margin-top:8px">Distance past the modeled fence on the loudest side, for the scenario on the map.</p>'
       + (area ? '<p><b>' + esc(area.place) + ': ' + esc(area.headline) + '.</b> ' + esc(area.why) + '</p>' : N.ordinance?.text ? '<p><b>Local rule.</b> ' + esc(N.ordinance.text) + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'Source') : '') + '</p>' : '')
@@ -1648,7 +1653,8 @@ function main() {
     if (LAY.context) (N.roads || []).forEach(rd => { c.beginPath(); rd.pts.forEach((q, i) => i ? c.lineTo(X(q[0]), Z(q[1])) : c.moveTo(X(q[0]), Z(q[1]))); c.strokeStyle = 'rgba(70,74,80,.75)'; c.lineWidth = Math.max(1.5, ({ motorway: 20, trunk: 16, primary: 13, secondary: 10, tertiary: 8 }[rd.kind] || 5) * k); c.stroke(); });
     // real homes (twins built on a real site): coloured by the chosen level
     window.HOMEPTS = (N.homes || []).map((hm, i) => ({ ...hm, lv: (R.homes || [])[i] }));
-    if (LAY.homes) window.HOMEPTS.forEach(hm => { const px = X(hm.x), pz = Z(hm.z), q = Math.max(9, 10 * k) * UI; c.fillStyle = hm.lv == null ? '#999' : hm.lv <= LIM ? '#2e7d32' : hm.lv <= LIM + 5 ? '#ef8f00' : '#c62828'; c.strokeStyle = '#fff'; c.lineWidth = 1; c.fillRect(px - q / 2, pz - q / 2, q, q); c.strokeRect(px - q / 2, pz - q / 2, q, q); });
+    const homeDot = Math.max(cv.getBoundingClientRect().width < 500 ? 4 : 9, 10 * k) * UI;
+    if (LAY.homes) window.HOMEPTS.forEach(hm => { const px = X(hm.x), pz = Z(hm.z); c.fillStyle = hm.lv == null ? '#999' : hm.lv <= LIM ? '#2e7d32' : hm.lv <= LIM + 5 ? '#ef8f00' : '#c62828'; c.strokeStyle = '#fff'; c.lineWidth = 1; c.fillRect(px - homeDot / 2, pz - homeDot / 2, homeDot, homeDot); c.strokeRect(px - homeDot / 2, pz - homeDot / 2, homeDot, homeDot); });
     // distance axes: metres from the fence, along the bottom (west to east) and the left edge (south to north)
     { const f = N.site.fence, span = G.nx * G.cell, step = span > 1400 ? 200 : 100, ax = 22 * UI;
       c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(0, cv.height - ax, cv.width, ax); c.fillRect(0, 0, 58 * UI, cv.height);
@@ -1865,6 +1871,26 @@ function main() {
     const px = (e.clientX - b.left), py = (e.clientY - b.top); t.style.left = Math.min(px + 14, b.width - 290) + 'px'; t.style.top = (py + 14) + 'px'; }
   $('map').addEventListener('mousemove', hover);
   $('map').addEventListener('mouseleave', () => $('tip').hidden = true);
+  { const review = N.imagery_review;
+    if (review) {
+      const equipment = review.overlay.features.filter(f => f.geometry.type === 'Point');
+      const interpolated = equipment.filter(f => f.properties.position_method === 'interpolated model input').length;
+      const sources = review.citations.map(s => [s.provider, s.acquired, s.native_resolution_m && s.native_resolution_m + ' m native pixels'].filter(Boolean).join(' · '));
+      const panel = $('equipment-imagery');
+      panel.innerHTML = '<p>' + esc(sources.join(' / ')) + '</p><p>' + esc(review.note) + '</p>'
+        + '<p>' + equipment.length + ' equipment positions in the original layout (' + interpolated + ' interpolated along rows). ' + esc(review.placed_from || 'The original image used to place equipment has no recorded capture date.') + '</p>'
+        + link(review.viewer_url, 'Open archived aerial imagery') + link(review.metadata_url, 'View imagery citations')
+        + '<button id="download-equipment" type="button">Download equipment GeoJSON</button>';
+      $('download-equipment').onclick = () => {
+        const href = URL.createObjectURL(new Blob([JSON.stringify(review.overlay)], {type: 'application/geo+json'}));
+        const a = document.createElement('a');
+        a.href = href; a.download = TWIN_ID + '-equipment.geojson';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 1000);
+      };
+      $('equipment-evidence').hidden = false;
+      $('equipment-link').hidden = false;
+      $('equipment-link').onclick = () => { $('mapkind').querySelector('[data-k=map]').click(); $('equipment-evidence').open = true; };
+    } }
   { const SAT = SHOTS.length, ml = $('maplayers');
     ml.innerHTML = '<b>Layers</b> ' + LAYERS.filter(([key]) => key !== 'sat' || SAT).map(([key, lb]) => '<label><input type="checkbox" data-l="' + key + '"' + (LAY[key] ? ' checked' : '') + '> ' + lb + '</label>').join('')
       + (SAT ? ' <label>Imagery <select id="satdate">' + SHOTS.map((fr, i) => '<option value="' + i + '"' + (i === SHOTS.length - 1 ? ' selected' : '') + '>' + fr.label + '</option>').join('') + '</select></label>'
@@ -1872,7 +1898,7 @@ function main() {
         + '<span style="flex-basis:100%;color:var(--mute)">' + [...new Set(SHOTS.map(x => esc(x.credit)))].join(' ') + ' Placed from the site origin, so expect small offsets.</span>' : '');
     ml.onchange = e => { const t = e.target; if (t.dataset.l) LAY[t.dataset.l] = t.checked; if (t.id === 'satdate') SATF = +t.value; if (t.id === 'sata') SATA = t.value / 100; draw(); };
     ml.oninput = e => { if (e.target.id === 'sata') { SATA = e.target.value / 100; draw(); } }; }
-  $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => x.classList.toggle('on', x === bt)); draw(); };
+  $('mapview').onclick = e => { const bt = e.target.closest('button'); if (!bt) return; VIEW = bt.dataset.v; document.querySelectorAll('#mapview button').forEach(x => { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt); }); draw(); };
   function methodsTable() {
     const m = $('mode').value, L_RAW = +$('lim').value, PEN = $('tonal').checked ? 5 : 0, L = L_RAW - PEN, SD2 = ['W', 'E', 'N', 'S'];
     const live = k => { const r = N.results[m + '|base' + (k === 'iso' ? '' : '@' + k)]; if (!r) return ['', ''];

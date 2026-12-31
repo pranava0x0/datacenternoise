@@ -70,9 +70,9 @@ class SourceProvenance(unittest.TestCase):
                     self.assertTrue(math.isfinite(result['homes'][index]))
                     self.assertEqual(len(result['home_kinds']), min(3, len(distances)))
                 if tid == 'xai-southaven-colonial-hills':
-                    self.assertEqual((round(distances[0]), round(d)), (165, 59))
-                    base = data['results']['gas_turbine|base']
-                    self.assertEqual(base['home_kinds'][index]['gas_turbine'], 69.8)
+                    self.assertEqual((round(distances[0]), round(d)), (476, 382))
+                    base = data['results']['grid|base']
+                    self.assertEqual(base['home_kinds'][index]['chiller'], 46.2)
             if tid == 'cyrusone-chandler-az':
                 row = next(r for r in data['config'] if 'chillers' in r['element'])
                 self.assertEqual((row['count'], row['basis']), (24, 'reported'))
@@ -106,7 +106,7 @@ class SourceProvenance(unittest.TestCase):
             digest.update((tid + '\0' + raw + '\n').encode())
             count += len(json.loads(raw))
         self.assertEqual((count, generic, labeled), (4904, 19, 7))
-        self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1,
+        self.assertEqual(changed_point, {'xai-southaven-colonial-hills': 1, 'marathon-granbury-tx': 1,
                                          'dowagiac-mi': 5, 'great-oak-aws-manassas': 4})
         self.assertEqual(digest.hexdigest(), '48b430d22bcdcbf08f293d2dd50893dcf50b28b9fce19fada9a805eca375704f')
 

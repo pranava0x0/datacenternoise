@@ -6,7 +6,7 @@ and the settings used in twins/<id>/noise.json.
     python3 tools/site_model.py run <id> [...]      checks, then runs tools/noise.py on the site
     python3 tools/site_model.py text <id> [...]     same, but keeps the saved levels: for changes to wording only
 
-research/sites/<id>.json is written by hand from public records and dated aerial imagery. Every number names its basis.
+research/sites/<id>.json uses public records and aerial imagery. The inputs identify estimates and imagery acquisition gaps.
 research/sites/<id>-map.json holds homes, roads, woodland and nearby buildings from OpenStreetMap.
 
 Positions are metres east (x) and north (z) of the site's lat/lon. The model turns them by -rotation_deg so the main
@@ -14,10 +14,11 @@ building is square to the axes; the map file is already turned. Site fields:
   title, subtitle, lat, lon, rotation_deg, imagery, height_m, fence [[x, z] corners]
   buildings   [{name, poly [[x, z]], h}]           the first is the main building; others only block sound
   cooling     [{label, points [[x, z]] or from/to/count}]              units on the ground
-  roof        same, plus roof_height_m                                 units on a roof
+  roof        same; roof_height_m is the roof elevation for these units
   gens, transformers   same as cooling
   screens     [{from, to, h}]                      walls and solid fences seen in the imagery
   not_homes   [[x, z]]                             mapped buildings the imagery shows are not homes
+  imagery_review describes a dated reference image used to audit the placements; equipment rows can state position_basis
   kind_overrides, mode_labels, modes, mitigations, default_limit, ordinance, config, notes: as tools/noise.py reads them
 """
 import json
@@ -27,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from audit_site_imagery import equipment_points, site_overlay
 
 ROOT = Path(__file__).resolve().parents[1]
 SITES = ROOT / "research/sites"
@@ -80,12 +83,7 @@ def points(rows):
     """[(x, z, label)] from rows given as points or as an evenly spaced line."""
     out = []
     for r in rows:
-        if "points" in r:
-            P = r["points"]
-        else:
-            (x0, z0), (x1, z1), n = r["from"], r["to"], r["count"]
-            P = [(x0 + (x1 - x0) * i / max(1, n - 1), z0 + (z1 - z0) * i / max(1, n - 1)) for i in range(n)]
-        out += [(x, z, "%s %d" % (r["label"], i + 1)) for i, (x, z) in enumerate(P)]
+        out += [(x, z, "%s %d" % (r["label"], i + 1)) for i, (x, z) in enumerate(equipment_points(r))]
     return out
 
 
@@ -165,27 +163,29 @@ def model(S, M):
         "gas_recip": {"units": 0, "running": 0, "mw": 3.3}, "gas_turbine": {"units": 0, "running": 0, "mw": 6},
         "mode_labels": labels, "site_note": S["notes"], "rotation_deg": S.get("rotation_deg", 0.0), "kind_overrides": S.get("kind_overrides", {}),
         "woods_rects": woods, "roads": [{"kind": r["kind"], "pts": r["pts"]} for r in M["roads"] if r["kind"] in streets], "woods": [x["pts"] for x in M["woods"]],
-        "positions": {"value": "Counted and placed by eye on aerial imagery", "source": S["imagery"] + ". Inputs: research/sites/" + S["id"] + ".json"},
+        "positions": {"value": "Aerial interpretation and estimated equipment positions", "source": S["imagery"] + ". Inputs: research/sites/" + S["id"] + ".json"},
         "config": S["config"], "default_mode": S.get("default_mode", "grid"), "modes": S.get("modes"), "mitigations": S.get("mitigations"),
         "default_limit": S.get("default_limit"), "ordinance": S["ordinance"],
     }
     if S.get("no_night"):      # turbines have no cooling fans to slow at night
         cfg["no_night"] = True
     scene = {"title": S["title"], "types": [{"key": k} for k in TYPES], "groups": groups, "parts": parts}
-    return scene, cfg, {"units": units, "blds": blds, "homes": homes, "dropped": dropped, "nearby": kept, "fence": fence}
+    if S.get("imagery_review"):
+        cfg["imagery_review"] = S["imagery_review"]
+        scene["equipment_overlay"] = site_overlay(S)
+    return scene, cfg, {"units": units, "blds": blds, "homes": homes, "dropped": dropped, "nearby": kept, "fence": fence, "edge": edge}
 
 
 def problems(S, facts):
     out = []
-    F = facts["fence"]
     for kind, P in facts["units"].items():
         for x, z, label in P:
-            under = [b for b in facts["blds"] if box(b["poly"])[0] < x < box(b["poly"])[2] and box(b["poly"])[1] < z < box(b["poly"])[3]]
-            if kind == "drycooler" and not under:
-                out.append(label + " is on a roof but over no building")
-            if kind != "drycooler" and under:
-                out.append(label + " is inside a building box")
-            if not (F[0] <= x <= F[2] and F[1] <= z <= F[3]):
+            if kind == "drycooler":
+                if not any(in_poly((x, z), b["poly"]) for b in facts["blds"]):
+                    out.append(label + " is on a roof but over no building footprint")
+            elif any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in (box(b["poly"]) for b in facts["blds"])):
+                out.append(label + " is inside a modeled building box")
+            if not in_poly((x, z), facts["edge"]):
                 out.append(label + " is outside the campus edge")
     if facts["homes"] and facts["homes"][0][0] < 10:
         out.append("nearest home is %d m from the site's buildings or equipment: check it is a home" % facts["homes"][0][0])
@@ -218,12 +218,12 @@ def main(cmd, which):
             with tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp) / sid
                 (d / "out").mkdir(parents=True)
-                kept = ROOT / "twins" / sid
-                kept.mkdir(parents=True, exist_ok=True)
-                (kept / "noise.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
                 (d / "out/scene.js").write_text("window.TWIN = " + json.dumps(scene) + ";\n")
                 (d / "noise.json").write_text(json.dumps(cfg))
                 subprocess.run([sys.executable, str(ROOT / "tools/noise.py"), sid] + (["--reuse"] if cmd == "text" else []), env={**os.environ, "NOISE_TWINS": tmp}, check=True)
+                kept = ROOT / "twins" / sid
+                kept.mkdir(parents=True, exist_ok=True)
+                (kept / "noise.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n")
     return bad
 
 

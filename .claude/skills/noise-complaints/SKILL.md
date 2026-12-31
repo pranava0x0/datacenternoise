@@ -48,11 +48,11 @@ python3 tools/complaint_records.py merge <records.jsonl> ... --coverage <coverag
 
 ## 6. Build a full model
 Pick sites with a complaint, a confirmed location and homes nearby.
-1. Look at current aerial imagery. If the equipment is not visible at the published location, stop: do not guess a site.
-2. Count and place fans, generators, transformers and walls. Look for permits, noise studies and the local limit, and record which page each number came from.
-3. Write `research/sites/<id>.json` (fields are listed at the top of `tools/site_model.py`) and `<id>-map.json` with OpenStreetMap homes, roads, woodland and buildings. Every row in `config` needs a basis: known, reported, estimated or assumed. Remove mapped "homes" inside the site or in industrial areas.
+1. Follow the [equipment imagery skill](../noise-equipment-imagery/SKILL.md) to pin the frame and review equipment placements. If the site or phase cannot be located, leave the location unresolved.
+2. Reconcile apparent equipment against permits and site plans. Record the source page for equipment ratings, operating assumptions and the local criterion. Give an estimated source grouping and a visible unit count separate entries when they differ.
+3. Write `research/sites/<id>.json` (fields are listed at the top of `tools/site_model.py`) and `<id>-map.json` with OpenStreetMap homes, roads, woodland and buildings. Record the `position_basis` for equipment rows and the evidence under `imagery_review`. Every row in `config` needs a basis from `known`, `reported`, `estimated` or `assumed`. Remove mapped "homes" inside the site or in industrial areas.
 4. `python3 tools/site_model.py check <id>`, then `run <id>`. A run takes several minutes.
-5. Open `viz/noise.html?twin=<id>` and compare the map with the imagery: sources outside walls, homes in the right place, no level that looks wrong next to a building.
+5. Open `viz/noise.html?twin=<id>` and inspect the equipment and aerial evidence. Compare its GeoJSON to the archived frame and check the modeled layout and results for each affected mitigation. Present any numerical reference as a screening benchmark and keep the applicable measurement conditions with the rule.
 6. Add the site to `FULL_MODELS` in `tools/model_complaints.py` and `SITES` in `tools/noise_pages.py`.
 
 Set source levels from equipment data, never from the complaint. Sites that need a 3D equipment layout go to the digital-twin project; check its catalog and backlog first.

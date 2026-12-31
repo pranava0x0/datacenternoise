@@ -105,8 +105,8 @@ assert.equal(nearest([null, {x:Infinity,z:5}, {x:NaN,z:1}, {x:null,z:0}], box), 
 assert.equal(nearest([{x:-3,z:-4}, {x:15,z:4}], box).index, 0); // 5 m tie
 assert.equal(nearest([{x:15.3,z:4}, {x:-3,z:-4}], box).index, 1); // tie only after rounding
 assert.equal(nearest([{x:11,z:5}, {x:2,z:3}], box).distance, 0);
-assert.match(xai.nodes.homepoint.textContent, /59 m from the modeled fence.*69\.8 dB/);
-assert.match(xai.nodes.kinds.innerHTML, /70 dB\(A\)/);
+assert.match(xai.nodes.homepoint.textContent, /382 m from the modeled fence.*46\.2 dB/);
+assert.match(xai.nodes.kinds.innerHTML, /46 dB\(A\)/);
 assert.doesNotMatch(xai.nodes.kinds.innerHTML, /54 dB\(A\)/);
 for (const id of ['dowagiac-mi','great-oak-aws-manassas']) {
   const {nodes} = render(id);
@@ -271,7 +271,7 @@ for (const file of fs.readdirSync('data').filter(f => /^noise-.*\.js$/.test(f) &
     assert.match(nodes.prov.innerHTML,/109 cooling points/);
   }
 }
-assert.deepEqual([legacyRows, endpointRows, linkedRows, grouped], [53944,9808,462,14]);
+assert.deepEqual([legacyRows, endpointRows, linkedRows, grouped], [53944,9808,462,13]);
 assert.deepEqual(countDifferences, [['stargate-abilene-tx','chiller',107,109]]);
 assert.deepEqual(conflicts, [
   ['stargate-abilene-tx','diesel',115.8,111],

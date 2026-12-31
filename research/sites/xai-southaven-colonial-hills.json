@@ -60,7 +60,8 @@
     30,
     -900
    ],
-   "count": 14
+   "count": 14,
+   "position_basis": "Spread evenly along a row seen on a 10 m satellite photo from December 2026"
   },
   {
    "label": "South row turbine",
@@ -72,7 +73,8 @@
     115,
     -1240
    ],
-   "count": 14
+   "count": 14,
+   "position_basis": "Spread evenly along a row seen on a 10 m satellite photo from December 2026"
   },
   {
    "label": "Southwest row turbine",
@@ -84,7 +86,8 @@
     55,
     -1240
    ],
-   "count": 13
+   "count": 13,
+   "position_basis": "Spread evenly along a row seen on a 10 m satellite photo from December 2026"
   }
  ],
  "screens": [
@@ -205,5 +208,24 @@
    -1000.0
   ]
  ],
- "no_night": true
+ "no_night": true,
+ "imagery_review": {
+  "release": 12718,
+  "title": "World Imagery (Wayback 2026-12-17)",
+  "zoom": 19,
+  "viewer_url": "https://livingatlas.arcgis.com/wayback/#active=12718&mapCenter=-90.04057%2C34.98893%2C19",
+  "metadata_url": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?f=pjson&where=MinMapLevel+%3C%3D+19+AND+MaxMapLevel+%3E%3D+19&geometry=-90.04144719%2C34.97753141%2C-90.03684194%2C34.98323071&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJECTID%2CSRC_DATE%2CSRC_RES%2CSRC_ACC%2CSRC_DESC%2CNICE_NAME%2CNICE_DESC%2CDrawOrder&returnGeometry=false&orderByFields=DrawOrder+DESC%2COBJECTID",
+  "reviewed_on": "2026-12-30",
+  "citations": [
+   {
+    "id": 611942,
+    "provider": "Vantor",
+    "acquired": "2025-11-28",
+    "native_resolution_m": 0.5
+   }
+  ],
+  "note": "In November 2025 the modeled row positions were empty pads or cleared ground, and about 22 temporary units stood northeast of them. The modeled rows come from a December 2026 satellite photo with 10 m pixels, which cannot show single turbines. The temporary units are not in the model.",
+  "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}",
+  "placed_from": "Placed along rows seen on a satellite photo taken December 25, 2026."
+ }
 }
