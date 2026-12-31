@@ -99,7 +99,7 @@
         </section>
         <section data-view="place">
           <div class="rg-kicker">Fictional example · No site data</div>
-          <h3>Do the two numbers agree?</h3>
+          <h3>Comparing the two numbers</h3>
           <svg class="rg-plot" viewBox="0 0 316 105" aria-hidden="true">
             <path fill="#35706a" d="M0 75Q140 50 316 71V105H0Z"/>
             <path fill="#9ee8d6" d="M8 74V42H19V34H37V42H48V34H66V42H77V74Z"/>
@@ -120,7 +120,7 @@
         </section>
         <section data-view="rules">
           <div class="rg-kicker">Examples only · Check your local permit</div>
-          <h3>What does the rule count?</h3>
+          <h3>What the rule counts</h3>
           <div class="rg-switch" role="group" aria-label="Criteria examples">
             <button type="button" data-rule="hours">Hours</button>
             <button type="button" data-rule="tone">Tone</button>
@@ -398,7 +398,7 @@
     (facts?facts.heard+' complaint sites, modeling, ordinances, setbacks':'Complaints, models, ordinances and setbacks')+'</span></a>'+
     '<a href="noise-policy.html"><strong>Change the rules</strong><span>'+(pages?pages.actions.length+' policy actions with evidence':'Policy actions with evidence')+'</span></a></div>';
   host.innerHTML = (studying || chosen || !site ? paths : '') + (studying || chosen ? '<div class="short">'+finder+'</div>' :
-    '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Worried about a data center?</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>'+(site?ways:'')) +
+    '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Find a data center</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>'+(site?ways:'')) +
     '<div id="places-found"></div><div id="lookup-foot">'+(studying?'':tools+library)+
     '<details><summary>Search coverage &amp; map sources</summary><p>Search '+national.campuses.length+' US campuses, '+cases.length+' reports and '+models.size+' local models. Results use names, approximate counties and up to three nearby Census places within 20 km of each campus center. A nearby place may lie outside the county. A match does not establish exposure. Missing results mean coverage is incomplete.</p>' +
     '<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">US Census Gazetteer</a> · <a href="https://github.com/topojson/us-atlas">US Atlas</a></p></details></div>';
