@@ -203,7 +203,7 @@ def build():
     groups = [
         {"title": "What neighbors describe", "bars": [(label, ids(lambda r: re.search(p, r["summary"], re.I))) for _, label, p in THEMES]},
         {"title": "Where the noise comes from", "bars": [(label, ids(lambda r: k in r["noise_source"])) for k, label in SOURCES.items()]},
-        {"title": "Was it fixed?", "bars": [(label, ids(lambda r: r["resolved"] == k)) for k, label in OUTCOMES.items()]},
+        {"title": "Reported outcomes", "bars": [(label, ids(lambda r: r["resolved"] == k)) for k, label in OUTCOMES.items()]},
     ]
     great_oak = noise_data.load(ROOT, "great-oak-aws-manassas")["results"]["grid|base"]
     ladder = []

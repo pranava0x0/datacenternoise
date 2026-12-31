@@ -1552,18 +1552,18 @@ function main() {
     $('reportcard').innerHTML = list.map(x => '<h3>' + kind[x.class] + '</h3><p>' + esc(x.summary) + '</p><dl>'
       + '<dt>Source</dt><dd>' + x.noise_source.map(k => from[k]).join(', ') + '</dd>'
       + (x.measured ? '<dt>Reading</dt><dd>' + esc(x.measured) + '</dd>' : '') + (x.outcome ? '<dt>Outcome</dt><dd>' + esc(x.outcome) + '</dd>' : '')
-      + (x.class === 'actual' ? '<dt>Fixed?</dt><dd>' + state[x.resolved] + '</dd>' : '') + '</dl><p>'
+      + (x.class === 'actual' ? '<dt>Status</dt><dd>' + state[x.resolved] + '</dd>' : '') + '</dl><p>'
       + x.sources.map(y => link(y.url, y.publisher) + (y.status === 'verified' ? '' : ' (page not opened)')).join(', ') + '</p>').join('')
       + (list.length ? '<p class="small">A report is not a measured violation, and it did not change the modeled level.</p>'
         : '<p>' + (row ? 'Our search found no published noise complaint for this site. That does not mean there are none.' : 'This is a reference design, so it has no neighbors to report noise.') + '</p>')
       + '<a href="complaints.html">All reports by state</a>';
   }
-  function renderRules(R) {
+  function renderRules(R, penalty) {
     const area = window.NOISE_PAGES?.areas.areas.find(a => a.twins?.includes(TWIN_ID));
     const homes = R.homes || [], far = L => { const d = ['W', 'E', 'N', 'S'].map(k => sampleSetback(R.profiles?.[k], N.profile_d, L)); return d.some(x => x === null) ? null : Math.max(...d); };
-    $('rulecard').innerHTML = '<table><tr><th>Benchmark</th>' + (homes.length ? '<th>Modeled homes above</th>' : '') + '<th>Modeled setback</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L).length;
-      return '<tr><td>' + L + ' dB(A)</td>' + (homes.length ? '<td' + (n ? ' class="over"' : '') + '>' + n + ' of ' + homes.length + '</td>' : '') + '<td>' + setbackText(far(L)) + '</td></tr>'; }).join('') + '</table>'
-      + '<p class="small" style="margin-top:8px">Distance past the modeled fence on the loudest side, for the scenario on the map.</p>'
+    $('rulecard').innerHTML = '<table><tr><th>Benchmark</th>' + (homes.length ? '<th>Modeled homes above</th>' : '') + '<th>Modeled setback</th></tr>' + [45, 50, 55].map(L => { const n = homes.filter(x => x > L - penalty).length;
+      return '<tr><td>' + L + ' dB(A)</td>' + (homes.length ? '<td' + (n ? ' class="over"' : '') + '>' + n + ' of ' + homes.length + '</td>' : '') + '<td>' + setbackText(far(L - penalty)) + '</td></tr>'; }).join('') + '</table>'
+      + '<p class="small" style="margin-top:8px">Distance past the modeled fence on the loudest side, for the scenario on the map' + (penalty ? ', with the assumed +5 dB tonal adjustment' : '') + '.</p>'
       + (area ? '<p><b>' + esc(area.place) + ': ' + esc(area.headline) + '.</b> ' + esc(area.why) + '</p>' : N.ordinance?.text ? '<p><b>Local rule.</b> ' + esc(N.ordinance.text) + ' ' + (N.ordinance.url ? link(N.ordinance.url, N.ordinance.citation || 'Source') : '') + '</p>' : '')
       + '<p style="margin:0"><a href="noise-overview.html' + (area ? '?place=' + area.slug : '') + '#ordinances">' + (area ? 'See the rule and why' : 'Limits in other places') + '</a> · <a href="noise-policy.html">Changes to ask for</a></p>';
   }
@@ -1576,7 +1576,7 @@ function main() {
     if (!N.variants.some(x => x.id === curV())) { const l = $('layout').value, allm = MIT.map(x => x.id).join('+'), nOn = document.querySelectorAll('#mitig input:checked').length;
       const want = nOn * 2 >= MIT.length && allm ? allm + '+' + l : l; setV(N.variants.some(x => x.id === want) ? want : l); SNAPMSG = 'At this site a moved layout is computed on its own and with every mitigation together, so the boxes were set to the nearer of those. '; }
     const m = $('mode').value, v = curV(), R = res(m, v), geo = N.geometry[v];
-    showCommunity(m, v, R); renderRules(R);
+    showCommunity(m, v, R); renderRules(R, $('tonal').checked ? 5 : 0);
     document.querySelectorAll('#quickmode button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-pressed', b.dataset.m === m); });
     weightDistance.innerHTML = offsets.map(d =>
       '<option value="' + d + '">' + fmtDist(d) + '</option>').join('');
