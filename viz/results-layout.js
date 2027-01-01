@@ -345,13 +345,15 @@
   #community .short a {color:var(--green);font-weight:600}
   #community .short {margin-bottom:4px}
   #community .shelf {display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--csub);font-size:13px;min-height:48px}
-  #community .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #community .cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
   #community .place {background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;min-width:0}
   #community .place:hover {border-color:var(--green)}
   #community .place span {flex:1;min-width:0;overflow-wrap:anywhere}
   #community .place strong {font-size:16px;letter-spacing:-.015em;display:block}
   #community .place small {display:block;color:var(--csub);font-size:13px}
   #community .place em {color:var(--green);font-style:normal;font-size:12px;font-weight:650}
+  #community .place em {text-align:right} #community .place em.high b {color:#b3261e} #community .place em.mid b {color:#a65300} #community .place em:is(.high,.mid,.ok) {color:var(--csub)}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #community .place em.high b {color:#ff9d92} :root:not([data-theme="light"]) #community .place em.mid b {color:#f4c06a}}
   #community .tools {display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
   #community .tools a,#community button,#community summary {display:inline-flex;align-items:center;min-height:44px;color:var(--green);font:inherit;font-weight:600;cursor:pointer;border:none;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;}
   #community .tools a.primary {color:white;background:#12594f;padding:8px 16px;border-radius:9px;text-decoration:none}
@@ -376,7 +378,7 @@
   `;
   document.head.appendChild(style);
   const finder = '<div class="finder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input type="search" id="find-area" aria-label="Search by city, county, community, campus or operator" placeholder="City, county or operator" autocomplete="off" maxlength="100"></div>';
-  const art = `<svg class="sky" viewBox="0 0 480 210" aria-hidden="true">
+  const art = `<svg class="sky" viewBox="0 0 480 210" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
     <circle cx="328" cy="110" r="88" fill="#f7bd79"/>
     <g stroke="#86d2bf" fill="none" stroke-width="2"><path d="M75 151A120 120 0 0 1 303 95"/><path d="M97 151A98 98 0 0 1 281 99"/><path d="M118 151A77 77 0 0 1 261 106"/></g>
     <path fill="#518e81" d="M0 210q105-99 205-60t275-66v126"/>
@@ -411,11 +413,13 @@
   function card(r,q) {
     const m=!q && mapped.get(r.item.twin);
     if(!m) return '';
+    const night=pages.areas.areas.find(a=>a.twins?.includes(m.twin))?.ask_night ?? 45, over=Math.round(m.peak)-night;
     const heard=m.reports.some(x=>x.class==='actual');
     return '<a class="place" href="'+safe(r.target)+'"><span><strong>'+safe(m.place+', '+m.state)+'</strong><small>'+safe(m.operator)+'</small><small>'+
-      (heard?'● Neighbors report noise':m.reports.length?'○ Noise concerns before opening':'○ No complaint found')+'</small></span><em><b>'+m.peak.toFixed(0)+'</b> dBA modeled</em></a>';
+      (heard?'● Neighbors report noise':m.reports.length?'○ Noise concerns before opening':'○ No complaint found')+'</small></span><em class="'+(over>5?'high':over>0?'mid':'ok')+'"><b>'+m.peak.toFixed(0)+' dBA</b>'+(over>0?over+' dB over limit':'Within limit')+'</em></a>';
   }
-  let limit=6;
+  const first=window.innerWidth>850?12:6;
+  let limit=first;
   function renderList() {
     const q=norm(input.value), words=q.split(' ');
     if (!q && studying) {output.replaceChildren();foot.hidden=true;return;}
@@ -424,7 +428,7 @@
       .sort((a,b)=>Number(b.kind==='Site model')-Number(a.kind==='Site model') ||
         Number(norm(b.title).includes(q))-Number(norm(a.title).includes(q))) :
       (mapped.size?[...mapped.keys()]:['great-oak-aws-manassas','dowagiac-mi','cyrusone-chandler-az']).map(id=>choices.find(r=>r.item.twin===id)).filter(Boolean);
-    const label=!q?(mapped.size?mapped.size+' sites with a noise map':'Explore a local model'):list.length+' result'+(list.length===1?'':'s');
+    const label=!q?(mapped.size?mapped.size+' sites with a noise map. Level at the loudest modeled home, compared with our suggested night limit':'Explore a local model'):list.length+' result'+(list.length===1?'':'s');
     output.innerHTML='<div class="shelf"><strong role="status">'+label+'</strong>'+(q?'<button id="clear-place">Clear</button>':'<button type="button" data-reading="general" aria-haspopup="dialog">Read a dBA value</button>')+'</div>'+
       '<div class="cards">'+list.slice(0,limit).map(r=>card(r,q)||'<a class="place" href="'+safe(/^noise(-overview)?\.html\?/.test(r.target)?r.target:'national.html?area='+encodeURIComponent(r.target))+'"><span><strong>'+safe(r.title)+'</strong><small>'+safe(r.subtitle)+'</small></span><em>'+r.kind+' →</em></a>').join('')+'</div>'+
       (list.length>limit?'<button id="more-places">'+(q?'Show more matches':'Show all '+list.length+' sites')+'</button>':list.length?'':'<p>Nothing matched. Try a county or operator, or <a href="screener.html">test a proposal</a>. Missing coverage says nothing about noise.</p>');
@@ -434,7 +438,7 @@
       url.searchParams.delete('area');
       history.replaceState(null,'',url);
     }
-    limit=6;renderList();
+    limit=first;renderList();
   };
   input.onkeydown=e=>{
     if(e.isComposing) return;

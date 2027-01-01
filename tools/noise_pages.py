@@ -166,6 +166,17 @@ def metrics(complaints, sites, limits):
     return m
 
 
+def barriers():
+    """Barrier types, and where each has been seen or reported at the modeled sites."""
+    d = json.loads((ROOT / "research/datasets/barriers.json").read_text(encoding="utf-8"))
+    where = {}
+    for twin, site in d["sites"].items():
+        for b in site["barriers"]:
+            where.setdefault(b["type"], []).append({"twin": twin, "place": "%s, %s" % SITES[twin][:2], "name": b["name"], "h": b["h"], "basis": b["height_basis"],
+                                                    "status": b["status"], "in_model": b["in_model"]})
+    return [{**t, "seen": where.get(t["id"], [])} for t in d["types"]]
+
+
 def build():
     complaints = json.loads((ROOT / "data/complaint_sites.json").read_text())
     limits = json.loads((ROOT / "data/noise_limits.json").read_text())
@@ -217,7 +228,7 @@ def build():
         "heard": {r["id"]: {"name": r["site_name"], "place": ", ".join(filter(None, [r["city"], r["state"]])), "summary": r["summary"],
                             "url": (source := next((x for x in r["sources"] if x["status"] == "verified"), r["sources"][0]))["url"],
                             "publisher": source["publisher"], "twin": r["twin"]} for r in heard},
-        "areas": areas, "reference_levels": limits["reference_levels"], "measurement_note": limits["measurement_note"],
+        "barriers": barriers(), "areas": areas, "reference_levels": limits["reference_levels"], "measurement_note": limits["measurement_note"],
     }
 
 
