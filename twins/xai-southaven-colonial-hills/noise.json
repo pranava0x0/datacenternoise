@@ -3402,9 +3402,9 @@
   {
    "element": "Sound walls",
    "count": 2,
-   "level": "6 m",
+   "level": "",
    "basis": "assumed",
-   "note": "The company added walls and a dirt berm after complaints (reported). Their place and height are not published. We assume walls on the west and north edges of the north yard.",
+   "note": "The company built a sound wall in early 2026 and announced a 64 ft wall in December 2026 (reported). No source gives their place, so the model leaves them out and may read high.",
    "url": "https://www.desototimes.com/news/musselwhite-says-xai-complying-with-city-noise-level-reduction-requests/article_183a99ed-cbd9-49be-b4c4-1997dd4bfd4a.html",
    "source": "DeSoto Times"
   },

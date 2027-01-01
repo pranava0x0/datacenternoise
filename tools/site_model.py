@@ -16,7 +16,7 @@ building is square to the axes; the map file is already turned. Site fields:
   cooling     [{label, points [[x, z]] or from/to/count}]              units on the ground
   roof        same; roof_height_m is the roof elevation for these units
   gens, transformers   same as cooling
-  screens     [{from, to, h}]                      walls and solid fences seen in the imagery
+  Walls and berms are in research/datasets/barriers.json, already in the turned model axes.
   not_homes   [[x, z]]                             mapped buildings the imagery shows are not homes
   imagery_review describes a dated reference image used to audit the placements; equipment rows can state position_basis
   kind_overrides, mode_labels, modes, mitigations, default_limit, ordinance, config, notes: as tools/noise.py reads them
@@ -110,16 +110,6 @@ def model(S, M):
         for x, z, label in P:
             add(kind, x - 1.5, z - 1.5, x + 1.5, z + 1.5, 0, 3, label)
     every = [(x, z) for P in units.values() for x, z, _ in P]
-    for w in S.get("screens", []):
-        # a slanted wall becomes short axis-aligned pieces
-        p, q = turn(w["from"]), turn(w["to"])
-        n = 1 if min(abs(p[0] - q[0]), abs(p[1] - q[1])) < 3 else max(1, round(math.dist(p, q) / 12))
-        for i in range(n):
-            s, e = ([p[k] + (q[k] - p[k]) * (i + f) / n for k in (0, 1)] for f in (0, 1))
-            if abs(e[0] - s[0]) >= abs(e[1] - s[1]):
-                add("screen", min(s[0], e[0]), (s[1] + e[1]) / 2 - .3, max(s[0], e[0]), (s[1] + e[1]) / 2 + .3, 0, w["h"], "Wall")
-            else:
-                add("screen", (s[0] + e[0]) / 2 - .3, min(s[1], e[1]), (s[0] + e[0]) / 2 + .3, max(s[1], e[1]), 0, w["h"], "Wall")
     skip = [turn(p) for p in S.get("not_homes", [])]
     homes, dropped = [], 0
     reach = max(780, max(map(abs, fence)) + 600)

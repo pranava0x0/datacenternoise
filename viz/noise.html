@@ -816,7 +816,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     <b>Fitness for purpose &amp; screening limits:</b> ISO 9613-2 screening model for zoning, setback, and mitigation comparisons. Not a substitute for a stamped pre-construction or post-CO compliance test. Not modelled: local terrain, wind/temperature inversions beyond ISO downwind assumptions, facade reflections, or measured tonal spectra. A C&minus;A gap of 15 dB or more prompts a spectrum check. It does not establish a tone.
   </aside>
 </main>
-<script src="evidence-view.js" defer></script>
+<script src="evidence-view.js" defer onerror="document.querySelector('[data-model-evidence]').remove()"></script>
 <script src="../data/noise-national.js" defer></script>
 <script src="../data/noise-cases.js" defer></script>
 <script src="results-layout.js" defer></script>

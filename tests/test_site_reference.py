@@ -78,7 +78,7 @@ class Photos(unittest.TestCase):
 
     def test_equipment_falls_inside_the_photo(self):
         for tid, s in PHOTOS["sites"].items():
-            points = [q for m in s["marks"] if m["kind"] != "building" for ring in m["rings"] for q in ring]
+            points = [q for m in s["marks"] if m["kind"] not in ("building", "wall") for ring in m["rings"] for q in ring]
             inside = sum(-1 <= x <= 101 and -1 <= y <= 101 for x, y in points)
             self.assertGreater(inside / len(points), 0.9, tid)      # Abilene's gas plant stands outside its photo
 

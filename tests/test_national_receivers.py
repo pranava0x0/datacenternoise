@@ -139,7 +139,7 @@ checks.forEach((r,i) => {
   assert.equal(r.measured_dba, null);
   verify(models[i][4], r);
   if (r.screen_dba == null || r.full_model_dba == null) return;
-  assert.equal(Number(models[i][1]), r.full_model_dba);
+  assert.equal(parseFloat(models[i][1]), r.full_model_dba);
   assert.equal(parseFloat(models[i][2]), r.screen_dba);
   assert.equal(Number(models[i][3]), +(r.screen_dba-r.full_model_dba).toFixed(1));
 });

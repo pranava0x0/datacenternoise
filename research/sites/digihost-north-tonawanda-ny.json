@@ -186,30 +186,6 @@
    "position_basis": "Estimated location of visible substation equipment"
   }
  ],
- "screens": [
-  {
-   "from": [
-    134,
-    0.6
-   ],
-   "to": [
-    161,
-    5
-   ],
-   "h": 7.9
-  },
-  {
-   "from": [
-    161,
-    5
-   ],
-   "to": [
-    219,
-    57.6
-   ],
-   "h": 7.9
-  }
- ],
  "kind_overrides": {
   "chiller": {
    "name": "Mining container with exhaust fans",

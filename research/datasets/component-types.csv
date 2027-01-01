@@ -42,6 +42,14 @@ water_treatment,Water treatment,water,some,varies,"Small ponds, round basins or 
 stormwater_pond,Stormwater pond,water,none,none,"Pond near the edge of the site",
 noise_wall,Noise wall or yard screen,noise_control,none,none,"Thin straight line with a shadow around a yard",
 berm,Earth berm,noise_control,none,none,"Long grassed ridge",
+concrete_wall,Concrete panel wall,noise_control,none,none,"Thin pale line with an even shadow",metal_panel_wall
+metal_panel_wall,Metal or composite panel wall,noise_control,none,none,"Thin line with regular posts",fence
+block_wall,Masonry yard wall,noise_control,none,none,"Closed rectangle around a yard",fence
+temporary_wall,Temporary sound barrier,noise_control,none,none,"Dark fabric on a frame",fence
+roof_screen,Solid roof screen or parapet,noise_control,none,none,"Box outline around rooftop units",louver_screen
+louver_screen,Louvered or perforated screen,noise_control,none,none,"Box outline around rooftop units",roof_screen
+retaining_wall,Retaining wall or cut bank,other,none,none,"Line with ground at two levels",block_wall
+fence,Chain-link or privacy fence,other,none,none,"Very thin line with little shadow",metal_panel_wall
 exhaust_silencer,Exhaust silencer,noise_control,none,none,"Cylinder on top of a generator or stack",
 emissions_control,Exhaust cleaning unit,power_generation,some,varies,"Large box between a turbine and its stack",gas_turbine
 compute_rack,Compute rack,it,some,always,"Inside, not visible",
