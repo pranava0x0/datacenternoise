@@ -324,15 +324,6 @@
   #community .eyebrow {font-size:11px;letter-spacing:.15em;font-weight:700;color:#9ee8d6;text-transform:uppercase}
   #community h1 {font:500 clamp(32px,3.6vw,44px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:9px 0 12px;color:#fff}
   #community .harbor p {margin:0 0 16px;max-width:50%;color:#e0f2ed;font-size:15px}
-  .paths {display:flex;gap:4px;background:var(--panel,var(--surface));border:1px solid var(--line);border-radius:12px;padding:4px;max-width:560px;margin-bottom:10px}
-  .paths a {flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 8px;border-radius:9px;color:var(--ink,var(--text));text-decoration:none;font-weight:600;font-size:14px;line-height:1.15}
-  .paths a[aria-current] {background:#103f43;color:#fff}
-  .paths a:focus-visible {outline:3px solid var(--green);outline-offset:-3px}
-  #community .ways {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  #community .ways a {display:block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none}
-  #community .ways a:hover {border-color:var(--green)}
-  #community .ways strong {display:block;font-size:16px;letter-spacing:-.015em;color:var(--green)}
-  #community .ways span {font-size:13px;color:var(--csub)}
   #community .place em b {display:block;font:500 26px/1 Georgia,serif;text-align:right}
   #community .finder {position:relative;max-width:600px;display:flex;align-items:center;background:var(--paper);color:var(--cink);border:1px solid var(--line);border-radius:10px;}
   #community .finder svg {margin-left:14px;flex-shrink:0}
@@ -366,7 +357,7 @@
   #community :is(a,button,summary):focus-visible {outline:3px solid var(--green);outline-offset:2px}
   @media(max-width:850px){#community .cards {grid-template-columns:1fr} #community .place {padding:10px 12px}
     #community .harbor {padding:18px} #community .sky {width:39%;bottom:auto;top:0}
-    #community .harbor p {max-width:none;font-size:14px;margin-bottom:12px}
+    #community .harbor p {max-width:58%;font-size:14px;margin-bottom:12px} #community .shelf button {white-space:nowrap}
     #community h1 {max-width:64%;font-size:30px;margin-bottom:10px} }
   @media(max-width:500px){#community .harbor {padding:16px 12px 12px;border-radius:13px}
     #community .sky {top:32px;width:40%}
@@ -390,18 +381,14 @@
     <path fill="#0c363a" d="M0 210q95-34 227-26t253-13v39"/><g fill="#278375"><path d="M218 183l23-77 23 77m166-3 22-97 24 97"/><circle cx="264" cy="163" r="18"/></g></svg>`;
   const library = '<details><summary>All '+modelled.length+' full models</summary><div class="cards">'+
     modelled.map(id=>'<a class="place" href="'+studyUrl(id)+'"><span>'+safe(examples[id] || models.get(id)?.title || id)+'</span><em>'+(examples[id]?'Example':'Site')+' →</em></a>').join('')+'</div></details>';
-  const tools = '<div class="tools"><a href="national.html#s-map">US map</a><a href="screener.html">Test a proposal</a><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
+  const tools = '<div class="tools"><a href="noise.html?twin=gb300-nvl72-hall#tradeoffs">Compare tradeoffs</a></div>';
   const chosen=choices.find(r=>!/^noise(-overview)?\.html\?/.test(r.target)&&r.target===url.searchParams.get('area'));
   // The page-data file is optional here, so the search still works without it.
   const pages = window.NOISE_PAGES, facts = pages?.metrics;
   const mapped = new Map((pages?.sites || []).map(s=>[s.twin,s]));
-  const paths = '<nav class="paths" aria-label="Noise site"><a href="noise.html"'+(site?' aria-current="page"':'')+'>Check a site</a><a href="noise-overview.html">Understand</a><a href="noise-policy.html">Take action</a></nav>';
-  const ways = '<div class="ways"><a href="noise-overview.html"><strong>Understand the noise</strong><span>'+
-    (facts?facts.heard+' complaint sites, modeling, ordinances, setbacks':'Complaints, models, ordinances and setbacks')+'</span></a>'+
-    '<a href="noise-policy.html"><strong>Change the rules</strong><span>'+(pages?pages.actions.length+' policy actions with evidence':'Policy actions with evidence')+'</span></a></div>';
-  host.innerHTML = (studying || chosen || !site ? paths : '') + (studying || chosen ? '<div class="short">'+finder+'</div>' :
-    '<div class="harbor">'+art+'<div class="eyebrow">Data center noise</div><h1>Find a data center</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>'+(site?ways:'')) +
-    '<div id="places-found"></div><div id="lookup-foot">'+(studying?'':tools+library)+
+  host.innerHTML = (studying || chosen || !site ? '<div class="short">'+finder+'</div>' :
+    '<div class="harbor">'+art+'<h1>Find a data center</h1><p>See its noise map and what neighbors report.</p>'+finder+'</div>') +
+    '<div id="places-found"></div><div id="lookup-foot">'+(studying||!site?'':tools+library)+
     '<details><summary>Search coverage &amp; map sources</summary><p>Search '+national.campuses.length+' US campuses, '+cases.length+' reports and '+models.size+' local models. Results use names, approximate counties and up to three nearby Census places within 20 km of each campus center. A nearby place may lie outside the county. A match does not establish exposure. Missing results mean coverage is incomplete.</p>' +
     '<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">US Census Gazetteer</a> · <a href="https://github.com/topojson/us-atlas">US Atlas</a></p></details></div>';
   const input=host.querySelector('input'), output=host.querySelector('#places-found'), foot=host.querySelector('#lookup-foot');
@@ -422,7 +409,7 @@
   let limit=first;
   function renderList() {
     const q=norm(input.value), words=q.split(' ');
-    if (!q && studying) {output.replaceChildren();foot.hidden=true;return;}
+    if (!q && (studying || !site)) {output.innerHTML='';foot.hidden=Boolean(studying);return;}
     foot.hidden=false;
     const list=q ? choices.filter(r=>words.every(w=>r.search.includes(w)))
       .sort((a,b)=>Number(b.kind==='Site model')-Number(a.kind==='Site model') ||

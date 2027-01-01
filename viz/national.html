@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Community noise lookup · US data centers</title>
+<title>US map · Data center noise</title>
 <style>
   :root {
     color-scheme: light;
-    --page:#f4f4f1; --surface:#fcfcfb; --line:#e3e2dc; --grid:#ecebe6;
+    --page:#eef1f4; --surface:#fff; --line:#d5dbe1; --grid:#ecebe6;
     --text:#0b0b0b; --text2:#52514e; --muted:#6b6a65;
     --b0:#5f9360; --b1:#c9971f; --b2:#e07a3f; --b3:#b4472c; --unk:#b9b8b1;
     --land:#ebeae4; --border:#d6d5ce; --hi:#0b0b0b; --accent:#2f7a55;
@@ -30,7 +30,7 @@
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--page); color:var(--text); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
-  main { max-width:1280px; margin:0 auto; padding:28px 16px 60px; }
+  main { max-width:1480px; margin:0 auto; padding:14px 20px 60px; }
   h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.01em; }
   h2 { font-size:18px; margin:0 0 4px; }
   p.lede { color:var(--text2); margin:0 0 18px; max-width:78ch; font-size:15px; }
@@ -116,7 +116,9 @@
 </style>
 </head>
 <body>
+<script src="site-nav.js"></script>
 <main>
+<h1>US map of data center noise</h1>
 <div id="community" data-page="national"></div>
 <details class="national-info"><summary>US screening results &amp; assumptions</summary>
 <p class="lede" id="lede" aria-live="polite"></p>
