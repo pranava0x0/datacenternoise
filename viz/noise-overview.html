@@ -63,8 +63,14 @@
     /* On a phone one question shows at a time; the picker swaps them. */
     .groups > section[data-off] { display:none; }
   }
-  @media (min-width:761px) { #grouppick { display:none; } }
   #grouppick { display:flex; margin-bottom:10px; } #grouppick button { flex:1; padding:0 6px; font-size:13px; }
+  @media (min-width:761px) { #grouppick { display:none; } }
+  .walls { columns:300px 3; column-gap:28px; } .walls section { break-inside:avoid; padding-top:12px; }
+  .walls h3 { margin:0; font-size:13px; color:var(--mute); font-weight:600; }
+  .walls details { margin:0; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:0; background:none; }
+  .walls summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:15px; }
+  .walls summary small { color:var(--mute); font-weight:400; white-space:nowrap; }
+  .walls dl { margin:0 0 12px; font-size:14px; } .walls dt { color:var(--mute); font-size:12px; margin-top:6px; } .walls dd { margin:0; }
 </style>
 </head>
 <body>
@@ -108,6 +114,12 @@
       <li>Whether a hum stands out. That needs a finer measurement.</li></ul>
       <p style="margin:8px 0 0">Every level is an estimate and cannot prove that a site meets or breaks a rule. Equipment details at real sites are often estimated from photos and permits.</p></div>
   </div>
+  <section class="card" id="barriers" style="margin-top:14px">
+    <h2>Types of sound barrier</h2>
+    <p class="sub">A barrier works when it hides the equipment from the listener. It helps most close to the equipment or close to the home, and least with low hum.</p>
+    <div class="walls" id="walls"></div>
+    <p class="sub" style="margin:12px 0 0">We looked for walls in recent overhead photos of every modeled site. Photos show where a wall is. They rarely show its height or what it is made of, which need street-level photos, plans or permits.</p>
+  </section>
   <details><summary>Complaints and modeled levels</summary>
     <p>A complaint never changes a modeled level, and a modeled level never confirms or rejects a complaint. Someone can be kept awake by a tone at a site that meets its limit.</p>
     <p id="compare"></p></details>
@@ -181,6 +193,10 @@ $('steps').innerHTML = [
 ].map(([n, u, t]) => `<li><b class="num">${n} <small>${u.split(' ')[0]}</small></b><p><b>${u.replace(/^dB(\(A\))? /, '').replace(/^./, c => c.toUpperCase())}.</b> ${t}</p></li>`).join('');
 $('twolevels').textContent = `We model ${M.sites} real sites in detail. A simpler screen covers ${M.campuses} US campuses from building outlines, and counts cooling and transformers only.`;
 $('compare').textContent = `Of the ${M.sites} real sites with a detailed model, ${M.sites_reported} also have reports from people who heard noise. Each site page shows both side by side.`;
+
+$('walls').innerHTML = [...new Set(P.barriers.map(b => b.group))].map(g => `<section><h3>${esc(g)}</h3>` + P.barriers.filter(b => b.group === g).map(b => {
+  const at = [...new Map(b.seen.map(s => [s.twin, s])).values()];
+  return `<details><summary><span>${esc(b.name)}</span><small>${at.length ? at.length + (at.length === 1 ? ' site' : ' sites') : ''}</small></summary><p>${esc(b.what)}</p><dl><dt>Effect</dt><dd>${esc(b.effect)}</dd><dt>In our models</dt><dd>${esc(b.in_model)}</dd><dt>From above</dt><dd>${esc(b.seen_from_above)}</dd>${at.length ? `<dt>Seen, reported or planned at</dt><dd>${at.map(s => `<a href="noise.html?twin=${esc(s.twin)}">${esc(s.place)}</a>${s.status === 'planned' ? ' (planned)' : ''}`).join(', ')}</dd>` : ''}</dl>${b.url ? out(b.url, 'Federal Highway Administration guide') : ''}</details>`; }).join('') + '</section>').join('');
 
 const A = P.areas, fair = $('fair'), place = $('place'), states = [...new Set(A.areas.map(a => a.state))];
 place.innerHTML = '<option value="">My area is not listed</option>' + states.map(st => `<optgroup label="${st}">${A.areas.filter(a => a.state === st).map(a => `<option value="${a.slug}">${esc(a.place)}</option>`).join('')}</optgroup>`).join('');

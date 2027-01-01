@@ -1,0 +1,1117 @@
+{
+ "about": "Sound barriers checked against recent overhead photos. Points are meters in each site's model axes. tools/noise.py reads the barriers marked in_model. Photos are used to trace and are not copied here.",
+ "checked": "2027-01-01",
+ "types": [
+  {
+   "id": "concrete_wall",
+   "name": "Concrete panel wall",
+   "group": "Walls",
+   "what": "Precast panels between posts. Heavy enough to stop sound passing through.",
+   "in_model": "Thin wall of a set height",
+   "effect": "About 5 dB once it blocks the view of the source, then about 1.5 dB per extra meter. More than 10 dB is hard to reach.",
+   "seen_from_above": "Thin pale line with a straight, even shadow",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "metal_panel_wall",
+   "name": "Metal or composite panel wall",
+   "group": "Walls",
+   "what": "Steel or composite panels, often with a sound-absorbing face.",
+   "in_model": "Thin wall of a set height",
+   "effect": "Same as concrete if the panels weigh at least 20 kg per square meter and have no gaps.",
+   "seen_from_above": "Thin line with regular posts",
+   "url": "https://www.fhwa.dot.gov/environment/noise/noise_barriers/design_construction/keepdown.cfm"
+  },
+  {
+   "id": "block_wall",
+   "name": "Masonry yard wall",
+   "group": "Walls",
+   "what": "Block or brick wall around an equipment yard.",
+   "in_model": "Thin wall of a set height",
+   "effect": "Same as concrete. Low walls do little for tall equipment or rooftop units.",
+   "seen_from_above": "Closed rectangle around a yard, often the building's color",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "temporary_wall",
+   "name": "Temporary barrier or sound blankets",
+   "group": "Walls",
+   "what": "Hung blankets or movable panels used during construction or while a permanent wall is built.",
+   "in_model": "Left out",
+   "effect": "Depends on weight and gaps. Often light, so low hum passes through.",
+   "seen_from_above": "Dark fabric on a frame. Gone in later photos",
+   "url": ""
+  },
+  {
+   "id": "absorptive_face",
+   "name": "Sound-absorbing face",
+   "group": "Walls",
+   "what": "Porous lining on the side that faces the equipment.",
+   "in_model": "Left out. The models ignore echoes between walls",
+   "effect": "Cuts echo between facing walls. It does not make one wall block more.",
+   "seen_from_above": "Cannot be seen from above",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "berm",
+   "name": "Earth berm",
+   "group": "Earth",
+   "what": "Long ridge of soil, usually planted.",
+   "in_model": "Wide barrier of a set height",
+   "effect": "About 1 to 3 dB better than a thin wall of the same height. Needs much more land.",
+   "seen_from_above": "Broad grassed ridge with a soft shadow",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "berm_wall",
+   "name": "Berm with a wall on top",
+   "group": "Earth",
+   "what": "A wall built on the crest of a berm.",
+   "in_model": "Wide barrier with the combined height",
+   "effect": "Combined height counts.",
+   "seen_from_above": "Grassed ridge with a thin line along the top",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "retaining_wall",
+   "name": "Retaining wall or cut bank",
+   "group": "Earth",
+   "what": "Holds back higher ground. Can shield homes when the equipment sits below.",
+   "in_model": "Left out. The ground is flat in the models",
+   "effect": "Depends on the height difference, which needs survey data.",
+   "seen_from_above": "Line with ground at two levels",
+   "url": ""
+  },
+  {
+   "id": "roof_screen",
+   "name": "Solid roof screen or parapet",
+   "group": "On the roof",
+   "what": "Solid wall around rooftop units.",
+   "in_model": "Thin wall on the roof, where its height is known",
+   "effect": "Works only if it is taller than the fans. Sound leaving upward can still bend over it.",
+   "seen_from_above": "Box outline around rooftop units",
+   "url": ""
+  },
+  {
+   "id": "louver_screen",
+   "name": "Louvered or perforated screen",
+   "group": "On the roof",
+   "what": "Open slats or holes that hide equipment and let air through.",
+   "in_model": "Left out. No credit is given",
+   "effect": "Plain screens block little. Acoustic louvers help more with high sounds than low hum.",
+   "seen_from_above": "Same outline as a solid screen, so photos alone cannot tell them apart",
+   "url": ""
+  },
+  {
+   "id": "enclosure",
+   "name": "Equipment enclosure",
+   "group": "At the equipment",
+   "what": "Housing around a generator, turbine or compressor.",
+   "in_model": "Part of the equipment's sound level",
+   "effect": "Generator housings are often sold in steps about 5 dB apart.",
+   "seen_from_above": "Box around the unit",
+   "url": ""
+  },
+  {
+   "id": "silencer",
+   "name": "Silencer or fan attenuator",
+   "group": "At the equipment",
+   "what": "Lined duct on an exhaust, air inlet or fan.",
+   "in_model": "Part of the equipment's sound level",
+   "effect": "Exhaust silencers take off about 15 to 35 dB at the exhaust only.",
+   "seen_from_above": "Cylinder on an exhaust, or taller fan outlets",
+   "url": ""
+  },
+  {
+   "id": "building",
+   "name": "Building used as a shield",
+   "group": "Layout and planting",
+   "what": "The data hall, a warehouse or an office stands between equipment and homes.",
+   "in_model": "Wide barrier with the building's height",
+   "effect": "Often the strongest shield on a site. Homes on the equipment side get none.",
+   "seen_from_above": "Equipment yard on the far side of the building",
+   "url": ""
+  },
+  {
+   "id": "tree_belt",
+   "name": "Tree belt",
+   "group": "Layout and planting",
+   "what": "Dense trees and undergrowth.",
+   "in_model": "30 m belt as an optional fix, and mapped woods",
+   "effect": "Up to 5 dB for 30 m of dense, tall planting. A single row does almost nothing.",
+   "seen_from_above": "Continuous canopy at least 30 m deep",
+   "url": "https://www.fhwa.dot.gov/Environment/noise/noise_barriers/design_construction/design/design03.cfm"
+  },
+  {
+   "id": "fence",
+   "name": "Chain-link or privacy fence",
+   "group": "Not a sound barrier",
+   "what": "Security fence, slats or fabric.",
+   "in_model": "Left out",
+   "effect": "Little or none. Too light, too low or full of gaps.",
+   "seen_from_above": "Very thin line with little shadow",
+   "url": "https://www.fhwa.dot.gov/environment/noise/noise_barriers/design_construction/keepdown.cfm"
+  }
+ ],
+ "sites": {
+  "aligned-west-jordan-ut": {
+   "photo_date": "2025-05-01",
+   "photo_source": "Salt Lake County, seen in Esri World Imagery",
+   "note": "Yard walls match the photo. Corners are now continuous in the model.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "block_wall",
+     "name": "Northwest yard wall",
+     "pts": [
+      [
+       -128,
+       62
+      ],
+      [
+       -128,
+       -48
+      ]
+     ],
+     "h": 5,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W2",
+     "type": "block_wall",
+     "name": "West yard wall",
+     "pts": [
+      [
+       -118,
+       -59
+      ],
+      [
+       -118,
+       -92
+      ],
+      [
+       -63,
+       -102
+      ]
+     ],
+     "h": 5,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W3",
+     "type": "block_wall",
+     "name": "South yard wall",
+     "pts": [
+      [
+       -41,
+       -96
+      ],
+      [
+       -41,
+       -112
+      ],
+      [
+       -17,
+       -125
+      ],
+      [
+       46,
+       -125
+      ],
+      [
+       46,
+       -62.5
+      ]
+     ],
+     "h": 5,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W4",
+     "type": "block_wall",
+     "name": "East yard wall",
+     "pts": [
+      [
+       56,
+       -86
+      ],
+      [
+       119.5,
+       -86
+      ],
+      [
+       119.5,
+       -27
+      ]
+     ],
+     "h": 5,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W5",
+     "type": "block_wall",
+     "name": "Middle yard wall",
+     "pts": [
+      [
+       -30,
+       -190
+      ],
+      [
+       -30,
+       -324
+      ],
+      [
+       6,
+       -362
+      ],
+      [
+       50,
+       -362
+      ]
+     ],
+     "h": 5,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W6",
+     "type": "block_wall",
+     "name": "Street side wall",
+     "pts": [
+      [
+       162,
+       -380
+      ],
+      [
+       162,
+       -598
+      ]
+     ],
+     "h": 6,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    }
+   ]
+  },
+  "aws-new-carlisle-in": {
+   "photo_date": "2025-02-01",
+   "photo_source": "Indiana (IGIO), seen in Esri World Imagery",
+   "note": "No sound wall shows around the generator yards we looked at. Work was still going on.",
+   "barriers": []
+  },
+  "aws-salem-township-pa": {
+   "photo_date": "2022-03-21",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "The photo shows only the building frame.",
+   "barriers": []
+  },
+  "aws-wilmington-oh": {
+   "photo_date": "2025-08-06",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "Nothing is built in the photo.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "berm",
+     "name": "North berms",
+     "pts": null,
+     "h": 9.8,
+     "height_basis": "reported",
+     "position_basis": "from plans",
+     "status": "planned",
+     "in_model": true,
+     "note": "Drawn in the model as two wide blocks."
+    }
+   ]
+  },
+  "compass-leesburg-va": {
+   "photo_date": "2025-02-26",
+   "photo_source": "Virginia (VGIN), seen in Esri World Imagery",
+   "note": "Yard walls match. The north ends were added.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "block_wall",
+     "name": "North east yard wall",
+     "pts": [
+      [
+       -27.9,
+       -8.0
+      ],
+      [
+       -27.9,
+       253.0
+      ],
+      [
+       5,
+       253.0
+      ]
+     ],
+     "h": 4,
+     "height_basis": "estimated",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W2",
+     "type": "block_wall",
+     "name": "North west yard wall",
+     "pts": [
+      [
+       -47.0,
+       -8.0
+      ],
+      [
+       -47.0,
+       251.0
+      ],
+      [
+       -85,
+       251.0
+      ]
+     ],
+     "h": 4,
+     "height_basis": "estimated",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W3",
+     "type": "block_wall",
+     "name": "South west yard wall",
+     "pts": [
+      [
+       -47.0,
+       -219.0
+      ],
+      [
+       -47.0,
+       -32.0
+      ]
+     ],
+     "h": 4,
+     "height_basis": "estimated",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W4",
+     "type": "block_wall",
+     "name": "South east yard wall",
+     "pts": [
+      [
+       -28.1,
+       -156.0
+      ],
+      [
+       -28.1,
+       -37.0
+      ]
+     ],
+     "h": 4,
+     "height_basis": "estimated",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    }
+   ]
+  },
+  "cyrusone-aurora-il": {
+   "photo_date": "2026-03-09",
+   "photo_source": "Nearmap, seen in Esri World Imagery",
+   "note": "One long wall stands south of the newest building. An earlier model put a wall west of the generator yard, where no wall shows.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "concrete_wall",
+     "name": "South wall",
+     "pts": [
+      [
+       -388,
+       -325.5
+      ],
+      [
+       -50,
+       -251.5
+      ]
+     ],
+     "h": 7.0,
+     "height_basis": "reported",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "The 23 ft height comes from a summary of company updates, which do not say where the wall is. This is the only tall wall in the photo.",
+     "url": "https://www.cyrusone.com/data-centers/north-america/aurora-il-back-up-generator-schedule"
+    },
+    {
+     "id": "W2",
+     "type": "roof_screen",
+     "name": "Rooftop chiller walls, Buildings 2 and 3",
+     "pts": null,
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "reported",
+     "status": "built",
+     "in_model": false,
+     "note": "Reported complete in October 2026. Height is not published, so the model gives no credit.",
+     "url": "https://www.cyrusone.com/data-centers/north-america/aurora-il-back-up-generator-schedule"
+    }
+   ]
+  },
+  "cyrusone-chandler-az": {
+   "photo_date": "2025-06-07",
+   "photo_source": "USDA NAIP and Esri World Imagery",
+   "note": "Walls stand on the north side of the southern generator yards. Many rooftop units sit inside open wells.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "block_wall",
+     "name": "South building, north yard wall",
+     "pts": [
+      [
+       -165,
+       -235
+      ],
+      [
+       -165,
+       -203
+      ],
+      [
+       45,
+       -203
+      ],
+      [
+       45,
+       -232
+      ]
+     ],
+     "h": 6,
+     "height_basis": "estimated from shadows",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "About half the building's shadow length."
+    },
+    {
+     "id": "W2",
+     "type": "block_wall",
+     "name": "South building, south yard wall",
+     "pts": [
+      [
+       -165,
+       -345
+      ],
+      [
+       -165,
+       -371
+      ],
+      [
+       45,
+       -371
+      ],
+      [
+       45,
+       -345
+      ]
+     ],
+     "h": 6,
+     "height_basis": "estimated, same as the north yard",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": ""
+    },
+    {
+     "id": "W3",
+     "type": "roof_screen",
+     "name": "Roof wells around cooling units",
+     "pts": null,
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "seen in photo",
+     "status": "built",
+     "in_model": false,
+     "note": "Wall height above the fans cannot be read from overhead."
+    },
+    {
+     "id": "W4",
+     "type": "block_wall",
+     "name": "Property wall, east side",
+     "pts": [
+      [
+       131,
+       -65
+      ],
+      [
+       131,
+       -355
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": "Short shadow. Likely too low to block the modeled equipment."
+    }
+   ]
+  },
+  "dataone-vineland": {
+   "photo_date": "2025-08-04",
+   "photo_source": "USDA NAIP and Esri World Imagery",
+   "note": "The photos were taken during construction. No sound wall shows.",
+   "barriers": []
+  },
+  "digihost-north-tonawanda-ny": {
+   "photo_date": "2024-04-25",
+   "photo_source": "New York State, seen in Esri World Imagery",
+   "note": "The wall shows clearly and matches the model.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "metal_panel_wall",
+     "name": "Erie Avenue wall",
+     "pts": [
+      [
+       134,
+       0.6
+      ],
+      [
+       161,
+       5
+      ],
+      [
+       219,
+       57.6
+      ]
+     ],
+     "h": 7.9,
+     "height_basis": "reported",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "26 ft as reported. The lawsuit says it did not reduce the noise."
+    }
+   ]
+  },
+  "dowagiac-mi": {
+   "photo_date": "2025-09-30",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "No tall wall shows.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "fence",
+     "name": "West fence",
+     "pts": [
+      [
+       19,
+       226
+      ],
+      [
+       -48,
+       226
+      ],
+      [
+       -48,
+       40
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": "Regular posts and a short shadow. Reports say a resident asked for a sound wall, and the company said it would seal the vented wall.",
+     "url": "https://wwmt.com/news/local/ai-data-center-expansion-dowagiac-loud-noise-complaints-residents-southwest-michigan-hyperscale-megawatt-bitcoin-wwmt"
+    }
+   ]
+  },
+  "great-oak-aws-manassas": {
+   "photo_date": "2025-06-23",
+   "photo_source": "USDA NAIP and Esri World Imagery",
+   "note": "No sound wall shows. Generators sit between the buildings, which block some sound. A low dark fence runs along the edge.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "fence",
+     "name": "Edge fence, west side",
+     "pts": [
+      [
+       -188,
+       75
+      ],
+      [
+       -183,
+       -195
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": "Low, with young trees beside it."
+    }
+   ]
+  },
+  "marathon-granbury-tx": {
+   "photo_date": "2025-10-29",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "The 2025 photo shows walls on the north side and along the road as well as the east.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "metal_panel_wall",
+     "name": "East wall",
+     "pts": [
+      [
+       439.5,
+       619.5
+      ],
+      [
+       500,
+       517
+      ],
+      [
+       502.5,
+       500
+      ],
+      [
+       502.5,
+       372.5
+      ],
+      [
+       479.5,
+       339
+      ]
+     ],
+     "h": 7.3,
+     "height_basis": "reported",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "24 ft as reported.",
+     "url": "https://www.texastribune.org/2025/10/09/texas-hood-county-crypto-noise-incorporate-city"
+    },
+    {
+     "id": "W2",
+     "type": "metal_panel_wall",
+     "name": "North wall",
+     "pts": [
+      [
+       210.5,
+       597
+      ],
+      [
+       245.5,
+       612.5
+      ],
+      [
+       279,
+       615
+      ],
+      [
+       427,
+       614
+      ],
+      [
+       435.5,
+       602
+      ]
+     ],
+     "h": 7.3,
+     "height_basis": "assumed, same as the east wall",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "Height is not published. Shadows suggest a similar height."
+    },
+    {
+     "id": "W3",
+     "type": "metal_panel_wall",
+     "name": "Road wall",
+     "pts": [
+      [
+       -11,
+       414
+      ],
+      [
+       -43,
+       467
+      ],
+      [
+       161,
+       592
+      ],
+      [
+       176,
+       598
+      ],
+      [
+       234,
+       635.5
+      ]
+     ],
+     "h": 7.3,
+     "height_basis": "assumed, same as the east wall",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "Runs along the road beside the second container yard."
+    },
+    {
+     "id": "W4",
+     "type": "fence",
+     "name": "Low wall or fence by the parking lot",
+     "pts": [
+      [
+       234,
+       635.5
+      ],
+      [
+       272,
+       653
+      ],
+      [
+       390,
+       652
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": "Its shadow is about a fifth as long as the other walls'."
+    }
+   ]
+  },
+  "markley-lowell-ma": {
+   "photo_date": "2025-03-18",
+   "photo_source": "MassGIS, seen in Esri World Imagery",
+   "note": "Walls show, but their height above the equipment cannot be read from overhead.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "retaining_wall",
+     "name": "Wall south of the generators",
+     "pts": [
+      [
+       -69,
+       -60
+      ],
+      [
+       -5,
+       -62
+      ],
+      [
+       5,
+       -55
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": "May hold back the slope rather than block sound."
+    },
+    {
+     "id": "W2",
+     "type": "roof_screen",
+     "name": "Roof well around cooling units",
+     "pts": [
+      [
+       -54,
+       -28
+      ],
+      [
+       -19,
+       -28
+      ],
+      [
+       -19,
+       -42
+      ],
+      [
+       -54,
+       -42
+      ],
+      [
+       -54,
+       -28
+      ]
+     ],
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": false,
+     "note": ""
+    }
+   ]
+  },
+  "martin-santa-clara-ca": {
+   "photo_date": "2024-11-28",
+   "photo_source": "County of Santa Clara, seen in Esri World Imagery",
+   "note": "The photo shows the old buildings.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "louver_screen",
+     "name": "Planned roof screen",
+     "pts": null,
+     "h": 31.2,
+     "height_basis": "from plans",
+     "position_basis": "from plans",
+     "status": "planned",
+     "in_model": false,
+     "note": "Raised, perforated screen. The model gives no credit."
+    }
+   ]
+  },
+  "related-oracle-saline-mi": {
+   "photo_date": "2025-08-02",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "The photo was taken before work began.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "berm",
+     "name": "Landscaped berms along Michigan Avenue",
+     "pts": null,
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "required by the agreement",
+     "status": "planned",
+     "in_model": false,
+     "note": "Heights are not in the text we read."
+    }
+   ]
+  },
+  "stargate-abilene-tx": {
+   "photo_date": "2025-11-21",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "No sound wall shows. Cooling units stand in open yards beside the halls.",
+   "barriers": []
+  },
+  "us-bitcoin-niagara-falls-ny": {
+   "photo_date": "2024-04-25",
+   "photo_source": "New York State, seen in Esri World Imagery",
+   "note": "Panels show along the north and west edges. The line was moved up to 5 m to match the photo.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "metal_panel_wall",
+     "name": "North and west wall",
+     "pts": [
+      [
+       -57,
+       2
+      ],
+      [
+       -57.5,
+       27
+      ],
+      [
+       -62.8,
+       28
+      ],
+      [
+       -62.8,
+       94.5
+      ],
+      [
+       25.6,
+       94.5
+      ]
+     ],
+     "h": 4,
+     "height_basis": "assumed",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "The 2023 settlement called for a noise-dampening wall. Its height is not published."
+    }
+   ]
+  },
+  "vantage-va2": {
+   "photo_date": "2025-02-26",
+   "photo_source": "Virginia (VGIN), seen in Esri World Imagery",
+   "note": "The yards sit at an angle. Walls, generators, turbines and the building outline were turned to match the photo.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "metal_panel_wall",
+     "name": "Turbine yard wall",
+     "pts": [
+      [
+       15,
+       -86
+      ],
+      [
+       19.5,
+       -103
+      ],
+      [
+       164.7,
+       -135.7
+      ],
+      [
+       173,
+       -92
+      ],
+      [
+       68.4,
+       -70
+      ],
+      [
+       15,
+       -86
+      ]
+     ],
+     "h": 6,
+     "height_basis": "assumed",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "Height is not published. Reports describe added sound panels and blankets.",
+     "url": "https://www.loudountimes.com/news/business_and_economy/real_estate_and_development/neighbors-of-sterling-data-center-report-ongoing-noise-from-natural-gas-turbines/article_2fe29f7a-cc4a-4083-ae2b-8ff56a5020d1.html"
+    },
+    {
+     "id": "W2",
+     "type": "metal_panel_wall",
+     "name": "West generator yard wall",
+     "pts": [
+      [
+       -81.5,
+       28
+      ],
+      [
+       -96.5,
+       23
+      ],
+      [
+       -69,
+       -77
+      ],
+      [
+       -48,
+       -77
+      ]
+     ],
+     "h": 6,
+     "height_basis": "assumed",
+     "position_basis": "traced from photo",
+     "status": "built",
+     "in_model": true,
+     "note": "Height is not published."
+    },
+    {
+     "id": "W3",
+     "type": "metal_panel_wall",
+     "name": "East generator yard edge",
+     "pts": [
+      [
+       56,
+       70
+      ],
+      [
+       74,
+       74
+      ],
+      [
+       104.6,
+       -24
+      ],
+      [
+       86.6,
+       -29.5
+      ]
+     ],
+     "h": 6,
+     "height_basis": "assumed",
+     "position_basis": "yard edge in photo",
+     "status": "assumed",
+     "in_model": true,
+     "note": "The photo does not show a wall clearly here. Kept from the earlier model."
+    },
+    {
+     "id": "W4",
+     "type": "louver_screen",
+     "name": "Rooftop screens",
+     "pts": null,
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "reported",
+     "status": "disputed",
+     "in_model": false,
+     "note": "A lawsuit says perforated screens were built instead of solid sound walls."
+    }
+   ]
+  },
+  "xai-southaven-colonial-hills": {
+   "photo_date": "2025-11-28",
+   "photo_source": "Vantor, seen in Esri World Imagery",
+   "note": "This photo is older than the walls. The model no longer assumes walls on the west and north edges, because no source gives their place.",
+   "barriers": [
+    {
+     "id": "W1",
+     "type": "metal_panel_wall",
+     "name": "Sound wall reported in early 2026",
+     "pts": null,
+     "h": null,
+     "height_basis": "not published",
+     "position_basis": "not published",
+     "status": "built",
+     "in_model": false,
+     "note": "Reported to cost $7 million. Residents said it did little.",
+     "url": "https://www.nbcnews.com/news/us-news/musks-ai-power-plant-generates-sound-fury-mississippi-rcna258594"
+    },
+    {
+     "id": "W2",
+     "type": "metal_panel_wall",
+     "name": "64 ft wall",
+     "pts": null,
+     "h": 19.5,
+     "height_basis": "reported",
+     "position_basis": "not published",
+     "status": "planned",
+     "in_model": false,
+     "note": "Announced December 2026. No source gives its exact line.",
+     "url": "https://www.fox13memphis.com/news/spacexai-set-to-build-64-foot-wall-in-effort-to-mitigate-noise-southaven-mayor-says/article_70b61775-bd4d-40fe-aa7a-9fea4c4c0e7b.html"
+    }
+   ]
+  }
+ }
+}
