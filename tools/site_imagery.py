@@ -166,6 +166,11 @@ def marks(tid, r):
         ring = percent(points)
         if not wall and any(0 < x < 100 and 0 < y < 100 for x, y in ring):
             out.append({"id": bid, "kind": "building", "type": site_components.label(names[bid]), "name": names[bid]["name"], "rings": [ring]})
+    for bid, b in site_components.barriers(tid).items():
+        line = percent(b["pts"]) if b.get("pts") else []
+        if any(0 < x < 100 and 0 < y < 100 for x, y in line):
+            out.append({"id": bid, "kind": "wall", "type": site_components.label(names[bid]), "name": b["name"], "h": b["h"], "basis": b["height_basis"],
+                        "in_model": b["in_model"], "rings": [line]})
     return out
 
 

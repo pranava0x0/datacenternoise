@@ -39,7 +39,7 @@ def twins(root):
 
 
 def study_path(root, tid):
-    """The result file the published studies used. Two of the 20 models were rebuilt later from aerial photos, so their
+    """The result file the published studies used. Five of the 20 models were rebuilt later from aerial photos, so their
     original results are kept in research/study-data/ and the published counts can still be reproduced."""
     kept = os.path.join(str(root), "research", "study-data", "noise-%s.js" % tid)
     return kept if os.path.exists(kept) else path(root, tid)

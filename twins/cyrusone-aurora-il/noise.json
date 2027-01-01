@@ -57,7 +57,7 @@
    "desc": "All turbines running, plus cooling units."
   }
  },
- "site_note": "Real site modelled from outside. About 84 air-cooled chillers on two roofs and about 20 ground units east of the east building were counted on Esri imagery; they are spread over the three roofs here. Generator yards were counted on the same imagery. Ratings are this project's catalogue values, not CyrusOne's. Aurora residents complained about CyrusOne noise in 2025 and the city adopted a data-center noise rule in March 2026. The 23-ft (7 m) concrete wall west of the generator yard, finished in September 2025 under the agreed order with the city, is modelled; the chiller attenuators and roof sound walls due by September 2026 are not.",
+ "site_note": "Real site modelled from outside. About 84 air-cooled chillers on two roofs and about 20 ground units east of the east building were counted on Esri imagery; they are spread over the three roofs here. Generator yards were counted on the same imagery. Ratings are this project's catalogue values, not CyrusOne's. Aurora residents complained about CyrusOne noise in 2025 and the city adopted a data-center noise rule in March 2026. The long wall south of the newest building, seen in a March 2026 photo, is modelled at the reported 23 ft (7 m). Rooftop sound walls and fan attenuators reported complete in October 2026 are not, because their height and effect are not published, so the model may read high.",
  "rotation_deg": 0.0,
  "kind_overrides": {},
  "roof_group": 1.0,
@@ -5351,11 +5351,11 @@
    "source": "imagery"
   },
   {
-   "element": "Generator wall",
+   "element": "South sound wall",
    "count": 1,
    "level": "7 m high",
    "basis": "reported",
-   "note": "finished 2025-09-30 under the city order",
+   "note": "Position traced from a March 2026 photo. Height reported.",
    "url": "",
    "source": "research/raw/37e"
   }

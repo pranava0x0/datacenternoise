@@ -208,30 +208,6 @@
    "position_basis": "Center of visible mining block; equipment inventory unknown"
   }
  ],
- "screens": [
-  {
-   "from": [
-    -57,
-    9
-   ],
-   "to": [
-    -52,
-    100
-   ],
-   "h": 4
-  },
-  {
-   "from": [
-    -52,
-    100
-   ],
-   "to": [
-    36,
-    93
-   ],
-   "h": 4
-  }
- ],
  "kind_overrides": {
   "chiller": {
    "name": "Mining container with exhaust fans",
@@ -296,7 +272,7 @@
    "count": 1,
    "level": "",
    "basis": "assumed",
-   "note": "A line of posts and panels shows along the north and west edges. 4 m high is assumed. The 2023 settlement called for a noise-dampening wall."
+   "note": "Panels show along the north and west edges. 4 m high is assumed. The 2023 settlement called for a noise-dampening wall."
   },
   {
    "element": "Homes",

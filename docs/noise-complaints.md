@@ -48,6 +48,8 @@ These five are outside the fixed 20-model set behind the published studies, so t
 
 Two older models, Granbury TX and Southaven MS, were rebuilt the same day. Dated aerial photos showed their equipment in the wrong place: the Granbury units sat on the power plant next door, and the Southaven turbines were about 500 m from the permitted address. The published studies keep using the earlier results, saved in [research/study-data](../research/study-data). The Granbury model shows July 2024; images from 2025 show different units in the northern rows. At Southaven, about 22 temporary turbines seen in November 2025 are not in the model.
 
+On January 1, 2027 the walls at every modeled site were checked against newer photos, and nine models were rerun. [Sound barriers](sound-barriers.md) explains how. Granbury gained two walls, Aurora's wall moved, the Vantage and Chandler yards were redrawn, and two assumed walls at Southaven were removed. Bent walls are now one continuous line. Before, they were short pieces that let sound through the gaps.
+
 ## Photos and parts
 
 - **Photos.** Each real site has dated USDA aerial photos from before, during and after construction, where they exist. Pixels are 0.3 to 1 m. `site-imagery.json` records the dates, what each photo shows and how well the model matches. The newest photo is often a year or more old.

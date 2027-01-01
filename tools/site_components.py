@@ -105,13 +105,19 @@ def groups(d):
     return out
 
 
+def barriers(tid):
+    """Walls and other barriers checked against photos, by id. See research/datasets/barriers.json."""
+    found = json.loads((ROOT / "research/datasets/barriers.json").read_text(encoding="utf-8"))["sites"].get(tid, {})
+    return {b["id"]: b for b in found.get("barriers", [])}
+
+
 def blocks(d):
     """Buildings and walls in the model: [(id, is_wall, points, height)]."""
     out, counts = [], {"B": 0, "W": 0}
     for b in d["geometry"]["base"]["barriers"]:
-        letter = "W" if len(b["pts"]) == 2 else "B"
+        letter = "W" if "id" in b or len(b["pts"]) == 2 else "B"
         counts[letter] += 1
-        out.append((letter + str(counts[letter]), letter == "W", b["pts"], b["h"]))
+        out.append((b.get("id") or letter + str(counts[letter]), letter == "W", b["pts"], b["h"]))
     return out
 
 
@@ -140,7 +146,7 @@ def center(points):
 def model_rows(tid, photo):
     d = noise_data.load(ROOT, tid)
     place = "%s, %s" % noise_pages.SITES[tid][:2] if tid in noise_pages.SITES else d["title"].split(":")[0] + " (reference design)"
-    named, buildings = inputs(tid)
+    (named, buildings), checked = inputs(tid), barriers(tid)
     config = [c for c in d.get("config") or [] if c.get("element")]
     fence, rows = d["site"]["fence"], []
 
@@ -175,10 +181,16 @@ def model_rows(tid, photo):
         inside = fence[0] - 20 <= x <= fence[2] + 20 and fence[1] - 20 <= z <= fence[3] + 20
         hit = min(buildings, key=lambda b: math.dist(center(b[1])[:2], (x, z)), default=None)
         name = hit[0] if hit and math.dist(center(hit[1])[:2], (x, z)) < 15 else ""
-        kind = "noise_wall" if wall else "power_plant_building" if re.search("power plant|plant annex|condenser", name, re.I) else "support_building" if re.search("control|office", name, re.I) \
+        known = checked.get(bid, {})
+        kind = known.get("type", "noise_wall") if wall else "power_plant_building" if re.search("power plant|plant annex|condenser", name, re.I) else "support_building" if re.search("control|office", name, re.I) \
             else "data_center_building" if inside else "other_building"
-        row(points, id=bid, type=kind, name=name or ("Wall or screen" if wall else "Building on the site" if inside else "Nearby building"), count=1, count_is="actual",
-            runs="", height_m=height, confidence="estimate", evidence="Drawn in the noise model because it blocks or reflects sound")
+        row(points, id=bid, type=kind, name=known.get("name") or name or ("Wall or screen" if wall else "Building on the site" if inside else "Nearby building"), count=1, count_is="actual",
+            runs="", height_m=height, confidence="reported" if known.get("height_basis") == "reported" else "estimate",
+            evidence=("Height %s. Line %s. %s" % (known["height_basis"], known["position_basis"], known["note"])).strip() if known else "Drawn in the noise model because it blocks or reflects sound")
+    for bid, b in checked.items():
+        if not b["in_model"]:
+            row(b.get("pts") or [[(fence[0] + fence[2]) / 2, (fence[1] + fence[3]) / 2]], id=bid, type=b["type"], name=b["name"], count=1, count_is="actual", runs="",
+                height_m=b["h"], confidence=b["status"], evidence=("Line %s. %s" % (b["position_basis"], b["note"])).strip(), origin="observed", in_noise_model="no")
     return rows
 
 
@@ -204,7 +216,7 @@ def build(twins=None):
     old = read()
     fresh = [r for tid in noise_data.twins(ROOT) for r in model_rows(tid, photos.get(tid))]
     fresh += design_rows(twins, {r["site"]: r["place"] for r in fresh}) if twins else [r for r in old if r["origin"] == "design"]
-    fresh += [r for r in old if r["origin"] == "observed"]
+    fresh += [r for r in old if r["origin"] == "observed" and r["id"][0] != "W"]        # walls come from barriers.json
     before, out = {(r["site"], r["id"]): r for r in old}, []
     for r in fresh:
         r = {k: str(r.get(k, "") if r.get(k) is not None else "") for k in FIELDS}

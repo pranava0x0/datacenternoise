@@ -385,52 +385,6 @@
    "position_basis": "Estimated positions along visible generator yards"
   }
  ],
- "screens": [
-  {
-   "from": [
-    -167.0,
-    192.1
-   ],
-   "to": [
-    -18.5,
-    -22.5
-   ],
-   "h": 4
-  },
-  {
-   "from": [
-    -181.5,
-    179.6
-   ],
-   "to": [
-    -34.1,
-    -33.3
-   ],
-   "h": 4
-  },
-  {
-   "from": [
-    -20.4,
-    -53.1
-   ],
-   "to": [
-    86.0,
-    -206.8
-   ],
-   "h": 4
-  },
-  {
-   "from": [
-    -2.0,
-    -46.4
-   ],
-   "to": [
-    65.8,
-    -144.2
-   ],
-   "h": 4
-  }
- ],
  "kind_overrides": {
   "chiller": {
    "name": "Outdoor condenser group for a packaged free-cooling system, about 1 MW",

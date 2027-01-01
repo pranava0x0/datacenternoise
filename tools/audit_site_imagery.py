@@ -11,6 +11,8 @@ import sys
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+BARRIERS = Path(__file__).resolve().parents[1] / "research/datasets/barriers.json"
+
 
 CITATIONS = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/4/query"
 WAYBACK_CONFIG = "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json"
@@ -61,9 +63,12 @@ def site_overlay(site):
     for i, building in enumerate(site["buildings"], 1):
         add(f"building-{i}", "building", "Polygon", polygon(building["poly"]),
             label=building["name"], model_height_m=building.get("h", site.get("height_m")))
-    for i, screen in enumerate(site.get("screens", []), 1):
-        add(f"screen-{i}", "screen", "LineString", [lonlat(screen[key]) for key in ("from", "to")],
-            model_height_m=screen["h"])
+    a = math.radians(site.get("rotation_deg", 0.0))               # barriers are kept in turned model axes
+    for wall in json.loads(BARRIERS.read_text())["sites"].get(site["id"], {}).get("barriers", []):
+        if wall["in_model"] and wall.get("pts"):
+            add("barrier-" + wall["id"], "screen", "LineString",
+                [lonlat((x * math.cos(a) - z * math.sin(a), x * math.sin(a) + z * math.cos(a))) for x, z in wall["pts"]],
+                label=wall["name"], model_height_m=wall["h"])
 
     colocated = Counter()
     for kind in EQUIPMENT:

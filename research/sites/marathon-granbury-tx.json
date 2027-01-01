@@ -643,52 +643,6 @@
    "position_basis": "Center of a container visible on the July 2024 USDA photo"
   }
  ],
- "screens": [
-  {
-   "from": [
-    450,
-    618
-   ],
-   "to": [
-    498,
-    520
-   ],
-   "h": 7.3
-  },
-  {
-   "from": [
-    498,
-    520
-   ],
-   "to": [
-    503,
-    500
-   ],
-   "h": 7.3
-  },
-  {
-   "from": [
-    503,
-    500
-   ],
-   "to": [
-    503,
-    372
-   ],
-   "h": 7.3
-  },
-  {
-   "from": [
-    503,
-    372
-   ],
-   "to": [
-    478,
-    338
-   ],
-   "h": 7.3
-  }
- ],
  "kind_overrides": {
   "chiller": {
    "name": "Mining container with exhaust fans",
@@ -730,7 +684,7 @@
   "url": "https://www.texastribune.org/2025/10/09/texas-hood-county-crypto-noise-incorporate-city",
   "citation": "Texas Tribune, October 9, 2025"
  },
- "notes": "A bitcoin mine modeled from outside. Container count and positions come from a 2024 photo; the sound level of each container is an estimate. A study by a third party reported about 58 dB on average, a county study 35 to 53 dB, and a constable 85 dB or more. We did not adjust the model to match any of them. About 50 more containers stand in a second yard to the west, most with no transformer beside them. They look stored, so they are left out. Images from 2025 show different units in the northern rows and more walls, so today's level may differ.",
+ "notes": "A bitcoin mine modeled from outside. Container count and positions come from a 2024 photo; the sound level of each container is an estimate. A study by a third party reported about 58 dB on average, a county study 35 to 53 dB, and a constable 85 dB or more. We did not adjust the model to match any of them. About 50 more containers stand in a second yard to the west, most with no transformer beside them. They look stored, so they are left out. An October 2025 photo shows two more walls to the north, now included, and different units in the northern rows, which are not.",
  "config": [
   {
    "element": "Mining containers",
@@ -740,11 +694,11 @@
    "note": "Counted by eye on the July 2024 USDA photo. Sound level estimated from miner ratings."
   },
   {
-   "element": "Sound wall",
-   "count": 1,
+   "element": "Sound walls",
+   "count": 3,
    "level": "24 ft",
    "basis": "reported",
-   "note": "Height as reported. The line follows the wall seen on the east side in the photo.",
+   "note": "The east wall height is as reported. The north and road walls were traced from an October 2025 photo. Their height is assumed to be the same.",
    "url": "https://www.texastribune.org/2025/10/09/texas-hood-county-crypto-noise-incorporate-city",
    "source": "Texas Tribune"
   },
@@ -808,7 +762,7 @@
     "native_resolution_m": 0.31
    }
   ],
-  "note": "The model shows the mine as photographed in July 2024. In the 2025 images, most containers in the northern half have been replaced by a different type of unit in the same rows, and more walls stand to the north. The change in sound is not known.",
+  "note": "The model shows the containers as photographed in July 2024 and the walls as photographed in October 2025. In the 2025 images, most containers in the northern half have been replaced by a different type of unit in the same rows. The change in sound is not known.",
   "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{z}/{y}/{x}",
   "placed_from": "Placed from a USDA aerial photo taken July 16, 2024."
  }

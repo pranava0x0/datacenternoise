@@ -75,7 +75,8 @@ def spectrum(shape, lwa):
 
 # ---------------------------------------------------------------- site geometry from the twin
 TWINS = os.environ.get("NOISE_TWINS") or os.path.join(ROOT, "twins")   # tools/site_model.py points this at its own inputs
-js = open(os.path.join(TWINS, TWIN, "out", "scene.js")).read()
+SCENES = os.environ.get("NOISE_SCENES") or TWINS                       # the 3D scenes, when they sit in another folder
+js = open(os.path.join(SCENES, TWIN, "out", "scene.js")).read()
 T = json.loads(js[js.index("{"):js.rindex("}") + 1])
 TIX = {t["key"]: i for i, t in enumerate(T["types"])}
 CFG = json.load(open(os.path.join(TWINS, TWIN, "noise.json")))
@@ -100,6 +101,7 @@ BX0, BZ0, BX1, BZ1 = bbox(boxes("wall"))
 BH = max(p[2] + p[5] / 2 for p in boxes("wall"))
 FX0, FZ0, FX1, FZ1 = bbox(boxes("fence"))
 rect = lambda x0, z0, x1, z1: [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+HALL = [tuple(p) for p in CFG["building_poly"]] if CFG.get("building_poly") else rect(BX0, BZ0, BX1, BZ1)
 
 DIESEL_IT = [(p[1], p[3]) for p in boxes("gen")]
 DIESEL_MECH = [(p[1], p[3]) for p in boxes("mgen")]
@@ -113,10 +115,19 @@ GAS_RECIP = spread(GR["units"], min(5, (YZ1 - YZ0) / 4))
 GAS_TURB = spread(GT["units"], min(10, (YZ1 - YZ0) / 4))
 if CFG.get("turbine_key"):                                   # a real site: turbines where they are, all running
     GAS_TURB = [(p[1], p[3]) for p in T["parts"] if p[0] == TIX.get(CFG["turbine_key"])]
+PLACE = CFG.get("place", {})                                 # positions traced from a photo, used instead of the scene's
+DIESEL_IT, CHILLERS, GAS_TURB = ([tuple(p) for p in PLACE.get(k, was)] for k, was in (("gen", DIESEL_IT), ("chiller", CHILLERS), ("turbine", GAS_TURB)))
 HOFF = CFG.get("height_offset", {})                         # e.g. roof-mounted units: kind -> metres above grade
 SCREENS = [dict(kind="wall", pts=[(p[1] - p[4] / 2, p[3] - p[6] / 2), (p[1] + p[4] / 2, p[3] - p[6] / 2), (p[1] + p[4] / 2, p[3] + p[6] / 2), (p[1] - p[4] / 2, p[3] + p[6] / 2)], h=p[5], e=max(p[4], p[6]) if min(p[4], p[6]) > 2 else 0.0)
            for p in T["parts"] if p[0] == TIX.get(CFG.get("screen_key", "-"), -1)]
 SCREENS = [dict(kind="wall", pts=[b["pts"][0], b["pts"][2]] if min(abs(b["pts"][2][0] - b["pts"][0][0]), abs(b["pts"][2][1] - b["pts"][0][1])) < 2 else b["pts"], h=b["h"], e=0.0) for b in SCREENS]
+# Walls and berms checked against photos. They replace the scene's thin walls. A bent wall stays one line, so sound cannot
+# slip through its corners or the joints between pieces.
+CHECKED = json.load(open(os.path.join(ROOT, "research", "datasets", "barriers.json")))["sites"].get(TWIN)
+if CHECKED:
+    SCREENS = [b for b in SCREENS if len(b["pts"]) > 2] + [
+        dict(kind="wall", pts=[tuple(p) for p in b["pts"]], h=b["h"], e=0.0, id=b["id"], **({"open": True} if len(b["pts"]) > 2 else {}))
+        for b in CHECKED["barriers"] if b["in_model"] and b.get("pts")]
 HOMES = [(p[1], p[3], T["groups"][p[9]] if p[9] >= 0 else "Home") for p in T["parts"] if p[0] == TIX.get(CFG.get("homes_key", "-"), -1)]
 MECH_IN_YARD = spread(len(DIESEL_MECH), min(11, (YZ1 - YZ0) / 4)) if DIESEL_MECH else []   # where the mechanical sets go in the courtyard layout
 CX0 = GAS_X - 7                                              # west edge of the generation yard
@@ -305,14 +316,14 @@ def layout(variant):
     if "inner" in f and IS_SITE:                             # the main hall stays; a ring of hall-height blocks closes in the yard
         x0, z0, x1, z1 = INNER
         o = RING
-        barriers = [dict(kind="building", pts=rect(BX0, BZ0, BX1, BZ1), h=BH, e=1.0)] + [dict(kind="building", pts=rect(*r), h=BH, e=1.0) for r in
+        barriers = [dict(kind="building", pts=HALL, h=BH, e=1.0)] + [dict(kind="building", pts=rect(*r), h=BH, e=1.0) for r in
                     ((x0 - o, z0 - o, x1 + o, z0), (x0 - o, z1, x1 + o, z1 + o), (x0 - o, z0, x0, z1), (x1, z0, x1 + o, z1))]
     elif "inner" in f:                                       # four blocks of halls around the central yard
         x0, z0, x1, z1 = INNER
         barriers = [dict(kind="building", pts=rect(*r), h=BH, e=1.0) for r in
                     ((BX0, BZ0, BX1, z0), (BX0, z1, BX1, BZ1), (BX0, z0, x0, z1), (x1, z0, BX1, z1))]
     else:
-        barriers = [dict(kind="building", pts=rect(BX0, BZ0, BX1, BZ1), h=BH, e=1.0)]
+        barriers = [dict(kind="building", pts=HALL, h=BH, e=1.0)]
     barriers += [dict(b) for b in SCREENS]
     veg, court = list(WOODS), in_yard(variant)
     if "wall" in f:
@@ -367,11 +378,11 @@ def sources(mode, variant):
 
 
 # ---------------------------------------------------------------- propagation
-def crossings(ax, az, bx, bz, pts):
-    """Parameters t along a->b where the segment crosses the polygon's edges (or the single wall segment)."""
+def crossings(ax, az, bx, bz, pts, line=False):
+    """Parameters t along a->b where the segment crosses the polygon's edges, the single wall segment, or a bent wall (line)."""
     ts = []
     n = len(pts)
-    for i in range(n if n > 2 else 1):
+    for i in range(n if n > 2 and not line else n - 1):
         (px, pz), (qx, qz) = pts[i], pts[(i + 1) % n]
         rx, rz, sx, sz = bx - ax, bz - az, qx - px, qz - pz
         den = rx * sz - rz * sx
@@ -379,7 +390,8 @@ def crossings(ax, az, bx, bz, pts):
             continue
         t = ((px - ax) * sz - (pz - az) * sx) / den
         u = ((px - ax) * rz - (pz - az) * rx) / den
-        if 1e-6 < t < 1 - 1e-6 and 1e-6 < u < 1 - 1e-6:
+        lo, hi = (-1e-9 if line and i else 1e-6), (1 + 1e-9 if line and i < n - 2 else 1 - 1e-6)       # a bend blocks; a free end does not
+        if 1e-6 < t < 1 - 1e-6 and lo < u < hi:
             ts.append(t)
     return ts
 
@@ -401,11 +413,15 @@ def hull(points):
     return lower[:-1] + upper[:-1]
 
 
-def side_paths(S, R, pts, others):
+def side_paths(S, R, pts, others, line=False):
     """Plan lengths of the two routes around a barrier's ends; None where the route is blocked or undefined."""
     hl = hull([S, R] + list(pts))
     if S not in hl or R not in hl:
-        return []
+        if not line or pts[0] == pts[-1]:                    # inside a closed yard: the only way out is over the top
+            return []
+        walls = [(pts, True)] + [(o[0]["pts"], o[0].get("open", False)) for o in others]
+        return [math.dist(S, end) + math.dist(end, R) for end in (pts[0], pts[-1])      # in the bend of a wall: around its free ends
+                if not any(crossings(*a, *b, w, bent) for a, b in ((S, end), (end, R)) for w, bent in walls)]
     i, j, n = hl.index(S), hl.index(R), len(hl)
     out = []
     for step in (1, -1):
@@ -416,7 +432,7 @@ def side_paths(S, R, pts, others):
         if len(chain) < 3:
             continue
         legs = list(zip(chain, chain[1:]))
-        if any(crossings(a[0], a[1], b[0], b[1], other["pts"])
+        if any(crossings(a[0], a[1], b[0], b[1], other["pts"], other.get("open", False))
                for a, b in legs for other, left, right, bottom, top in others
                if max(a[0], b[0]) >= left and min(a[0], b[0]) <= right
                and max(a[1], b[1]) >= bottom and min(a[1], b[1]) <= top):
@@ -444,8 +460,8 @@ def _plan(sx, sz, rx, rz, b, others):
     key = (sx, sz, rx, rz, id(b))
     g = _GEO.get(key)
     if g is None:
-        ts = crossings(sx, sz, rx, rz, b["pts"])
-        g = (min(ts), max(ts), side_paths((sx, sz), (rx, rz), b["pts"], others)) if ts else False
+        ts = crossings(sx, sz, rx, rz, b["pts"], b.get("open", False))
+        g = (min(ts), max(ts), side_paths((sx, sz), (rx, rz), b["pts"], others, b.get("open", False))) if ts else False
         _GEO[key] = g
     return g
 
