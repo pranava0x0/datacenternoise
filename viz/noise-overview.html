@@ -74,17 +74,11 @@
 </style>
 </head>
 <body>
+<script src="site-nav.js"></script>
 <main>
-<nav class="paths" aria-label="Noise site"><a href="noise.html">Check a site</a><a href="noise-overview.html" aria-current="page">Understand</a><a href="noise-policy.html">Take action</a></nav>
-<h1>Data center noise</h1>
-<div class="tabs" role="tablist" aria-label="Topics">
-  <button role="tab" data-tab="findings" id="t-findings" aria-controls="p-findings">Findings</button>
-  <button role="tab" data-tab="modeling" id="t-modeling" aria-controls="p-modeling">Modeling</button>
-  <button role="tab" data-tab="ordinances" id="t-ordinances" aria-controls="p-ordinances">Ordinances</button>
-  <button role="tab" data-tab="setbacks" id="t-setbacks" aria-controls="p-setbacks">Setbacks</button>
-</div>
+<h1 id="title"></h1>
 
-<section role="tabpanel" id="p-findings" aria-labelledby="t-findings">
+<section id="p-findings" aria-labelledby="title">
   <p class="lede" id="lede"></p>
   <div class="seg" id="grouppick" role="group" aria-label="Question"></div>
   <div class="groups" id="groups"></div>
@@ -96,7 +90,7 @@
   <p class="sub" style="margin-top:12px">Counts come from published reports, so places without news coverage are missing. A site can appear in several bars. Few complaints include a sound reading.</p>
 </section>
 
-<section role="tabpanel" id="p-modeling" aria-labelledby="t-modeling" hidden>
+<section id="p-modeling" aria-labelledby="title" hidden>
   <div class="card">
     <h2>Example calculation 150 m from the fence</h2>
     <p class="sub">Rooftop fans in the <a href="noise.html?twin=great-oak-aws-manassas">Great Oak model</a>, Manassas, VA.</p>
@@ -125,7 +119,7 @@
     <p id="compare"></p></details>
 </section>
 
-<section role="tabpanel" id="p-ordinances" aria-labelledby="t-ordinances" hidden>
+<section id="p-ordinances" aria-labelledby="title" hidden>
   <div class="pick"><label for="place">Your area</label><select id="place"></select></div>
   <div class="two">
     <div class="card" id="area" aria-live="polite"></div>
@@ -147,7 +141,7 @@
   <details><summary>Measurement rules behind each number</summary><p id="measnote"></p></details>
 </section>
 
-<section role="tabpanel" id="p-setbacks" aria-labelledby="t-setbacks" hidden>
+<section id="p-setbacks" aria-labelledby="title" hidden>
   <p class="lede" id="setlede" aria-live="polite"></p>
   <div class="two">
     <div class="card"><div class="head"><h2>Distance needed by site</h2>
@@ -261,7 +255,7 @@ $('limitpick').onclick = e => { const b = e.target.closest('button'); if (b) { l
 setbacks();
 $('setrules').innerHTML = P.setback_rules.slice().sort((a, b) => b.feet - a.feet).map(r => `<li><b>${esc(r.label)}</b><span><b>${esc(r.place)}</b> ${esc(r.what)} ${out(r.url, 'Source')} <span class="tag">${esc(r.confidence)}</span></span></li>`).join('');
 $('quiet').textContent = `${M.cut_quiet_min.toFixed(0)} to ${M.cut_quiet_max.toFixed(0)}`;
-tabs(document.querySelector('[role=tablist]'));
+sections({findings: 'What neighbors report', modeling: 'How the models work', ordinances: 'Noise limits', setbacks: 'Setbacks from homes'});
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Community noise · Site models</title>
+<title>Noise maps · Data center noise</title>
 <style>
   :root { color-scheme:light; --bg:#eef1f4; --panel:#fff; --ink:#17212b; --mute:#5b6875; --line:#d5dbe1; --accent:#0b6bcb;
     --field:#fff; --rule:#edf0f3; --selbg:#f1f6fc; --chip:#f1f6fc; --chipline:#cfe0f3; --bad:#b3261e; --good:#1f6b3a; }
@@ -12,7 +12,7 @@
   :root[data-theme="dark"] { color-scheme:dark; --bg:#121416; --panel:#1b1e22; --ink:#e8ebee; --mute:#a3adb8; --line:#343a41; --accent:#5aa2ef; --field:#22262b; --rule:#2a2f35; --selbg:#1d2a3a; --chip:#1d2a3a; --chipline:#2f4a6a; --bad:#ff8a80; --good:#7fd18f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
-  main { max-width:min(1640px,calc(100vw - 32px)); margin:0 auto; padding:20px 16px 40px; }
+  main { max-width:1480px; margin:0 auto; padding:14px 20px 40px; }
   h1 { font-size:20px; margin:0 0 4px; }
   h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 8px; }
   p { margin:0 0 10px; max-width:820px; }
@@ -259,9 +259,9 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
   #report-study summary { cursor:pointer; font-weight:600; padding:10px 0; }
   #places { margin:0; padding-left:24px; }
   #places li { padding:6px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
-  main.community-home > :not(#community,.home) {display:none!important}
-  main.community-home {max-width:min(1400px,calc(100vw - 32px))}
-  @media(min-width:861px){main:not(.community-home) #community {display:flex;flex-wrap:wrap;gap:0 14px;align-items:center} main:not(.community-home) #community .paths {flex:0 1 460px;margin:0} main:not(.community-home) #community .short {flex:1;margin:0} #places-found {flex-basis:100%}}
+  main.community-home > :not(#community) {display:none!important}
+  @media(min-width:861px){main:not(.community-home) #community {display:flex;flex-wrap:wrap;gap:0 14px;align-items:center} main:not(.community-home) #community .short {flex:1;margin:0} #places-found {flex-basis:100%}}
+  .back {display:inline-flex;align-items:center;min-height:32px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
   #twin {letter-spacing:-.025em;font-size:clamp(19px,2.3vw,27px);line-height:1.18;margin:8px 0 12px}
   #resident {display:grid;grid-template-columns:minmax(0,3fr) minmax(330px,2fr);grid-template-rows:auto 1fr;gap:0 14px;align-items:start}
   .resident-lead {grid-column:2;grid-row:1;min-width:0}
@@ -335,7 +335,7 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
     #resident > * {grid-column:1;grid-row:auto}
     /* Level, then the map, then links and details. The path bar leads back to the search. */
     .resident-lead {display:contents} #mapcard {order:1} #local-source,.local-actions {order:2;margin:0} #side {order:3}
-    main:not(.community-home) #community .short {display:none}
+    main:not(.community-home) #community .short {display:none} main {padding:10px 12px 40px}
     #mapcard {padding:10px} .maphead .seg {width:100%} .maphead .seg button {flex:1;padding:4px} .maphead h2 {display:none}
     #local-level {display:flex;flex-wrap:wrap;padding:12px;gap:4px;margin-bottom:0;font-size:13px}
     #local-level div {width:100%}
@@ -392,9 +392,10 @@ details.more{display:inline}details.more summary{display:inline;cursor:pointer;t
 </style>
 </head>
 <body>
+<script src="site-nav.js"></script>
 <main>
-  <a class="home" href="https://datacentermodeling.vercel.app/" style="display:inline-block;font-size:13px;margin-bottom:8px;color:var(--accent);text-decoration:none">&larr; All data center projects</a>
   <div id="community" data-page="site"><a href="national.html">Find a community</a></div>
+  <a class="back" href="noise.html">&larr; All sites</a>
   <h1 id="twin"></h1>
   <section id="resident" data-primary-result tabindex="-1" aria-label="Local model and options">
     <div class="resident-lead">
@@ -1355,6 +1356,7 @@ function main() {
   if (N.kinds.diesel?.name.startsWith('Gas engine')) sourceNames.diesel = 'gas engines';
   const nearest = nearestHome(N.homes, N.site.fence);
   $('twin').textContent = N.title.replace(/: a real site, estimated$| \(estimated from .*\)$/,'');
+  document.title = $('twin').textContent + ' · Data center noise';
   $('mode').innerHTML = N.modes.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
   const MIT = N.mitigations || [];
   $('basel').textContent = N.base_label || 'As modelled';

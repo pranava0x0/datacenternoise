@@ -22,17 +22,33 @@ const nodes = {};
 const node = id => nodes[id] ||= {id, dataset: {}, style: {}, classList: {toggle() {}, add() {}, remove() {}, contains: () => false},
   children: [], innerHTML: '', textContent: '', hidden: false, querySelectorAll: () => [], querySelector: () => null, setAttribute() {},
   getAttribute: () => null, addEventListener() {}, closest: () => null, append() {}, remove() {}, scrollIntoView() {}, focus() {}};
-const tabs = [...html.matchAll(/data-tab="(\w+)"[^>]*aria-controls="([\w-]+)"|aria-controls="([\w-]+)"[^>]*data-tab="(\w+)"/g)]
-  .map(m => ({...node('tab-' + (m[1] || m[4])), dataset: {tab: m[1] || m[4]}, getAttribute: () => m[2] || m[3]}));
 const context = {console, document: {getElementById: node, createElement: node, querySelectorAll: () => [], addEventListener() {}, body: node('body'),
-    querySelector: q => ({...node(q), querySelectorAll: () => tabs})},
+    querySelector: q => ({...node(q), querySelectorAll: () => []})},
   location: {hash: '', search: '', href: 'http://localhost/viz/' + file}, history: {replaceState() {}}, navigator: {},
   matchMedia: () => ({matches: true, addEventListener() {}}), addEventListener() {}, URLSearchParams, URL, setTimeout};
 context.window = context; vm.createContext(context);
-for (const m of html.matchAll(/<script(?: src="([^"]+)")?>([^]*?)<\/script>/g))
+for (const m of html.matchAll(/<script(?: src="(?!site-nav)([^"]+)")?>([^]*?)<\/script>/g))
   vm.runInContext(m[1] ? fs.readFileSync('viz/' + m[1], 'utf8') : m[2], context);
 console.log(JSON.stringify(Object.fromEntries(Object.entries(nodes).map(([k, v]) => [k, v.innerHTML + v.textContent]))));
 """
+
+
+class SharedHeader(unittest.TestCase):
+    def test_every_page_has_the_header_and_a_place_in_it(self):
+        nav = (ROOT / "viz/site-nav.js").read_text()
+        listed = set(re.findall(r"'([\w-]+\.html)(?:#\w+)?'\]", nav))
+        pages_here = {p.name for p in (ROOT / "viz").glob("*.html")}
+        self.assertEqual(listed, pages_here)
+        for name in pages_here:
+            text = (ROOT / "viz" / name).read_text()
+            self.assertEqual(text.count('<body>\n<script src="site-nav.js"></script>\n<main>'), 1, name)
+            self.assertNotIn('class="paths"', text, name)
+
+    def test_linked_parts_of_the_overview_exist(self):
+        nav, page = (ROOT / "viz/site-nav.js").read_text(), (ROOT / "viz/noise-overview.html").read_text()
+        for part in re.findall(r"noise-overview\.html#(\w+)", nav):
+            self.assertIn('id="p-%s"' % part, page)
+            self.assertRegex(page, r"sections\(\{.*\b%s: '" % part)
 
 
 class NoisePages(unittest.TestCase):
